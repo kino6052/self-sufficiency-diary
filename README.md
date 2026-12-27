@@ -69,3 +69,9 @@ Try visiting the meadow before and after the first night. The old owner’s clai
 Open `dist/money.html` after building. Spend twelve weeks on the property with three different combinations of savings, payment delays and utility bills. Compare immediate tutoring income with translation invoices, check the cost of a freezer repair and consider how much time to promise a neighbor.
 
 Use the preview to compare a choice before committing. The dotted forecast includes known expenses and confirmed payments only. Each autumn has a separate ledger, diary, notes and local save. Run `node tests/money.test.js` for focused checks.
+
+## The hungry gap
+
+Open `dist/food.html` after building. Allocate ten-square-metre beds to four foods. Check the household’s receipts against its food log, choose storage and follow the pantry through two growing years. Compare the second spring with the first. Revise a completed run to see whether the next plan reduces grocery purchases.
+
+Energy and protein percentages describe only the four recorded ingredients. They cannot establish nutritional adequacy. The game uses rounded illustrative weights. For background on food composition, see the [USDA energy tables](https://www.nal.usda.gov/sites/default/files/page-files/Total%20Kcal.pdf) and [FoodData Central dry bean records](https://fdc.nal.usda.gov/food-search/?query=kidney+beans+mature+seeds+raw&type=SR+Legacy). The planner runs offline. Run `node tests/food.test.js` for focused model checks.

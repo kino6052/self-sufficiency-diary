@@ -103,3 +103,14 @@ The nineteenth experiment lives in `src/money`. It explores cash timing, recurri
 - Preview a single action against known obligations. Every Sunday settles costs, carries outstanding bills forward and records the closing balance. The next week begins with promised work and arriving payments.
 
 Prices, service timing and labor are fictional. Bills can remain unpaid without interest, supply interruption or collection. Work is available once per week per type. Recovery and storage are simplified. In a shared simulation, repair events and harvest quantities could come from the equipment and garden models.
+
+## Independent simulation · The hungry gap
+
+The twentieth experiment lives in `src/food`. It tests whether shopping receipts represent meals and whether annual yield translates into food available when needed.
+
+- Plan from receipts, then reconcile a month of stock, gifts and waste. The first forecast is preserved when starting without an audit.
+- Compare one-person and two-person households with different growing areas. The poor harvest applies a fixed yield reduction.
+- Compare root storage and tomato preservation. Harvests enter the pantry in specific months. The oldest usable stock goes first, surplus may exceed capacity and expired food becomes loss. Each missing kilogram is purchased.
+- Read both years’ crop balances. A crop can exceed annual demand while leaving a spring shortage. Compare energy, protein, mass and grocery expense for the same mix.
+
+All quantities refer to ingredient weights. Tomato preservation is modeled as a loss of usable input, with remaining stock tracked in fresh-equivalent kilograms. No preservation procedure is simulated. One month of consumption repeats. The model excludes the rest of the diet, substitutions, labor, growing inputs, processing equipment and storage costs. A future integration could send monthly grocery purchases to Twelve Sundays and charge available hours for harvest and storage.
