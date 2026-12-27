@@ -136,6 +136,7 @@
       color: white;
     }
     button small {
+      flex-shrink: 0;
       max-width: 45%;
       white-space: normal;
     }
@@ -144,6 +145,16 @@
     }
     p {
       overflow-wrap: anywhere;
+    }
+    .garden,
+    .calendar,
+    [data-game='season'] .desk,
+    [data-game='month'] .desk {
+      display: none;
+    }
+    [data-game='season'] .garden,
+    [data-game='month'] .calendar {
+      display: block;
     }
   </style>
   <body data-game="STUDY_GAME">
@@ -154,6 +165,38 @@
         <small id="time"></small>
       </div>
       <svg
+        class="garden"
+        viewBox="0 0 130 88"
+        stroke="#594f38"
+        stroke-width="2"
+        fill="#c89c63"
+        role="img"
+        aria-label="Potatoes under a leafy plant"
+      >
+        <path d="M4 47Q70 36 126 47M66 42V13" fill="none" />
+        <path d="M66 31Q31 35 25 10Q52 4 66 31M66 25Q81 1 109 8Q94 33 66 25" fill="#91a86e" />
+        <ellipse cx="42" cy="64" rx="23" ry="13" />
+        <ellipse cx="87" cy="67" rx="19" ry="12" />
+        <path d="M29 63h3m17 4h3m27 2h3m9-6h3" />
+      </svg>
+      <svg
+        class="calendar"
+        viewBox="0 0 130 88"
+        stroke="#594f38"
+        stroke-width="2"
+        fill="#fffdf7"
+        role="img"
+        aria-label="An April calendar"
+      >
+        <rect x="18" y="11" width="94" height="70" rx="5" />
+        <path
+          d="M18 28h94M40 5v14M90 5v14M30 43h70M30 57h70M30 71h70M47 33v44M65 33v44M83 33v44"
+          fill="none"
+        />
+        <circle cx="57" cy="50" r="6" fill="#c79254" />
+      </svg>
+      <svg
+        class="desk"
         viewBox="0 0 130 88"
         stroke="#594f38"
         stroke-width="2"

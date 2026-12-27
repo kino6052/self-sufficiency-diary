@@ -1,22 +1,60 @@
 import { morning, outages } from './morning.ts'
 import { archive, assistant, gardens, weeks, type Page } from './model.ts'
-const mode = document.body.dataset.game!
-const week = mode === 'assistant'
-const map = mode === 'dependencies'
-const names = map
-  ? Object.entries(outages)
-  : week
-    ? Object.entries(weeks)
-    : Object.entries(gardens).map(([key, v]) => [key, v.name])
+import { season, seasons } from '../season/model.ts'
+import { month, homes } from '../season/month.ts'
+
+function game<K extends string>(
+  title: string,
+  scenarios: Record<K, string>,
+  play: (key: K, path: string[]) => Page,
+  assumptions: string,
+) {
+  return {
+    title,
+    names: Object.entries<string>(scenarios),
+    play: (id: string, path: string[]) => play(id as K, path),
+    assumptions,
+  }
+}
+const games = {
+  dependencies: game(
+    'My Dependency Map',
+    outages,
+    morning,
+    'The pump and router use grid power. The phone is charged. Both phone and router use cellular service. One can waters the trays once. The same outage is replayed for comparison.',
+  ),
+  assistant: game(
+    'My AI Homestead Assistant',
+    weeks,
+    assistant,
+    'Both assistants are simulated. Each gives the same arithmetic. Online use costs 6 zł per order. A local model needs power and an offline test. A snapshot protects against a failed update. Pickups cannot roll over.',
+  ),
+  archive: game(
+    'My Second Brain',
+    { detour: gardens.detour.name, near: gardens.near.name, same: gardens.same.name },
+    archive,
+    'The assistant searches the garden library. Private notes stay separate. The measured route includes slack. Hose costs 4 zł per metre. You can order at closing time.',
+  ),
+  season: game(
+    'A Complete Potato Season',
+    seasons,
+    season,
+    'Fictional plots, yields and dates. Summer care compresses several visits. Both seed lots perform alike. We count only lifted potatoes. Losses are applied before allocating a four-month supply. A reserve has no guarantee of planting quality.',
+  ),
+  month: game(
+    'The First Thirty Days',
+    homes,
+    month,
+    'One priority per evening. Everyday work is already covered. Prices and dates are fictional. Food arrives on credit if cash runs out. One translation job is available. The garden is a trial, with no harvest this month.',
+  ),
+}
+const mode = document.body.dataset.game as keyof typeof games
+const { title, names, play, assumptions } = games[mode]
 const menu = document.querySelector('select')!
 const main = document.querySelector('main')!
 const status = document.querySelector('#status')!
 const prefix = mode + '-v1-'
-document.title = document.querySelector('h1')!.textContent = map
-  ? 'My Dependency Map'
-  : week
-    ? 'My AI Homestead Assistant'
-    : 'My Second Brain'
+document.title = document.querySelector('h1')!.textContent = title
 function add<K extends keyof HTMLElementTagNameMap>(parent: Element, tag: K, text = '', cls = '') {
   const el = document.createElement(tag)
   el.textContent = text
@@ -27,11 +65,8 @@ function add<K extends keyof HTMLElementTagNameMap>(parent: Element, tag: K, tex
 type Session = { path: string[]; note: string }
 const sessions = new Map<string, Session>()
 let session: Session
-function page(): Page {
-  if (map) return morning(menu.value as keyof typeof outages, session.path)
-  return week
-    ? assistant(menu.value as keyof typeof weeks, session.path)
-    : archive(menu.value as keyof typeof gardens, session.path)
+function page() {
+  return play(menu.value, session.path)
 }
 function save() {
   sessions.set(menu.value, session)
@@ -78,7 +113,9 @@ function render() {
       a.group ? group! : main,
       'button',
       a.label,
-      a.id === 'next' || (map && ['test', 'repeat'].includes(a.id)) ? 'primary' : '',
+      a.id === 'next' || (mode === 'dependencies' && ['test', 'repeat'].includes(a.id))
+        ? 'primary'
+        : '',
     )
     if (a.blocked || a.minutes) add(b, 'small', a.blocked ?? a.minutes + ' min')
     b.disabled = !!a.blocked
@@ -105,15 +142,7 @@ function render() {
   }
   const info = add(main, 'details')
   add(info, 'summary', 'Simulation assumptions')
-  add(
-    info,
-    'p',
-    map
-      ? 'The pump and router use grid power. The phone is charged. Both phone and router use cellular service. One can waters the trays once. The same outage is replayed for comparison.'
-      : week
-        ? 'Both assistants are simulated. Each gives the same arithmetic. Online use costs 6 zł per order. A local model needs power and an offline test. A snapshot protects against a failed update. Pickups cannot roll over.'
-        : 'The assistant searches the garden library. Private notes stay separate. The measured route includes slack. Hose costs 4 zł per metre. You can order at closing time.',
-  )
+  add(info, 'p', assumptions)
   scrollTo(0, 0)
 }
 for (const [id, name] of names) add(menu, 'option', name).value = id

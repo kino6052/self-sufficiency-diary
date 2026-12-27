@@ -366,6 +366,10 @@ function read(l: Lesson) {
   add(article, 'h2', 'Your task')
   add(article, 'p', l.task)
   const method = folder(article, 'Steps and worked example')
+  if (l.id === 'potato')
+    button(method, 'Short exercise · A first potato bed', () =>
+      practiceGame({ ...l, game: 'sandboxes' }),
+    )
   const steps = add(method, 'ol')
   l.steps.forEach((t) => add(steps, 'li', t))
   const box = add(method, 'div', '', 'worked')

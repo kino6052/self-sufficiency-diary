@@ -150,4 +150,16 @@ The garden has moved. Check the date and endpoint of a 15 m hose recommendation.
 
 The chapter 1 exercise compares the same morning twice. Trace the pump, router and phone, then choose fallbacks within a shared 30 minutes. A charged phone still works during a grid outage when the cellular network is up. The reserve lasts one morning. Replenishment and multi-day disruption belong to a later exercise.
 
-Numbers follow the proposed roadmap. Experiments 26–28 remain open. The next priority is 36, A Complete Potato Season, followed by 31, The First Thirty Days.
+Numbers follow the proposed roadmap. Experiments 26–28 remain open.
+
+## 36 · A Complete Potato Season
+
+The trial runs from an April site inspection to a January review. Compare the same choice on three lanes. Plot size affects planting stock, summer care, water hauling and lifting time. A wet spring, drought and storm affect different decisions. Waiting can help in a wet patch. The higher plot takes longer to water. When supply falls short, trade time for food or pay the shop.
+
+The kitchen goal uses four months of audited potato consumption and the shop price from The hungry gap. Count lifted weight separately from sorting losses, later losses, seed reserve and food. Harvest left in the ground is outside the weighed balance. This exercise uses fictional timing, yield penalties and condensed labour. The two labelled lots perform alike. The reserve still needs a suitability check next season.
+
+## 31 · The First Thirty Days
+
+Play 17 April through 16 May with one discretionary activity per evening. Leaving evenings free advances the same clock as deliberate choices. The longer rest option stops at the next scheduled decision. Look for the consequences of a bill falling before a client pays, or a grocery run colliding with an invitation. A drainage check can open another site. A failed trial can be moved.
+
+Weekly supplies are abstracted. Automatic deliveries and credit allow recovery. Only the listed expenses are counted. The garden project ends at establishment. Neither simulation shares progress with another sandbox.

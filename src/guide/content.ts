@@ -1,5 +1,7 @@
 import { fieldStudies } from './studies.ts'
 export const games = {
+  season: 'A Complete Potato Season',
+  month: 'The First Thirty Days',
   dependencies: 'My Dependency Map',
   assistant: 'My AI Homestead Assistant',
   archive: 'My Second Brain',
@@ -87,7 +89,7 @@ export const chapters = [
   [266, 'Closing reflections'],
 ] as const
 export const paths: Record<string, string[]> = {
-  'My first week': ['priority', 'survey', 'water', 'cash'],
+  'My first week': ['priority', 'survey', 'water', 'cash', 'month'],
   'My first garden': ['soil', 'bed', 'square', 'seed', 'potato', 'wilt'],
   'Food through the year': ['usage', 'yield', 'storage', 'gap'],
   'The working household': ['baseline', 'sequence', 'routes', 'access', 'kitchen', 'tools'],
@@ -355,7 +357,7 @@ export const lessons: Lesson[] = [
     need: 'Food',
     system: 'Growing',
     project: 'Potato trial',
-    game: 'sandboxes',
+    game: 'season',
     pages: [94, 95, 97, 156, 157],
     refs: ['potato', 'garden'],
     requires: ['seed'],
@@ -369,7 +371,7 @@ export const lessons: Lesson[] = [
     ],
     example:
       'A 4 m² trial yields 11 kg. You exclude 2 kg at sorting and another 1 kg is lost later. The usable result is 8 kg, or 2 kg/m². Counting the first weighing alone overstates the return.',
-    task: 'Create a dated trial card with area, seed lot, labor minutes, harvest and later losses. In Field notes, open “A first potato bed” and compare weekly labor limits.',
+    task: 'Create a dated trial card with area, seed lot, labor minutes, harvest and later losses. Compare two plots in A Complete Potato Season. How much reached the kitchen?',
     question: 'What lets you compare two differently sized plots?',
     answers: [
       'Usable kilograms per square metre with the same loss rules',
@@ -786,3 +788,31 @@ prompts.assistant =
   'Use the book’s energy examples to list the devices behind one study session. The AI scenario is original.'
 prompts.archive =
   'Compare the site plan with your current routes. Which measurements need a new date?'
+
+lessons.push({
+  id: 'month',
+  title: 'Can I afford to wait a month before planting?',
+  need: 'Time',
+  system: 'Planning',
+  project: 'First week',
+  game: 'month',
+  pages: [13, 97],
+  refs: [],
+  requires: ['priority'],
+  related: ['cash', 'survey', 'potato'],
+  intro: 'You can leave the garden alone. The bill and the next grocery run still have dates.',
+  steps: [
+    'Mark payments and grocery deadlines on a calendar.',
+    'Count only money that has actually arrived.',
+    'Leave some evenings free. Inspect the ground before committing to a plot.',
+  ],
+  example:
+    'A translation pays 90 zł in five days. If the bill arrives tomorrow, those earnings cannot cover it on time.',
+  task: 'Spend a month without planting. Compare your lowest balance with your final balance.',
+  question: 'Which figure shows whether you needed credit during the month?',
+  answers: ['The lowest balance', 'The number of jobs accepted', 'The last balance'],
+  correct: 0,
+  why: 'A payment can arrive after the account has already gone below zero.',
+})
+prompts.month =
+  'Compare the projects suggested in the planning chapter with what actually needs attention during your first month.'

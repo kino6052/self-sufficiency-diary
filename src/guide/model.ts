@@ -201,7 +201,7 @@ export const topics: Record<string, { name: string; parents: string[]; entries: 
   budget: {
     name: 'Time and money',
     parents: ['household', 'skills'],
-    entries: ['priority', 'cash'],
+    entries: ['priority', 'cash', 'month'],
   },
   study: {
     name: 'Self-directed study',
