@@ -132,7 +132,7 @@ export const lessons: Lesson[] = [
     requires: [],
     related: ['cash', 'question', 'survey'],
     intro:
-      'A homestead plan can fill a lifetime. A useful morning list tells you which decision will become harder if you wait. Start with a deadline you can verify.',
+      'Which task gets harder if you wait until tomorrow? Check the deadline before you start.',
     steps: [
       'Write down three tasks. For each, name who or what is affected if you wait until tomorrow.',
       'Mark the evidence for each deadline. Separate something another person actually said from something you inferred.',
@@ -667,8 +667,7 @@ lessons.push({
   refs: [],
   requires: ['priority'],
   related: ['tools', 'flock', 'review'],
-  intro:
-    'A borrowed tool can save cash today and create a deadline on a day you have already promised to somebody else. Keep both sides of an agreement visible.',
+  intro: 'Wednesday has 90 free minutes. Returning Ania’s drill takes 35. Teaching Marek takes 70.',
   steps: [
     'Record the person, handover place and latest agreed return time. Include travel and cleanup.',
     'Put every promise on the same calendar as your chores and leisure. If the times collide, ask for a change and keep the original date until you get a reply.',
@@ -676,7 +675,7 @@ lessons.push({
   ],
   example:
     'A visit takes 70 minutes and a return trip takes 35. With 90 minutes free, you are 15 minutes short. Preparing a lesson beforehand can free that time, but leaves no margin for an interruption.',
-  task: 'In The borrowed drill, try a week with two Wednesday commitments. Compare doing the call yourself with teaching Marek. Note which choice changes Sunday’s options.',
+  task: 'Find 15 minutes without breaking a promise. Who can help with the apples on Sunday?',
   question: 'You asked for an extra day and have had no reply. Which date belongs on the calendar?',
   answers: ['The date you requested', 'The last date both people agreed to'],
   correct: 1,

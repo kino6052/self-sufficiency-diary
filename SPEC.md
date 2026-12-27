@@ -1,5 +1,11 @@
 # On the land · Living specification
 
+## Clarity on every screen
+
+Show one decision first. Give the concrete reason it matters and the constraint that changes the choice. Keep costs, deadlines, safety limits and uncertainty beside the action. Explain blocked choices and show the immediate result after acting.
+
+Keep the diary personal and brief. Put history, worked examples, sources and detailed assumptions one click away. On a phone, check whether a newcomer can identify the situation, the next decision and its consequence without reading the full diary. Apply this to every new or revised sandbox and lesson.
+
 ## Purpose and boundaries
 
 Rehearse the decisions involved in achieving a Unit of Self-Sufficiency. Begin on the property. City life, finding land and purchasing it belong to another simulation. A successful run should eventually produce practical material the player can check against their own property, including quantities, schedules, equipment lists, maintenance and unresolved assumptions.

@@ -70,7 +70,7 @@ export function begin(scenario: Scenario): State {
     entries: [
       {
         day: 1,
-        text: 'A week until the apple crates arrive. The rack needs fixing and I have no drill. Ania has one. Marek next door wants help calling his daughter on Wednesday. I have ninety minutes free each day.',
+        text: 'The apples arrive on Sunday. I need a drill to fix the rack.',
       },
     ],
   }
@@ -79,6 +79,9 @@ export function cost(s: State, id: Action) {
   return id === 'teach' && s.path.includes('prepare') ? 55 : actions[id][1]
 }
 export function options(s: State): Action[] {
+  return available(s).filter((id) => cost(s, id) <= s.time)
+}
+export function available(s: State): Action[] {
   if (s.done) return []
   const ids: Action[] = []
   const has = (id: Action) => s.path.includes(id)
@@ -103,7 +106,7 @@ export function options(s: State): Action[] {
     if (s.day === 7) ids.push('carry')
   }
   ids.push('tea', 'novel', 'end')
-  return ids.filter((id) => !s.today.includes(id) && cost(s, id) <= s.time)
+  return ids.filter((id) => !s.today.includes(id))
 }
 export function act(s: State, id: Action): State {
   if (!options(s).includes(id)) throw Error('Unavailable choice')
@@ -301,4 +304,53 @@ export function report(s: State) {
 }
 export function run(scenario: Scenario, path: Action[]) {
   return path.reduce(act, begin(scenario))
+}
+
+export function decision(s: State): string {
+  if (s.done) return ''
+  if (s.tool === 'borrowed') {
+    const trip = cost(s, 'return')
+    if (s.appointment === s.due && !s.late) {
+      const total = trip + cost(s, 'teach')
+      const left = (s.day === s.due ? s.time : 90) - total
+      return (
+        days[s.due - 1] +
+        ' · Lesson + return = ' +
+        total +
+        ' min. ' +
+        (left < 0
+          ? -left + ' min short.'
+          : left === 0
+            ? 'Fits with no time to spare.'
+            : left + ' min spare.')
+      )
+    }
+    if (s.day >= s.due)
+      return (
+        'Drill ' +
+        (s.late ? 'overdue' : 'due today') +
+        ' · ' +
+        trip +
+        ' min to return, ' +
+        s.time +
+        ' min left.'
+      )
+  }
+  if (s.appointment === s.day)
+    return s.time < cost(s, 'teach')
+      ? 'Marek is waiting. The lesson needs ' + cost(s, 'teach') + ' min.'
+      : 'Marek is waiting. Teach him or set up the call?'
+  if (!options(s).some((id) => id !== 'end'))
+    return s.time === 0 ? 'No time left today.' : 'Nothing else fits today.'
+  if (s.day >= 5 && !s.delivery) return 'How will I get Sunday’s apples home?'
+  if (!s.rack) {
+    if (s.tool === 'none' || s.tool === 'returned')
+      return available(s).includes('borrow')
+        ? 'Borrow a drill or pay 45 zł to rent one?'
+        : 'I still need a drill. Rental costs 45 zł.'
+    return 'Fix the rack for Sunday’s apples · ' + cost(s, 'fix') + ' min.'
+  }
+  if (s.tool === 'borrowed') return 'When can I take the drill back?'
+  if (s.appointment) return 'How will I help Marek on ' + days[s.appointment - 1] + '?'
+  return 'Nothing due tonight. I can take the evening off.'
 }

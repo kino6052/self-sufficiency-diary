@@ -100,10 +100,17 @@
       border-top: 1px solid #d8d4bf;
       width: 100%;
     }
-    button:hover,
+    button:enabled:hover,
     summary:hover {
       color: #8c4023;
       background: #f2eedf;
+    }
+    button:disabled {
+      cursor: default;
+      color: #776f62;
+    }
+    button:disabled small {
+      color: #863b1d;
     }
     button small {
       white-space: nowrap;

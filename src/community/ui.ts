@@ -4,7 +4,8 @@ import {
   begin,
   cost,
   days,
-  options,
+  available,
+  decision,
   report,
   run,
   starts,
@@ -65,20 +66,14 @@ function render() {
     days[p.day - 1] + ' · ' + (p.done ? 'Looking back' : p.time + ' minutes left')
   document.querySelector('#focus')!.textContent =
     p.spent + ' zł spent · Rack ' + (p.rack ? 'repaired' : 'unfinished')
-  const recent = add(main, 'aside')
-  recent.id = 'latest'
-  recent.setAttribute('aria-live', 'polite')
-  const entries = p.entries.filter((e) => e.day === p.day)
-  for (const entry of entries) add(recent, 'p', entry.text)
-  if (!entries.length)
-    add(
-      recent,
-      'p',
-      p.rack
-        ? 'I passed the rack on my way in. I like seeing something I fixed myself.'
-        : 'The loose rack caught my eye again. Do I have time for it today?',
-    )
-  recent.scrollTop = recent.scrollHeight
+  if (!p.done) {
+    const recent = add(main, 'aside')
+    recent.id = 'latest'
+    recent.setAttribute('aria-live', 'polite')
+    add(recent, 'strong', decision(p))
+    const last = p.entries.at(-1)
+    if (last?.day === p.day) add(recent, 'p', last.text)
+  }
   if (p.done) {
     add(main, 'h3', 'What we can do next time')
     for (const text of report(p)) add(main, 'p', text)
@@ -99,16 +94,6 @@ function render() {
         'small',
         'Marek · ' + days[p.appointment - 1] + ' · ' + cost(p, 'teach') + ' min to teach',
       )
-    if (p.tool === 'borrowed' && p.appointment === p.due && p.due >= p.day) {
-      const margin = (p.day === p.due ? p.time : 90) - cost(p, 'teach') - 35
-      add(
-        calendar,
-        'small',
-        margin < 0
-          ? 'I’m short by ' + -margin + ' minutes if I teach the whole lesson.'
-          : 'Both fit with ' + margin + ' minutes to spare.',
-      )
-    }
     if (p.delivery)
       add(
         calendar,
@@ -121,7 +106,7 @@ function render() {
             carried: 'Carried home',
           }[p.delivery],
       )
-    const choices = options(p)
+    const choices = available(p)
     const grid = add(main, 'div', '', 'grid')
     const left = add(grid, 'section'),
       right = add(grid, 'section')
@@ -131,20 +116,26 @@ function render() {
       add(section, 'h2', title)
       for (const id of visible) {
         const b = add(section, 'button', actions[id][0])
-        add(b, 'small', cost(p, id) + ' min')
+        const minutes = cost(p, id)
+        b.disabled = minutes > p.time
+        add(
+          b,
+          'small',
+          minutes + ' min' + (b.disabled ? ' · ' + (minutes - p.time) + ' min short' : ''),
+        )
         b.onclick = () => choose(id)
       }
     }
-    group(left, 'The rack and the drill', [
-      'borrow',
-      'rent',
-      'fix',
-      'return',
-      'extend',
-      'apologise',
-    ])
+    group(left, 'The rack', ['borrow', 'rent', 'fix', 'return', 'extend', 'apologise'])
     group(left, 'Sunday’s apples', ['request', 'help', 'paid', 'carry'])
-    group(right, 'A call for Marek', ['promise', 'move', 'prepare', 'teach', 'setup', 'retry'])
+    group(right, 'Marek wants to call his daughter', [
+      'promise',
+      'move',
+      'prepare',
+      'teach',
+      'setup',
+      'retry',
+    ])
     group(right, 'Time off', ['tea', 'novel'])
     add(
       right,
@@ -152,7 +143,7 @@ function render() {
       p.day === 7 ? 'Close the week →' : 'Leave the evening free →',
       'primary',
     ).onclick = () => choose('end')
-    add(right, 'small', 'Each day has 90 free minutes. Choices disappear when they no longer fit.')
+    if (p.day < 7) add(right, 'small', 'Tomorrow · 90 free minutes')
   }
   const label = add(main, 'label')
   add(label, 'h2', 'My note · ' + days[p.day - 1])

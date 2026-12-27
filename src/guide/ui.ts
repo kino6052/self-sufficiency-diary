@@ -214,6 +214,8 @@ function attach(parent: Element) {
     const y = document.querySelector('main')!.scrollTop,
       top = scrollY
     render()
+    const reading = document.querySelector('#file')?.closest('details')
+    if (reading) reading.open = true
     document.querySelector('main')!.scrollTop = y
     scrollTo(0, top)
   }
@@ -297,6 +299,7 @@ function calculator(parent: Element, k: Tool) {
       ' → ' +
       output.textContent
     note.dispatchEvent(new Event('input'))
+    note.closest('details')!.open = true
     note.focus()
   })
 }
@@ -332,13 +335,6 @@ function read(l: Lesson) {
     index()
   })
   button(toolbar, 'Print', () => window.print())
-  for (const r of routesFor(l.id)) {
-    const branch = add(article, 'div', '', 'trail')
-    for (const k of r.slice(1)) {
-      if (branch.childNodes.length) add(branch, 'span', ' › ')
-      link(branch, '#topic-' + k, topics[k].name)
-    }
-  }
   add(article, 'h1', l.title)
   if (study)
     link(
@@ -367,16 +363,17 @@ function read(l: Lesson) {
     const hint = folder(box, 'Reveal a hidden assumption')
     add(hint, 'p', study.assumption)
   }
-  add(article, 'h2', 'How to approach it')
-  const steps = add(article, 'ol')
+  add(article, 'h2', 'Your task')
+  add(article, 'p', l.task)
+  const method = folder(article, 'Steps and worked example')
+  const steps = add(method, 'ol')
   l.steps.forEach((t) => add(steps, 'li', t))
-  const box = add(article, 'div', '', 'worked')
+  const box = add(method, 'div', '', 'worked')
   add(box, 'h2', 'Worked example')
   add(box, 'p', l.example)
+  if (study) add(method, 'p', study.practice)
   if (Object.hasOwn(tools, l.id)) calculator(article, l.id as Tool)
-  add(article, 'h2', 'Try it yourself')
-  add(article, 'p', l.task)
-  if (study) add(article, 'p', study.practice)
+
   const buttons = add(article, 'div', '', 'links')
   button(buttons, 'Practise · ' + games[l.game], () => practiceGame(l), 'primary')
   const done = button(buttons, record.tried ? '✓ Tried it' : 'Mark as tried', () => {
@@ -384,10 +381,10 @@ function read(l: Lesson) {
     done.textContent = record.tried ? '✓ Tried it' : 'Mark as tried'
     save()
   })
-  add(article, 'h2', 'Check your understanding')
-  add(article, 'p', l.question)
-  const answers = add(article, 'div')
-  const feedback = add(article, 'p')
+  const quiz = folder(article, 'Check your understanding')
+  add(quiz, 'p', l.question)
+  const answers = add(quiz, 'div')
+  const feedback = add(quiz, 'p')
   feedback.setAttribute('aria-live', 'polite')
   function show() {
     Array.from(answers.children).forEach(
@@ -407,8 +404,8 @@ function read(l: Lesson) {
     }),
   )
   show()
-  const note = add(article, 'label')
-  add(note, 'h2', 'My field notes')
+  const notes = folder(article, 'My field notes')
+  const note = add(notes, 'label', 'What did you notice?')
   const text = add(note, 'textarea')
   text.id = 'fieldnote'
   text.rows = 4
@@ -421,33 +418,41 @@ function read(l: Lesson) {
     save()
   }
   add(
-    article,
+    notes,
     'small',
     local
       ? 'Notes stay in this browser. Export them from My notebook.'
       : 'Session only · export before closing',
   ).id = 'saved'
-  add(article, 'h2', 'Reading and sources')
-  add(article, 'p', 'The Self-Sufficient Backyard · related reading')
-  add(article, 'p', prompts[l.id])
-  const refs = add(article, 'div', '', 'links')
+  const reading = folder(article, 'Book and sources')
+  add(reading, 'p', 'The Self-Sufficient Backyard · related reading')
+  add(reading, 'p', prompts[l.id])
+  const refs = add(reading, 'div', '', 'links')
   l.pages.forEach((p) => pageLink(refs, p))
   link(refs, '#book', 'Chapter index')
-  attach(article)
-  if (l.refs.length) add(article, 'small', 'External references require a connection.')
-  for (const ref of l.refs) link(article, sources[ref][1], sources[ref][0] + ' ↗', 'row')
+  attach(reading)
+  if (l.refs.length) add(reading, 'small', 'External references require a connection.')
+  for (const ref of l.refs) link(reading, sources[ref][1], sources[ref][0] + ' ↗', 'row')
   add(
-    article,
+    reading,
     'small',
     'Exercises and numbers are original examples. Check local conditions in eastern Poland before applying advice from other regions.',
   )
+  const more = folder(article, 'Related lessons and topics')
+  for (const r of routesFor(l.id)) {
+    const branch = add(more, 'div', '', 'trail')
+    for (const k of r.slice(1)) {
+      if (branch.childNodes.length) add(branch, 'span', ' › ')
+      link(branch, '#topic-' + k, topics[k].name)
+    }
+  }
   const dependent = lessons.filter((entry) => entry.requires.includes(l.id))
   if (dependent.length) {
-    add(article, 'h2', 'Build on this skill')
-    dependent.forEach((entry) => row(article, entry))
+    add(more, 'h2', 'Build on this skill')
+    dependent.forEach((entry) => row(more, entry))
   }
-  add(article, 'h2', 'Continue exploring')
-  for (const k of l.related) if (!dependent.some((entry) => entry.id === k)) row(article, lesson(k))
+
+  for (const k of l.related) if (!dependent.some((entry) => entry.id === k)) row(more, lesson(k))
   if (study && study.chapter < chapters.length)
     link(
       article,
@@ -459,11 +464,6 @@ function read(l: Lesson) {
 function home() {
   add(article, 'div', 'Eastern Poland · Practical study', 'eyebrow')
   add(article, 'h1', 'A field guide to self-sufficiency')
-  add(
-    article,
-    'p',
-    'Start with one decision on your land. Read a short lesson, try the exercise, then record what changed your mind.',
-  )
   const first = lessons.find((l) => !passed(l))
   const panel = add(article, 'div', '', 'card')
   add(panel, 'h2', first ? 'Next unchecked lesson' : 'All questions checked')
@@ -481,21 +481,11 @@ function home() {
     d.style.padding = '10px 0'
     ids.forEach((k) => row(d, lesson(k)))
   }
-  add(article, 'h2', 'Explore by topic')
+  const topicsList = folder(article, 'Browse by topic')
   for (const [k, t] of Object.entries(topics))
-    if (t.parents.includes('root')) link(article, '#topic-' + k, t.name, 'row')
-  add(article, 'h2', 'Read alongside the book')
-  link(article, '#book', 'Open the 17-chapter reading index', 'row')
-  add(
-    article,
-    'p',
-    'One lesson can belong to several branches. The ↗ symbol marks a shared lesson. Your notes follow it across every path.',
-  )
-  add(
-    article,
-    'small',
-    'All lessons and practice games work offline. The book is separate. External source links are optional.',
-  )
+    if (t.parents.includes('root')) link(topicsList, '#topic-' + k, t.name, 'row')
+  link(article, '#book', 'Book · 17 chapters', 'row')
+  add(article, 'small', 'Works offline. Connect your own PDF to read the book.')
 }
 function notebook() {
   link(article, '#home', '← Field guide', 'trail')
@@ -629,3 +619,13 @@ window.onhashchange = () => {
   render()
 }
 render()
+
+let printSections: HTMLDetailsElement[] = []
+window.addEventListener('beforeprint', () => {
+  printSections = Array.from(article.querySelectorAll<HTMLDetailsElement>('details:not([open])'))
+  for (const section of printSections) section.open = true
+})
+window.addEventListener('afterprint', () => {
+  for (const section of printSections) section.open = false
+  printSections = []
+})
