@@ -58,6 +58,8 @@ Run `node tests/bed.test.js` for the focused model checks. The exercise explores
 
 Open `dist/day.html` after building. Play Friday through Sunday in three independently saved weekends. Choose a priority, ask what would happen if it waited, or set it aside for the day. Checking the forecast, walking around the property and talking to Ania can change which decisions make sense.
 
+The latest entry and known deadlines stay in view. Open **Other choices** to switch tasks or take a break. The day’s diary keeps earlier entries.
+
 For a comparison, spend Friday researching the bed, then restart and first find out what Ania needs. Look at the difference in Sunday’s diary. Use `node tests/day.test.js` for focused checks.
 
 ## Four pegs

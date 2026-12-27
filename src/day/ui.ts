@@ -3,7 +3,10 @@ import {
   begin,
   clock,
   days,
-  duration,
+  available,
+  outlook,
+  preview,
+  primary,
   labels,
   options,
   priorities,
@@ -74,12 +77,14 @@ function render() {
     ? 'Sunday evening · Looking back'
     : p.focus
       ? 'My priority · ' + priorities[p.focus]
-      : 'I haven’t picked a priority yet.'
-  const latest = add(main, 'aside')
-  latest.id = 'latest'
-  latest.setAttribute('aria-live', 'polite')
-  diary(latest, p, p.day)
-  latest.scrollTop = latest.scrollHeight
+      : 'What needs doing today?'
+  if (!p.finished) {
+    const latest = add(main, 'aside')
+    latest.id = 'latest'
+    latest.setAttribute('aria-live', 'polite')
+    add(latest, 'p', p.entries.at(-1)!.text)
+    for (const line of outlook(p)) add(latest, 'strong', line)
+  }
   if (p.finished) {
     add(main, 'h3', 'What came of the weekend')
     for (const line of retrospective(p)) add(main, 'p', line)
@@ -90,29 +95,35 @@ function render() {
   } else {
     if (p.deferred.length)
       add(main, 'small', 'Set aside today · ' + p.deferred.map((id) => priorities[id]).join(', '))
-    if (p.fatigue >= 5)
-      add(
-        main,
-        'p',
-        p.fatigue >= 8
-          ? 'I’ve read the same sentence three times. Everything is taking longer.'
-          : 'I keep losing my train of thought. I need a little longer for things today.',
-        'thought',
-      )
+    add(
+      main,
+      'small',
+      'Day ends at 20:00' + (p.fatigue >= 5 ? ' · Fatigue adds 50% to work time' : ''),
+    )
+    const choices = available(p)
+    const allowed = options(p)
+    function list(section: Element, items: Action[]) {
+      for (const id of items) {
+        const title = id === 'research' && p.reads ? 'Read another garden plan' : labels[id]
+        const button = add(section, 'button', title)
+        button.disabled = !allowed.includes(id)
+        add(button, 'small', preview(p, id))
+        button.onclick = () => choose(id)
+      }
+    }
     const grid = add(main, 'div', '', 'grid')
     const left = add(grid, 'section'),
       right = add(grid, 'section')
-    const available = options(p)
+    const groups: { title: string; ids: Action[] }[] = []
     function group(section: Element, title: string, items: Action[]) {
-      const visible = items.filter((id) => available.includes(id))
-      if (!visible.length) return
-      add(section, 'h2', title)
-      for (const id of visible) {
-        const text = id === 'research' && p.reads ? 'Read another garden plan' : labels[id]
-        const button = add(section, 'button', text)
-        add(button, 'small', duration(p, id) + ' min')
-        button.onclick = () => choose(id)
+      const ids = items.filter((id) => choices.includes(id))
+      const visible = ids.filter((id) => primary(p, id))
+      if (visible.length) {
+        add(section, 'h2', title)
+        list(section, visible)
       }
+      const other = ids.filter((id) => !primary(p, id))
+      if (other.length) groups.push({ title, ids: other })
     }
     group(left, p.focus ? 'Reconsider' : 'One priority', [
       'question',
@@ -124,23 +135,25 @@ function render() {
       'focusRest',
     ])
     group(left, 'Find out', ['ask', 'forecast', 'walk'])
-    group(right, 'Do something', [
-      'return',
-      'pickup',
-      'shelter',
-      'replace',
-      'trial',
-      'research',
-      'build',
-    ])
-    group(right, 'Take time', ['lunch', 'novel', 'call', 'film'])
-    add(
-      right,
+    group(right, 'Work', ['return', 'pickup', 'shelter', 'replace', 'trial', 'research', 'build'])
+    group(right, 'Time off', ['lunch', 'novel', 'call', 'film'])
+    if (groups.length) {
+      const more = add(main, 'details')
+      add(more, 'summary', 'Other choices · priorities, work and rest')
+      for (const group of groups) {
+        add(more, 'h2', group.title)
+        list(more, group.ids)
+      }
+    }
+    const end = add(
+      main,
       'button',
       p.day === 3 ? 'Close the weekend →' : labels.close + ' →',
       'primary',
-    ).onclick = () => choose('close')
-    add(right, 'small', 'The day ends at 20:00. Choices that no longer fit disappear.')
+    )
+    const warning = preview(p, 'close')
+    if (warning) add(end, 'small', warning)
+    end.onclick = () => choose('close')
   }
   const label = add(main, 'label')
   add(label, 'h2', 'My note · ' + days[p.day - 1])
@@ -152,11 +165,11 @@ function render() {
     notes[p.day] = note.value
     save()
   }
-  for (let d = p.day - 1; d >= 1; d--) {
+  for (let d = p.day; d >= 1; d--) {
     const earlier = add(main, 'details')
     add(earlier, 'summary', days[d - 1] + ' · Diary')
     diary(earlier, p, d)
-    if (notes[d]) add(earlier, 'p', notes[d], 'entry')
+    if (d !== p.day && notes[d]) add(earlier, 'p', notes[d], 'entry')
   }
   const inspect = add(main, 'details')
   add(inspect, 'summary', 'Inspect assumptions · includes spoilers')

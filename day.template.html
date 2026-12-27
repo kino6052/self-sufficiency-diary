@@ -100,13 +100,29 @@
       border-top: 1px solid #d8d4bf;
       width: 100%;
     }
-    button:hover,
+    button:enabled:hover,
     summary:hover {
       color: #8c4023;
       background: #f2eedf;
     }
+    button:disabled,
+    button:disabled small {
+      color: #875335;
+      cursor: default;
+    }
+    .primary small {
+      color: white;
+    }
+    #latest strong {
+      display: block;
+      font: 600 14px/1.5 system-ui;
+      color: #863c21;
+      margin-top: 6px;
+    }
     button small {
-      white-space: nowrap;
+      text-align: right;
+      max-width: 50%;
+      flex-shrink: 0;
       font-size: 12px;
     }
     .primary {
@@ -168,10 +184,6 @@
     }
     .grid {
       gap: 6%;
-    }
-    #latest {
-      max-height: 17rem;
-      overflow: auto;
     }
     #latest p {
       margin: 5px 0 16px;

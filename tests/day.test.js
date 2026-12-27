@@ -73,3 +73,37 @@ test('putting a project aside hides it for a day without freezing consequences',
   assert.ok(options(tomorrow).includes('replace'))
   assert.ok(options(act(p, 'reopen')).includes('shelter'))
 })
+
+import { outlook, preview, available, primary } from '../src/day/model.ts'
+
+test('only discovered deadlines affect previews and exact finishes count', () => {
+  const morning = begin('rain')
+  assert.deepEqual(outlook(morning), [])
+  assert.equal(preview(morning, 'build'), '180 min')
+  const checked = act(morning, 'forecast')
+  assert.match(outlook(checked)[0], /Rain.*Friday 12:00/)
+  assert.match(preview(checked, 'build'), /Rain/)
+  assert.match(preview(checked, 'close'), /Rain/)
+  assert.equal(preview({ ...checked, time: 700 }, 'shelter'), '20 min')
+  assert.match(preview({ ...checked, time: 701 }, 'shelter'), /Rain/)
+  assert.deepEqual(outlook(act(checked, 'shelter')), [])
+})
+test('missed events stay visible the next morning, even without a forecast or call', () => {
+  assert.match(outlook(run('rain', ['close']))[0], /wet/)
+  assert.match(outlook(run('rush', ['close']))[0], /Ania/)
+  assert.match(outlook(run('rush', ['ask']))[0], /Friday 13:00/)
+})
+test('too little time explains a blocked choice without enabling it', () => {
+  const p = { ...begin('quiet'), time: 1100 }
+  assert.ok(available(p).includes('build'))
+  assert.ok(!options(p).includes('build'))
+  assert.match(preview(p, 'build'), /80 min short/)
+  assert.throws(() => act(p, 'build'))
+})
+test('the chosen priority brings relevant actions forward without locking out alternatives', () => {
+  const p = run('quiet', ['focusGarden', 'walk'])
+  assert.ok(primary(p, 'trial'))
+  assert.ok(!primary(p, 'return'))
+  assert.ok(options(p).includes('return'))
+  assert.ok(primary(act(p, 'trial'), 'focusLoan'))
+})

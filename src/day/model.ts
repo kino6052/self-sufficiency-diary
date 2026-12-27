@@ -120,9 +120,7 @@ export type State = {
   finished: boolean
 }
 export function begin(start: Start): State {
-  const opening =
-    starts[start].opening +
-    ' The list on the fridge says “build a bed, sort the boxes, return the barrow”. I really only want to choose one thing.'
+  const opening = starts[start].opening
   return {
     start,
     day: 1,
@@ -161,7 +159,11 @@ export function duration(p: State, id: Action) {
   const setup = work && p.focus ? (p.focus === focusFor[id] ? -10 : 15) : 0
   return minutes[id] + tired + setup
 }
+const closing = 1200
 export function options(p: State): Action[] {
+  return available(p).filter((id) => p.time + duration(p, id) <= closing)
+}
+export function available(p: State): Action[] {
   if (p.finished) return []
   const ids: Action[] = []
   if (p.deferred.length) ids.push('reopen')
@@ -196,8 +198,7 @@ export function options(p: State): Action[] {
         id === 'question' ||
         id.startsWith('focus') ||
         !p.today.includes(id)) &&
-      (!id.startsWith('focus') || p.focus !== focusFor[id]) &&
-      p.time + duration(p, id) <= 1200,
+      (!id.startsWith('focus') || p.focus !== focusFor[id]),
   )
 }
 function events(p: State, end: number) {
@@ -240,8 +241,8 @@ export function act(state: State, id: Action): State {
   const note = (text: string) => p.entries.push({ day: p.day, time: p.time, text })
   if (id === 'close') {
     note('I closed the notebook and left the rest of the day unplanned.')
-    events(p, 1200)
-    p.time = 1200
+    events(p, closing)
+    p.time = closing
     note(
       p.today.some((a) => ['call', 'film', 'novel'].includes(a))
         ? 'I want to remember the good part of today as well as the errands.'
@@ -363,9 +364,9 @@ export function act(state: State, id: Action): State {
     case 'focusRest':
       p.focus = focusFor[id]!
       note(
-        'I cleared a space at the top of the page. One thing today — ' +
-          priorities[p.focus].toLowerCase() +
-          '.',
+        p.focus === 'rest'
+          ? 'I’m keeping time for myself. Starting a job would take 15 extra minutes.'
+          : 'I’ve made a plan. Work on this takes 10 minutes less. Other jobs take 15 minutes more.',
       )
       break
     case 'pickup':
@@ -482,4 +483,50 @@ export function retrospective(p: State) {
         '.'
       : 'I never got round to the novel, the film or a chat.',
   ]
+}
+
+function deadlines(p: State) {
+  const { due, rain } = starts[p.start]
+  const list: { time: number; name: string }[] = []
+  if (!p.returned && !p.missed && due !== null && p.path.includes('ask'))
+    list.push({ time: due, name: 'Ania needs the wheelbarrow' })
+  if (!p.stored && !p.spoiled && rain !== null && p.path.includes('forecast'))
+    list.push({ time: rain, name: 'Rain hits the boxes' })
+  return list.sort((a, b) => a.time - b.time)
+}
+export function outlook(p: State) {
+  const lines = deadlines(p).map((d) => d.name + ' · ' + when(d.time))
+  if (p.missed && !p.returned)
+    lines.push('Ania had to use buckets. I still owe her the wheelbarrow.')
+  if (p.spoiled && !p.stored) lines.push('The boxes got wet. I need replacements.')
+  return lines
+}
+export function preview(p: State, id: Action) {
+  const minutes = duration(p, id)
+  const end = id === 'close' ? closing : p.time + minutes
+  if (end > closing) return minutes + ' min · ' + (end - closing) + ' min short'
+  const risk = deadlines(p).find((d) => d.time < (p.day - 1) * 1440 + end)
+  const cost = id === 'close' ? '' : minutes + ' min'
+  return risk ? [cost, 'Too late · ' + risk.name].filter(Boolean).join(' · ') : cost
+}
+export function primary(p: State, id: Action) {
+  const done =
+    (p.focus === 'loan' && p.returned) ||
+    (p.focus === 'boxes' && p.stored) ||
+    (p.focus === 'garden' && (p.trial || p.built))
+  if (id === 'trial' && p.today.at(-1) === 'walk') return true
+  if (id === 'pickup' && p.path.includes('ask')) return true
+  if (id === 'shelter' && p.path.includes('forecast') && starts[p.start].rain !== null) return true
+  if (id === 'reopen' || id === 'replace' || (id === 'return' && p.missed)) return true
+  if (!p.focus || done) return id.startsWith('focus') || ['ask', 'forecast', 'walk'].includes(id)
+  if (id.startsWith('focus')) return false
+  return (
+    id === 'question' ||
+    id === 'defer' ||
+    focusFor[id] === p.focus ||
+    (id === 'ask' && p.focus === 'loan') ||
+    (id === 'forecast' && p.focus === 'boxes') ||
+    (id === 'walk' && p.focus === 'garden') ||
+    (id === 'lunch' && p.focus === 'rest')
+  )
 }
