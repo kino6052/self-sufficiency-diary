@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>On the land · Field guide</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #faf8f1;
+      color: #263c32;
+      font:
+        18px/1.55 Georgia,
+        serif;
+      display: grid;
+      grid-template-columns: clamp(312px, 30vw, 405px) 1fr;
+      height: 100dvh;
+    }
+    aside {
+      background: #183c37;
+      color: #fff9ea;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 24px 16px 0;
+    }
+    aside,
+    nav,
+    small,
+    summary,
+    label,
+    button,
+    input,
+    textarea,
+    select,
+    footer,
+    .links,
+    .trail,
+    .tools {
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 6px 20px;
+    }
+    header a {
+      font:
+        26px Georgia,
+        serif;
+      color: #fff9ea;
+      text-decoration: none;
+    }
+    header svg {
+      width: 42px;
+    }
+    main {
+      overflow: auto;
+      min-width: 0;
+      padding: clamp(24px, 4vw, 66px);
+    }
+    article {
+      max-width: 780px;
+      margin: auto;
+      overflow-wrap: anywhere;
+    }
+    input,
+    textarea,
+    select,
+    button {
+      color: inherit;
+      background: #fffdf7;
+      border: 1px solid #bdc8b8;
+      border-radius: 6px;
+      padding: 9px 12px;
+      min-width: 0;
+    }
+    a {
+      color: #24634e;
+      text-underline-offset: 3px;
+    }
+    a:hover,
+    summary:hover {
+      color: #9f4c27;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e0eada;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #d08551;
+    }
+    aside input,
+    aside select {
+      display: block;
+      width: 100%;
+      background: #254c45;
+      border-color: #527369;
+      color: #fff;
+    }
+    aside input::placeholder {
+      color: #cdded7;
+    }
+    aside select {
+      margin: 9px 0;
+    }
+    aside button {
+      background: transparent;
+      border-color: #709184;
+      color: #fff;
+    }
+    aside button:hover {
+      background: #355e54;
+    }
+    aside a {
+      color: #f4f4e6;
+    }
+    aside a:hover,
+    aside summary:hover {
+      color: #ffe0ac;
+    }
+    #tree {
+      overflow: auto;
+      padding: 0 0 28px;
+      scrollbar-color: #618679 transparent;
+    }
+    #tree details {
+      margin: 5px 0 0 5px;
+    }
+    #tree details details {
+      margin-left: 12px;
+      border-left: 1px solid #4c7167;
+      padding-left: 10px;
+    }
+    #tree a {
+      display: block;
+      text-decoration: none;
+      padding: 7px 9px;
+      border-radius: 5px;
+      margin: 2px 0;
+    }
+    #tree a:hover {
+      background: #29564e;
+    }
+    #tree a.active {
+      background: #dae8ca;
+      color: #233d33;
+    }
+    #tree summary {
+      padding: 7px 0;
+      font-weight: 600;
+    }
+    #count {
+      color: #bed4c8;
+      margin: 6px 4px 12px;
+      font-size: 13px;
+    }
+    aside footer {
+      margin-top: auto;
+      border-top: 1px solid #55766c;
+      padding: 12px 4px;
+      display: flex;
+      gap: 16px;
+    }
+    h1,
+    h3 {
+      font-weight: 400;
+      line-height: 1.12;
+      margin: 12px 0;
+    }
+    h1 {
+      font-size: clamp(33px, 4vw, 53px);
+      letter-spacing: -0.03em;
+    }
+    h3 {
+      font-size: 24px;
+    }
+    p {
+      margin: 10px 0 16px;
+    }
+    h2,
+    .eyebrow {
+      font:
+        650 12px/1.4 system-ui,
+        sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: #6b694e;
+      margin: 30px 0 12px;
+    }
+    small {
+      display: block;
+      color: #626d5f;
+    }
+    .trail {
+      margin-bottom: 8px;
+      color: #547360;
+    }
+    .links,
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+    }
+    .tools {
+      margin-bottom: 18px;
+      justify-content: space-between;
+    }
+    li {
+      padding-left: 5px;
+      margin-bottom: 10px;
+    }
+    ol {
+      padding-left: 24px;
+    }
+    li::marker {
+      color: #9a562b;
+    }
+    .card,
+    .worked {
+      padding: 17px 20px;
+      border-radius: 8px;
+      margin: 16px 0;
+      background: #efeada;
+    }
+    .card {
+      background: #e8eee1;
+    }
+    .card h2,
+    .worked h2 {
+      margin-top: 0;
+    }
+    .card p:last-child,
+    .worked p:last-child {
+      margin-bottom: 0;
+    }
+    .primary {
+      background: #215643;
+      color: white;
+      border-color: #215643;
+    }
+    .primary:hover {
+      background: #153d31;
+    }
+    .row {
+      display: block;
+      padding: 12px 0;
+      border-top: 1px solid #d6ddcd;
+      text-decoration: none;
+    }
+    .row small {
+      margin-top: 3px;
+    }
+    .answer {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+    }
+    .correct {
+      background: #d3e8c7;
+      border-color: #64875c;
+    }
+    .wrong {
+      background: #ffe5d3;
+      border-color: #b76138;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      resize: vertical;
+      margin: 8px 0;
+    }
+    input[type='number'] {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 8px;
+    }
+    #file {
+      width: 100%;
+      font-size: 13px;
+    }
+    dialog {
+      width: min(100%, 1060px);
+      max-width: 100%;
+      height: 98dvh;
+      max-height: 100dvh;
+      padding: 0;
+      border: 0;
+      background: #f8f5eb;
+    }
+    dialog::backdrop {
+      background: #172d27c9;
+    }
+    dialog nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+    }
+    iframe {
+      width: 100%;
+      height: calc(100% - 56px);
+      border: none;
+    }
+    #browse {
+      display: none;
+    }
+    @media (max-width: 760px) {
+      body {
+        display: block;
+        height: auto;
+      }
+      aside {
+        padding: 12px 16px;
+        position: relative;
+      }
+      header {
+        margin: 0;
+        justify-content: space-between;
+      }
+      header svg {
+        width: 30px;
+      }
+      header a {
+        font-size: 22px;
+        margin-right: auto;
+      }
+      #browse {
+        display: block;
+      }
+      aside:not(.open) > :not(header) {
+        display: none !important;
+      }
+      #tree {
+        max-height: 50dvh;
+      }
+      #search {
+        margin-top: 12px;
+      }
+      main {
+        padding: 18px 17px 50px;
+      }
+      body {
+        font-size: 17px;
+      }
+    }
+    @media print {
+      body,
+      main {
+        display: block;
+        height: auto;
+        overflow: visible;
+        padding: 0;
+      }
+      aside,
+      .tools,
+      button,
+      dialog,
+      #file,
+      .links {
+        display: none;
+      }
+      article {
+        max-width: none;
+      }
+    }
+  </style>
+  <aside>
+    <header>
+      <svg
+        viewBox="0 0 48 48"
+        fill="none"
+        stroke="#dfdfac"
+        stroke-width="1.7"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M3 13q14-3 21 4 9-7 21-4v28q-11-4-21 2Q14 37 3 41zM24 17v26M8 20l11 2m-11 4 11 2m-11 4 11 2M29 33Q30 18 41 19q0 11-12 14zm0 0 7-8"
+        />
+      </svg>
+      <a href="#home">On the land</a><button id="browse">Browse</button>
+    </header>
+    <input
+      type="search"
+      id="search"
+      aria-label="Search the field guide"
+      placeholder="Search questions, terms, notes…"
+    />
+    <select id="mode" aria-label="Browse by">
+      <option value="tree">Topic tree</option>
+      <option value="paths">Learning paths</option>
+      <option value="need">Human needs</option>
+      <option value="system">Systems</option>
+      <option value="project">Projects</option>
+      <option value="all">All questions</option>
+      <option value="book">Book chapters</option>
+      <option value="saved">Saved lessons</option>
+    </select>
+    <div id="count"></div>
+    <nav id="tree" aria-label="Guide index"></nav>
+    <footer>
+      <a href="#home">Start</a><a href="#book">Book</a><a href="#notebook">My notebook</a>
+    </footer>
+  </aside>
+  <main><article></article></main>
+  <dialog>
+    <nav><span></span><button id="close">Back to lesson</button></nav>
+    <iframe title="Offline practice"></iframe>
+  </dialog>
+  <script type="application/json" id="practice">
+    /* games */
+  </script>
+  <script type="module">
+    /* app */
+  </script>
+</html>

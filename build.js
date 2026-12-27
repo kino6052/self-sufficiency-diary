@@ -1,14 +1,41 @@
-import {readFileSync,writeFileSync} from 'node:fs'
-import {dirname,resolve} from 'node:path'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 
 // Embed the compiled local module graph so file:// needs no server.
-function inline(file){
-  return readFileSync(file,'utf8').replace(/from "(\.\.?\/[^"]+\.js)"/g,(_,path)=>{
-    const source=inline(resolve(dirname(file),path))
-    return 'from "data:text/javascript;base64,'+Buffer.from(source).toString('base64')+'"'
+function inline(file) {
+  return readFileSync(file, 'utf8').replace(/from "(\.\.?\/[^"]+\.js)"/g, (_, path) => {
+    const source = inline(resolve(dirname(file), path))
+    return 'from "data:text/javascript;base64,' + Buffer.from(source).toString('base64') + '"'
   })
 }
-for(const [page,entry] of [['index','ui'],['sandboxes','sandboxes'],['grow','grow/ui'],['pump','pump/ui'],['bed','bed/ui'],['day','day/ui'],['skill','skill/ui'],['land','land/ui'],['money','money/ui'],['food','food/ui'],['winter','winter/ui']]){
-  const template=readFileSync(page+'.template.html','utf8')
-  writeFileSync('dist/'+page+'.html',template.replace('/* app */',()=>inline('dist/'+entry+'.js')))
+for (const [page, entry] of [
+  ['index', 'ui'],
+  ['sandboxes', 'sandboxes'],
+  ['grow', 'grow/ui'],
+  ['pump', 'pump/ui'],
+  ['bed', 'bed/ui'],
+  ['day', 'day/ui'],
+  ['skill', 'skill/ui'],
+  ['land', 'land/ui'],
+  ['money', 'money/ui'],
+  ['food', 'food/ui'],
+  ['winter', 'winter/ui'],
+]) {
+  const template = readFileSync(page + '.template.html', 'utf8')
+  writeFileSync(
+    'dist/' + page + '.html',
+    template.replace('/* app */', () => inline('dist/' + entry + '.js')),
+  )
 }
+
+// Bundle practice documents, never the learner's reference PDF.
+const { games } = await import('./src/guide/content.ts')
+const { validate } = await import('./src/guide/model.ts')
+validate()
+const practice = Object.fromEntries(
+  Object.keys(games).map((name) => [name, readFileSync('dist/' + name + '.html', 'utf8')]),
+)
+const guide = readFileSync('guide.template.html', 'utf8')
+  .replace('/* app */', () => inline('dist/guide/ui.js'))
+  .replace('/* games */', () => JSON.stringify(practice).replaceAll('<', '\\u003c'))
+writeFileSync('dist/guide.html', guide)

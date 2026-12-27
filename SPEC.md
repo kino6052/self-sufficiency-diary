@@ -48,7 +48,7 @@ The player estimates consumption from purchases minus remaining stock. A neighbo
 
 Use detailed causal rules when the player can learn a transferable decision. Approximate weather, plant growth, finances and fatigue at the coarsest useful resolution. Compress travel, meals and routine work when they introduce no meaningful choice. Use deterministic seasonal inputs. Record units, region, date, source and uncertainty for practical figures. Never silently promote a fictional fixture to real guidance.
 
-Primary practical reference planned for review is *The Self-Sufficient Backyard*. The local Windows PDF was unavailable at project creation. No procedures or figures in this prototype were extracted from it. Verify local applicability before publishing advice. Use original prose and drawings. Keep reference books outside version control.
+The primary practical reference is the supplied 2019 edition of *The Self-Sufficient Backyard* by Ron and Johanna Melchiore. The field guide points to related pages in the 266-page PDF. Its original exercises and simulated quantities are separate from the authors’ examples. Verify local applicability before publishing advice. Use original prose and drawings. Keep reference books outside version control.
 
 - [Aeroaquaponic](https://github.com/kino6052/aeroaquaponic-book/blob/master/book.md) informs the goal and role of technology.
 - [GROW](https://kino6052.github.io/personal-blog/hidden-assumptions-game.html) informs how actions reveal hidden choices.
