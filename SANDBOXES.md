@@ -50,3 +50,13 @@ The fourteenth experiment lives in `src/pump`. It separates the actual fault, th
 - Try a general assessment, a targeted booking and a backup water request. Compare service cost, time and whether lunch goes ahead.
 
 All recordings refer to the same fictional incident. One of five causes is always responsible and all instruments work. This makes elimination exact within the game. Failed sensors, interacting faults, water quality and repair procedures are outside the model. Future integration could carry elapsed time, cash spent and the promise to return Ania’s container into the household diary.
+
+## Independent simulation · Two boards
+
+The fifteenth experiment lives in `src/bed`. It tests spatial planning, irreversible material changes, rework and cash constraints. The player has two boards, an initial sketch and 36 zł. Compare a generous stock allowance, a narrow site and shorter salvaged timber.
+
+- Measure and sketch before cutting on one run. On another, cut an end to the full outside width first. Observe how the corner detail changes the available marks.
+- Compare placing loose boards against fastening immediately. Dismantling returns the four pieces and takes time. It cannot replace timber lost during cuts.
+- Compare a larger growing area with the cost of extra fill. Time is recorded without a deadline. Stopping is a valid outcome.
+
+The same pure functions drive the illustrated plan and the tests. Each cut splits a numbered piece and removes 3 mm. Fill uses internal dimensions and a fixed 150 mm depth rounded up to whole litres. Preset lengths, reusable fasteners, level ground and fictional prices keep the experiment small. There is no physical tool simulation. Future integration could transfer the inner area, unused stock, remaining soil, time and cash to the household.

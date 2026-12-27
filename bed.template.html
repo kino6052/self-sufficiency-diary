@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Two boards · On the land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f5eb;
+      color: #343d30;
+      font:
+        18px/1.45 Georgia,
+        serif;
+    }
+    body > div {
+      max-width: 950px;
+      margin: auto;
+      padding: 20px 32px 64px;
+    }
+    header,
+    footer,
+    .row,
+    button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    footer,
+    select,
+    button,
+    small,
+    summary,
+    label,
+    textarea {
+      font:
+        14px/1.45 system-ui,
+        sans-serif;
+    }
+    header {
+      border-bottom: 1px solid #c8cdc4;
+      padding: 6px 0 14px;
+    }
+    b,
+    h2 {
+      font:
+        600 12px/1.4 system-ui,
+        sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6a6849;
+    }
+    select,
+    button,
+    summary {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      color: #27573e;
+    }
+    select {
+      font-weight: 600;
+      max-width: 62%;
+    }
+    h1,
+    h3 {
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 12px 0;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 50px);
+      letter-spacing: -0.035em;
+    }
+    h3 {
+      font-size: 24px;
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+    small,
+    footer {
+      color: #69604f;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      background:
+        linear-gradient(#9a98731a 1px, transparent 1px),
+        linear-gradient(90deg, #9a98731a 1px, transparent 1px), #f2efdf;
+      background-size: 16px 16px;
+      border: 1px solid #d8d4bf;
+      border-radius: 4px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5%;
+    }
+    h2 {
+      margin: 20px 0 10px;
+    }
+    button {
+      padding: 11px 0;
+      text-align: left;
+      border-top: 1px solid #d8d4bf;
+      width: 100%;
+    }
+    button:hover,
+    summary:hover {
+      color: #8c4023;
+      background: #f2eedf;
+    }
+    button small {
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .primary {
+      background: #385941;
+      color: white;
+      border-radius: 4px;
+      margin: 12px 0;
+      padding: 12px 16px;
+    }
+    .primary:hover {
+      background: #243b2f;
+      color: white;
+    }
+    .cut {
+      background: #934523;
+    }
+    .cut:hover {
+      background: #723e25;
+    }
+    details {
+      border-top: 1px solid #ced0bf;
+      padding: 12px 0;
+    }
+    summary {
+      padding: 3px 0;
+    }
+    aside {
+      background: #eee8d6;
+      padding: 12px 18px;
+      margin: 10px 0 14px;
+      border-left: 3px solid #a86c42;
+    }
+    aside p:last-child {
+      margin-bottom: 0;
+    }
+    textarea {
+      display: block;
+      background: #fffdf7;
+      color: inherit;
+      border: 1px solid #c6c9b9;
+      padding: 10px;
+      width: 100%;
+      margin: 6px 0 18px;
+      resize: vertical;
+    }
+    footer {
+      border-top: 1px solid #c7ccbc;
+      margin-top: 20px;
+    }
+    footer button {
+      width: auto;
+      border: 0;
+    }
+    .stock {
+      text-align: left;
+      position: relative;
+      padding: 9px 6px;
+      isolation: isolate;
+      color: #403525;
+      font-variant-numeric: tabular-nums;
+    }
+    .stock i {
+      position: absolute;
+      left: 0;
+      top: 7px;
+      bottom: 7px;
+      z-index: -1;
+      background: repeating-linear-gradient(176deg, #d9b580, #d9b580 5px, #cfa572 6px, #d9b580 7px);
+      border: 1px solid #9a6b42;
+    }
+    .stock[aria-pressed='true'] {
+      outline: 2px solid #375c43;
+      outline-offset: -2px;
+    }
+    .stock:disabled {
+      cursor: default;
+    }
+    .stock span {
+      background: #faf6ebdd;
+      padding: 2px 6px;
+    }
+    .marks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .marks button {
+      border: 1px solid #949480;
+      padding: 6px 10px;
+      width: auto;
+      border-radius: 4px;
+    }
+    .marks button[aria-pressed='true'] {
+      background: #405641;
+      color: white;
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      background: #e4e8d8;
+      padding: 10px 12px;
+      font: 14px system-ui;
+    }
+    @media (max-width: 680px) {
+      body > div {
+        padding: 10px 16px 36px;
+      }
+      .grid {
+        display: block;
+      }
+      header b {
+        font-size: 10px;
+      }
+      h1 {
+        font-size: 35px;
+      }
+      .stats {
+        font-size: 13px;
+      }
+      body {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <div>
+    <header>
+      <b>On the land / 03</b
+      ><select aria-label="Site"></select>
+    </header>
+    <h1>Two boards</h1>
+    <main></main>
+    <footer><span id="status"></span><button id="reset">Restart site</button></footer>
+  </div>
+  <script type="module">
+    /* app */
+  </script>
+</html>

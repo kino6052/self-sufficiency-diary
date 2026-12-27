@@ -39,3 +39,9 @@ The inspector contains spoilers. All growth rates, thresholds and weather are fi
 Open `dist/pump.html` after building. Five incidents begin with a dry kitchen tap. Read records, find the plumbing sketch, write a theory and decide how much evidence you need before booking a visit. Consult the technician’s notebook to compare explanations. Each incident has its own local save. A backup container can change the outcome of lunch independently of the diagnosis.
 
 The equipment, service fees and instrument readings belong to the exercise. All repair work stays off-screen. Run `node tests/pump.test.js` for a focused logic check.
+
+## Two boards
+
+Open `dist/bed.html` after building. Choose a site, select a piece and mark a length. Changing a mark is free. Cutting changes the available stock permanently within that run. Try a loose fit before fastening the corners. The three sites retain independent cutting lists and progress.
+
+Run `node tests/bed.test.js` for the focused model checks. The exercise explores dimensions and resource planning. It omits structural design and tool operation.
