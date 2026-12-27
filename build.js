@@ -21,6 +21,7 @@ for (const [page, entry] of [
   ['food', 'food/ui'],
   ['winter', 'winter/ui'],
   ['community', 'community/ui'],
+  ['ai', 'ai/ui'],
 ]) {
   const template = readFileSync(page + '.template.html', 'utf8')
   writeFileSync(

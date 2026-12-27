@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ask the AI · On the land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f8f5eb;
+      color: #323c30;
+      margin: auto;
+      max-width: 660px;
+      padding: 16px;
+      font:
+        17px/1.4 Georgia,
+        serif;
+    }
+    header,
+    footer,
+    .line,
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header,
+    footer,
+    button,
+    select,
+    small,
+    summary,
+    label,
+    textarea,
+    h2 {
+      font:
+        14px/1.4 system-ui,
+        sans-serif;
+      color: inherit;
+    }
+    header,
+    footer {
+      color: #685c45;
+      padding: 8px 0;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: normal;
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+    h2 {
+      font-weight: 650;
+      margin: 16px 0 4px;
+    }
+    p {
+      margin: 7px 0;
+    }
+    aside {
+      background: #eee8d6;
+      border-left: 3px solid #a86c42;
+      padding: 12px 15px;
+      margin: 8px 0;
+    }
+    button,
+    summary,
+    select {
+      cursor: pointer;
+    }
+    button,
+    details {
+      width: 100%;
+      padding: 11px 0;
+      background: none;
+      border: 0;
+      border-top: 1px solid #d8d4bf;
+      text-align: left;
+    }
+    button small {
+      white-space: nowrap;
+      color: #695333;
+    }
+    button:hover:enabled,
+    summary:hover {
+      color: #923d1b;
+    }
+    button:disabled,
+    button:disabled small {
+      cursor: default;
+      color: #835238;
+    }
+    select,
+    textarea {
+      background: #fffdf7;
+      border: 1px solid #c6c9b9;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 6px 0;
+      resize: vertical;
+    }
+    .primary,
+    .primary:hover:enabled {
+      display: block;
+      background: #385941;
+      color: white;
+      text-align: center;
+      border-radius: 4px;
+      padding: 12px;
+    }
+    .primary:hover:enabled {
+      background: #263f2d;
+    }
+    footer button {
+      width: auto;
+      border: none;
+    }
+    small {
+      display: block;
+      color: #65563f;
+    }
+    details {
+      margin-top: 8px;
+    }
+    svg {
+      width: 24%;
+      max-width: 110px;
+      flex: none;
+    }
+  </style>
+  <header>On the land / 11<select aria-label="Property"></select></header>
+  <div class="line">
+    <div>
+      <h1>Ask the AI</h1>
+      <small id="time"></small>
+    </div>
+    <svg
+      viewBox="0 0 130 88"
+      stroke="#594f38"
+      stroke-width="2"
+      stroke-linejoin="round"
+      fill="#d5a763"
+      role="img"
+      aria-label="A crate of apples"
+    >
+      <path d="M6 78h116M21 33l22-16h74L96 33z" />
+      <g fill="#bb6849">
+        <circle cx="46" cy="28" r="13" />
+        <circle cx="71" cy="23" r="13" />
+        <circle cx="95" cy="29" r="13" />
+      </g>
+      <path d="M46 22l-4-12m29 7 4-12m20 17-2-10" />
+      <path d="M20 33h78v44H20zM98 33l20-15v42L98 77z" />
+      <path fill="none" d="M20 48h78l20-15M20 63h78l20-15" />
+      <path d="M52 40h16" stroke-width="5" stroke-linecap="round" />
+    </svg>
+  </div>
+  <main></main>
+  <footer><span id="status"></span><button id="reset">Restart</button></footer>
+  <script type="module">
+    /* app */
+  </script>
+</html>

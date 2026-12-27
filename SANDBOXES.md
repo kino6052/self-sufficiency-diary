@@ -131,3 +131,9 @@ The model uses fictional heat units, prices, outages and software events. Only a
 The twenty-second experiment follows one week of favors. Compare an agreed extension with a refusal, then try returning a drill late and talking to Ania about it. Compare setting up Marek’s call with leaving enough time for him to practise independently. Check what each person can do by Friday.
 
 The model tracks specific agreements, missed visits and availability. Each evening has 90 discretionary minutes. Prices, travel time and neighbors’ schedules are fictional. AI preparation is scripted and saves 15 minutes in this exercise. The Sunday review keeps missed promises visible even after a second visit or an apology.
+
+## Ask the AI
+
+The twenty-third experiment separates what the player has measured, what they have attached to a request and what the AI used in its last answer. Compare the same initial order on four properties. At the red gate two errors cancel out. Checking just one input can make the recommendation worse.
+
+The shop gives the player 40 minutes. Each crate costs 12 zł. Crates on a property are identical and the packed weight is repeatable. All measurements, records and replies are simulated. The closing review compares orders with actual packing needs and leaves any unused time free.

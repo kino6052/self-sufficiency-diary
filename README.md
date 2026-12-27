@@ -6,7 +6,7 @@ An offline, first-person diary about learning to live on a small property in eas
 
 ## Browse the field guide
 
-With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 36 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
+With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 37 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
 
 Try searching for “storage”, then open the shared harvest lesson through either branch. Use **My notebook** to export notes as Markdown before moving the file or switching browsers. Local storage depends on browser policy. The guide and practice games have independent progress.
 
@@ -95,3 +95,7 @@ The course, videos, downloads and AI are deterministic simulations. The standalo
 ## The borrowed drill
 
 Open `dist/community.html` or search the guide for “commitment”. You have 90 minutes each evening. A lesson for Marek and a tool return to Ania both fall on Wednesday. Try changing a date, preparing ahead or doing the call for Marek. By Friday you’ll see who can help get Sunday’s apples home. Each of the three neighborhoods saves separately.
+
+## Ask the AI
+
+Open `dist/ai.html` or search the guide for “crate”. Four properties get the same advice about buying crates for 48 kg of apples. Try ordering immediately, then restart and check the numbers. The simulated assistant runs offline. Each property saves its own progress.

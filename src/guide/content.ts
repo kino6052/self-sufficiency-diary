@@ -1,5 +1,6 @@
 import { fieldStudies } from './studies.ts'
 export const games = {
+  ai: 'Ask the AI',
   community: 'The borrowed drill',
   day: 'One thing today',
   land: 'The first walk',
@@ -97,7 +98,7 @@ export const paths: Record<string, string[]> = {
     'compost',
   ],
   'Care and continuity': ['promises', 'outage', 'bees', 'flock', 'review'],
-  'An independent study desk': ['question', 'evidence', 'power', 'heat'],
+  'An independent study desk': ['question', 'crate', 'evidence', 'power', 'heat'],
 }
 export type Lesson = {
   id: string
@@ -683,3 +684,36 @@ lessons.push({
 })
 prompts.promises =
   'Read the authors’ discussion of projects with limited help. Which parts of your own plan rely on someone else’s availability?'
+
+lessons.push({
+  id: 'crate',
+  title: 'Can the AI be right for the wrong reason?',
+  need: 'Time',
+  system: 'Learning',
+  project: 'Build a study library',
+  game: 'ai',
+  pages: [13, 97],
+  refs: ['ai'],
+  requires: ['question'],
+  related: ['evidence', 'storage', 'cash'],
+  intro:
+    'The AI says to buy four crates. One number comes from a catalogue. Another comes from last autumn.',
+  steps: [
+    'Ask for the source and date of each input.',
+    'Test one crate and count the empty ones. Keep the results separate from the original estimate.',
+    'Attach your observations. Ask again and check which values changed.',
+  ],
+  example:
+    'If a crate holds less than expected, you need more crates. An overlooked stack in the shed can offset that difference.',
+  task: 'Try two properties. Which measurement changes your order?',
+  question: 'The order worked. What would tell you whether the AI used good evidence?',
+  answers: [
+    'It repeated the answer',
+    'Both inputs matched independent checks',
+    'The order cost less than expected',
+  ],
+  correct: 1,
+  why: 'Errors can cancel. Check each input before reusing the method.',
+})
+prompts.crate =
+  'Compare the authors’ planning examples with your own records. Which quantities would you need to measure again? The AI exercise is original.'
