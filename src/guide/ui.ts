@@ -1,6 +1,8 @@
+import { fieldStudies } from './studies.ts'
 import { prompts, chapters, games, lessons, paths, sources, type Lesson } from './content.ts'
 import {
   answered,
+  studyOrder,
   calculate,
   facets,
   lesson,
@@ -23,7 +25,13 @@ const practice: Record<string, string> = JSON.parse(
   document.querySelector('#practice')!.textContent!,
 )
 const key = 'field-guide-v1'
-type RecordPage = { saved?: boolean; note?: string; answer?: number; tried?: boolean }
+type RecordPage = {
+  prediction?: string
+  saved?: boolean
+  note?: string
+  answer?: number
+  tried?: boolean
+}
 let records: Record<string, RecordPage> = {}
 let pdf = ''
 let local = true
@@ -89,7 +97,11 @@ function index() {
   const found = search(q)
   const results = q
     ? lessons.filter(
-        (l) => found.includes(l) || records[l.id]?.note?.toLowerCase().includes(q.toLowerCase()),
+        (l) =>
+          found.includes(l) ||
+          [records[l.id]?.note, records[l.id]?.prediction].some((value) =>
+            value?.toLowerCase().includes(q.toLowerCase()),
+          ),
       )
     : lessons
   const saved = lessons.filter((l) => records[l.id]?.saved)
@@ -133,6 +145,14 @@ function index() {
       const d = group(tree, name, name, ids.includes(id()))
       ids.forEach((k) => item(d, lesson(k)))
     }
+  } else if (mode.value === 'skills') {
+    for (const study of fieldStudies)
+      link(
+        tree,
+        '#' + study.id,
+        study.chapter + '. ' + study.skill,
+        study.id === id() ? 'active' : '',
+      )
   } else if (mode.value === 'book') {
     chapters.forEach(([page, name], i) => {
       const d = group(tree, i + 1 + '. ' + name, 'book' + page)
@@ -153,7 +173,13 @@ function index() {
       list.forEach((l) => item(d, l))
     }
   }
-  const count = q ? results.length : mode.value === 'saved' ? saved.length : lessons.length
+  const count = q
+    ? results.length
+    : mode.value === 'skills'
+      ? fieldStudies.length
+      : mode.value === 'saved'
+        ? saved.length
+        : lessons.length
   document.querySelector('#count')!.textContent =
     count + ' lessons · ' + lessons.filter(passed).length + ' checked · ↗ shared'
   if (!count)
@@ -216,21 +242,24 @@ function book(i?: number) {
         'p. ' +
           page +
           ' · ' +
-          (matches.length ? matches.length + ' linked lessons' : 'Book reading only'),
+          fieldStudies[n].skill +
+          (matches.length > 1 ? ' · +' + (matches.length - 1) + ' related' : ''),
       )
     })
   } else {
     const links = add(article, 'div', '', 'links')
     pageLink(links, chapters[i][0])
     link(links, '#book', 'All chapters')
-    const entries = inChapter(i)
-    if (!entries.length)
-      add(
-        article,
-        'p',
-        'This chapter has no dedicated guide lesson yet. As you read, record one local assumption and one observation that would test it.',
-      )
-    entries.forEach((l) => row(article, l))
+    const study = fieldStudies[i]
+    add(article, 'h2', 'Chapter ' + (i + 1) + ' · Field study')
+    row(article, study)
+    add(article, 'p', study.prompt)
+    const others = inChapter(i).filter((l) => l.id !== study.id)
+    if (others.length) add(article, 'h2', 'Related reading')
+    others.forEach((l) => row(article, l))
+    const below = add(article, 'div', '', 'links')
+    if (i > 0) link(below, '#chapter-' + (i - 1), '← Previous chapter')
+    if (i + 1 < chapters.length) link(below, '#chapter-' + (i + 1), 'Next chapter →')
   }
 }
 function calculator(parent: Element, k: Tool) {
@@ -261,7 +290,7 @@ function calculator(parent: Element, k: Tool) {
   inputs.forEach((field) => (field.oninput = update))
   update()
   button(box, 'Copy calculation to notes', () => {
-    const note = document.querySelector('textarea')!
+    const note = document.querySelector<HTMLTextAreaElement>('#fieldnote')!
     note.value +=
       (note.value ? '\n' : '') +
       inputs.map((el, i) => tool.fields[i] + ' ' + el.value).join(' · ') +
@@ -273,6 +302,7 @@ function calculator(parent: Element, k: Tool) {
 }
 function practiceGame(l: Lesson) {
   const lab: Record<string, string> = { usage: 'pantry', potato: 'plot', storage: 'harvest' }
+  const experiment = fieldStudies.find((study) => study.id === l.id)?.lab ?? lab[l.id]
   frame.onload = () => {
     if (!dialog.open || l.game !== 'sandboxes' || !frame.contentWindow) return
     const win = frame.contentWindow
@@ -284,13 +314,14 @@ function practiceGame(l: Lesson) {
         win.location.hash = target.slice(1)
       }
     })
-    if (lab[l.id]) win.location.hash = lab[l.id]
+    if (experiment) win.location.hash = experiment
   }
   frame.srcdoc = practice[l.game]
   dialog.querySelector('span')!.textContent = games[l.game]
   dialog.showModal()
 }
 function read(l: Lesson) {
+  const study = fieldStudies.find((s) => s.id === l.id)
   const record = (records[l.id] ??= {})
   const toolbar = add(article, 'div', '', 'tools')
   link(toolbar, '#home', '← Field guide')
@@ -309,12 +340,33 @@ function read(l: Lesson) {
     }
   }
   add(article, 'h1', l.title)
-  if (l.requires.length) {
-    const prereq = add(article, 'div', '', 'links')
-    add(prereq, 'span', 'Helpful first')
-    l.requires.forEach((k) => link(prereq, '#' + k, lesson(k).title))
+  if (study)
+    link(
+      article,
+      '#chapter-' + (study.chapter - 1),
+      'Chapter ' + study.chapter + ' · ' + study.skill,
+      'trail',
+    )
+  const order = studyOrder(l.id)
+  if (order.length) {
+    const prereq = folder(article, 'Helpful first · ' + order.length + ' lessons in order')
+    order.forEach((k) => row(prereq, lesson(k)))
   }
   add(article, 'p', l.intro)
+  if (study) {
+    const box = add(article, 'div', '', 'card')
+    const label = add(box, 'label', 'Before reading on, what are you assuming?')
+    const prediction = add(label, 'textarea')
+    prediction.rows = 2
+    prediction.placeholder = 'I expect… because…'
+    prediction.value = record.prediction ?? ''
+    prediction.oninput = () => {
+      record.prediction = prediction.value
+      save()
+    }
+    const hint = folder(box, 'Reveal a hidden assumption')
+    add(hint, 'p', study.assumption)
+  }
   add(article, 'h2', 'How to approach it')
   const steps = add(article, 'ol')
   l.steps.forEach((t) => add(steps, 'li', t))
@@ -324,6 +376,7 @@ function read(l: Lesson) {
   if (Object.hasOwn(tools, l.id)) calculator(article, l.id as Tool)
   add(article, 'h2', 'Try it yourself')
   add(article, 'p', l.task)
+  if (study) add(article, 'p', study.practice)
   const buttons = add(article, 'div', '', 'links')
   button(buttons, 'Practise · ' + games[l.game], () => practiceGame(l), 'primary')
   const done = button(buttons, record.tried ? '✓ Tried it' : 'Mark as tried', () => {
@@ -357,9 +410,12 @@ function read(l: Lesson) {
   const note = add(article, 'label')
   add(note, 'h2', 'My field notes')
   const text = add(note, 'textarea')
+  text.id = 'fieldnote'
   text.rows = 4
   text.value = record.note ?? ''
-  text.placeholder = 'Date, location, what I observed and what I still need to check…'
+  text.placeholder = study
+    ? 'What did I observe? Which expectation changed?'
+    : 'Date, location, what I observed and what I still need to check…'
   text.oninput = () => {
     record.note = text.value
     save()
@@ -385,8 +441,20 @@ function read(l: Lesson) {
     'small',
     'Exercises and numbers are original examples. Check local conditions in eastern Poland before applying advice from other regions.',
   )
+  const dependent = lessons.filter((entry) => entry.requires.includes(l.id))
+  if (dependent.length) {
+    add(article, 'h2', 'Build on this skill')
+    dependent.forEach((entry) => row(article, entry))
+  }
   add(article, 'h2', 'Continue exploring')
-  for (const k of l.related) row(article, lesson(k))
+  for (const k of l.related) if (!dependent.some((entry) => entry.id === k)) row(article, lesson(k))
+  if (study && study.chapter < chapters.length)
+    link(
+      article,
+      '#' + fieldStudies[study.chapter].id,
+      'Next chapter study → ' + fieldStudies[study.chapter].title,
+      'row',
+    )
 }
 function home() {
   add(article, 'div', 'Eastern Poland · Practical study', 'eyebrow')
@@ -406,6 +474,7 @@ function home() {
     'small',
     lessons.filter(passed).length + ' of ' + lessons.length + ' questions answered correctly',
   )
+  link(article, '#skills', 'Explore all 17 chapter skills →', 'row')
   add(article, 'h2', 'Choose a learning path')
   for (const [name, ids] of Object.entries(paths)) {
     const d = folder(article, name + ' · ' + ids.length + ' lessons')
@@ -439,7 +508,7 @@ function notebook() {
   const lines = ['# My field notebook']
   for (const l of lessons) {
     const r = records[l.id]
-    if (!r || (!r.saved && !r.tried && !r.note && r.answer === undefined)) continue
+    if (!r || (!r.saved && !r.tried && !r.prediction && !r.note && r.answer === undefined)) continue
     row(article, l)
     const status = [
       r.saved ? 'Saved' : '',
@@ -449,8 +518,16 @@ function notebook() {
       .filter(Boolean)
       .join(' · ')
     add(article, 'small', status)
+    if (r.prediction)
+      add(article, 'p', 'I expected · ' + r.prediction).style.whiteSpace = 'pre-wrap'
     if (r.note) add(article, 'p', r.note).style.whiteSpace = 'pre-wrap'
-    lines.push('## ' + l.title, status, r.note ?? '', 'Book pages ' + l.pages.join(', '))
+    lines.push(
+      '## ' + l.title,
+      status,
+      r.prediction ? 'My prediction · ' + r.prediction : '',
+      r.note ?? '',
+      'Book pages ' + l.pages.join(', '),
+    )
   }
   if (lines.length === 1)
     add(
@@ -472,6 +549,27 @@ function notebook() {
     'primary',
   )
 }
+function skills() {
+  link(article, '#home', '← Field guide', 'trail')
+  add(article, 'h1', 'Chapter skills')
+  add(
+    article,
+    'p',
+    'Choose a decision to investigate. Each chapter has a field study, a question to check your reasoning and a related game. Try the activity before marking it as practised.',
+  )
+  const completed = fieldStudies.filter((study) => records[study.id]?.tried).length
+  add(article, 'small', completed + ' of ' + fieldStudies.length + ' field studies tried')
+  for (const study of fieldStudies) {
+    const a = link(article, '#' + study.id, study.chapter + '. ' + study.skill, 'row')
+    add(
+      a,
+      'small',
+      study.title +
+        (passed(study) ? ' · Checked' : '') +
+        (records[study.id]?.tried ? ' · Tried' : ''),
+    )
+  }
+}
 function topic(k: string) {
   const t = topics[k]
   link(article, '#home', '← Field guide', 'trail')
@@ -487,6 +585,7 @@ function render() {
   const current = id()
   const match = lessons.find((l) => l.id === current)
   if (match) read(match)
+  else if (current === 'skills') skills()
   else if (current === 'book') book()
   else if (current.startsWith('chapter-') && chapters[Number(current.slice(8))])
     book(Number(current.slice(8)))

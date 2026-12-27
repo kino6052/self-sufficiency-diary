@@ -1,3 +1,4 @@
+import { fieldStudies } from './studies.ts'
 export const games = {
   day: 'One thing today',
   land: 'The first walk',
@@ -84,6 +85,17 @@ export const paths: Record<string, string[]> = {
   'My first week': ['priority', 'survey', 'water', 'cash'],
   'My first garden': ['soil', 'bed', 'square', 'seed', 'potato', 'wilt'],
   'Food through the year': ['usage', 'yield', 'storage', 'gap'],
+  'The working household': ['baseline', 'sequence', 'routes', 'access', 'kitchen', 'tools'],
+  'Through the seasons': [
+    'barrel',
+    'orchard',
+    'calendar',
+    'reach',
+    'seedlog',
+    'preserve',
+    'compost',
+  ],
+  'Care and continuity': ['outage', 'bees', 'flock', 'review'],
   'An independent study desk': ['question', 'evidence', 'power', 'heat'],
 }
 export type Lesson = {
@@ -639,3 +651,6 @@ export const prompts: Record<string, string> = {
     'Trace the energy calculation on pp. 71–72. Where does the first estimate stop being sufficient for the design?',
   heat: 'Apply the book’s energy-budget approach to a different problem. The fuel example here is original and uses the game’s invented units.',
 }
+
+lessons.push(...fieldStudies)
+for (const study of fieldStudies) prompts[study.id] = study.prompt

@@ -50,3 +50,39 @@ test('all planning tools keep shortages and zero denominators distinct', () => {
   assert.equal(calculate('yield', [36, 0]), null)
   assert.equal(calculate('usage', [2, NaN, 0, 0, 0]), null)
 })
+
+import { chapters } from '../src/guide/content.ts'
+import { fieldStudies } from '../src/guide/studies.ts'
+import { labs } from '../src/labs/catalog.ts'
+
+test('every chapter teaches a distinct skill with a question, practice and an explicit modeling gap', () => {
+  assert.equal(fieldStudies.length, chapters.length)
+  for (const [i, [start]] of chapters.entries()) {
+    const study = fieldStudies.find((s) => s.chapter === i + 1)
+    assert.ok(study)
+    assert.ok(
+      study.pages.length &&
+        study.pages.every((p) => p >= start && p < (chapters[i + 1]?.[0] ?? 267)),
+    )
+    assert.ok(lessons.some((l) => l.id === study.id))
+    assert.ok(study.assumption && study.skill && study.future && study.prompt && study.practice)
+    assert.ok(study.requires.every((id) => lessons.some((l) => l.id === id)))
+    if (study.game === 'sandboxes') assert.ok(labs.some((l) => l.id === study.lab))
+    assert.ok(search(study.skill).some((l) => l.id === study.id))
+  }
+})
+
+import { studyOrder } from '../src/guide/model.ts'
+test('study order expands prerequisites once, without importing related topics', () => {
+  assert.deepEqual(studyOrder('kitchen'), ['survey', 'routes'])
+  assert.deepEqual(studyOrder('flock'), ['priority', 'cash'])
+  assert.ok(!studyOrder('flock').includes('bees'))
+})
+test('planning examples preserve units and expose invalid inventory', () => {
+  assert.equal(calculate('routes', [3, 2, 7]), 42)
+  assert.equal(calculate('barrel', [20, 16, 12]), 8)
+  assert.equal(calculate('barrel', [20, 22, 1]), null)
+  assert.equal(calculate('preserve', [30, 6, 12, 5]), 7)
+  assert.equal(calculate('preserve', [20, 6, 12, 5]), null)
+  assert.equal(calculate('reach', [100, 50, 0]), 50)
+})

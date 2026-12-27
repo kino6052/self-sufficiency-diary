@@ -1,6 +1,6 @@
 # The field guide
 
-The guide is a companion for learners. It can also be used without playing any game. The first release focuses on decisions in the existing experiments. The reading index covers all 17 chapters of the supplied book. Some chapters have reading links only. The PDF, source extracts and learner notes stay outside the repository.
+The guide is a companion for learners. It can also be used without playing any game. The first release focuses on decisions in the existing experiments. The reading index covers all 17 chapters of the supplied book. Each chapter has one dedicated field study. Additional lesson references are listed separately. The PDF, source extracts and learner notes stay outside the repository.
 
 ## Organization
 
@@ -18,3 +18,9 @@ Start with a decision the learner can make. Write a field observation, a worked 
 Add the lesson to at least one topic and learning path. Link related decisions and optional prerequisites. Select a practice page. When a Field notes lesson needs a specific exercise, set the matching lab ID in the practice launcher. Test with `node tests/guide.test.js`, then run `npm run check` before pushing.
 
 The builder validates lesson placement, prerequisites and reading prompts, and embeds the compiled practice documents in a single HTML file. The optional local PDF picker uses browser object URLs. No document content is transmitted or indexed. Search covers authored lessons and personal notes. Page jumps depend on PDF viewer support.
+
+## Chapter studies
+
+Choose **Chapter skills** to browse the 17 exercises in book order. Record a prediction before revealing the assumption. Use the field notes for later observations and calculations. Both are exported in the notebook. The prerequisite list follows dependencies in study order, and reverse links point to lessons that use the skill.
+
+The chapter studies live in `src/guide/studies.ts`. The [chapter map](CHAPTERS.md) distinguishes what the current games demonstrate from possible future scenarios. Regenerate it with `node chapters.js` after changing study content.

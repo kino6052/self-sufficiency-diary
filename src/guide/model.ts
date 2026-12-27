@@ -1,4 +1,5 @@
-import { prompts, games, lessons, paths, type Lesson } from './content.ts'
+import { fieldStudies } from './studies.ts'
+import { prompts, games, chapters, lessons, paths, type Lesson } from './content.ts'
 
 export const facets = ['need', 'system', 'project'] as const
 export type Facet = (typeof facets)[number]
@@ -13,9 +14,14 @@ export function search(query: string, facet?: Facet, label?: string) {
   const words = normalize(query).trim().split(/\s+/)
   return lessons.filter((l) => {
     if (facet && label && l[facet] !== label) return false
+    const study = fieldStudies.find((s) => s.id === l.id)
     const text = normalize(
       [
         l.title,
+        study?.skill,
+        study?.assumption,
+        study?.practice,
+        study ? chapters[study.chapter - 1][1] : '',
         l.need,
         l.system,
         l.project,
@@ -37,6 +43,26 @@ export function answered(l: Lesson, i: number) {
   return i === l.correct
 }
 export const tools = {
+  routes: {
+    fields: ['Minutes per trip', 'Trips per day', 'Days'],
+    defaults: [3, 2, 7],
+    unit: 'minutes of travel',
+  },
+  barrel: {
+    fields: ['Capacity L', 'Opening L', 'Inflow L'],
+    defaults: [20, 16, 12],
+    unit: 'litres overflow',
+  },
+  preserve: {
+    fields: ['Harvest kg', 'Fresh kg', 'Store kg', 'Gift kg'],
+    defaults: [30, 6, 12, 5],
+    unit: 'kg unallocated',
+  },
+  reach: {
+    fields: ['Width cm', 'Reach from left cm', 'Reach from right cm'],
+    defaults: [100, 50, 0],
+    unit: 'cm beyond reach',
+  },
   usage: {
     fields: ['Opening kg', 'In kg', 'Left kg', 'Given kg', 'Waste kg'],
     defaults: [2, 8, 2, 1, 1],
@@ -61,6 +87,14 @@ export function calculate(id: Tool, values: number[]) {
     return null
   const [a, b, c, d, e] = values
   switch (id) {
+    case 'routes':
+      return a * b * c
+    case 'barrel':
+      return b > a ? null : Math.max(0, b + c - a)
+    case 'preserve':
+      return b + c + d > a ? null : a - b - c - d
+    case 'reach':
+      return a ? Math.max(0, a - b - c) : null
     case 'usage':
       return a + b >= c + d + e ? a + b - c - d - e : null
     case 'bed':
@@ -78,18 +112,36 @@ export function lesson(id: string) {
   if (!result) throw Error('Missing lesson ' + id)
   return result
 }
+export function studyOrder(id: string) {
+  const ordered = new Set<string>()
+  function visit(k: string, chain: string[]) {
+    if (chain.includes(k)) throw Error('Prerequisite cycle ' + k)
+    if (ordered.has(k)) return
+    for (const dep of lesson(k).requires) visit(dep, [...chain, k])
+    ordered.add(k)
+  }
+  visit(id, [])
+  ordered.delete(id)
+  return [...ordered]
+}
 export function validate() {
+  for (const [i, [first]] of chapters.entries()) {
+    const matched = fieldStudies.filter((study) => study.chapter === i + 1)
+    if (
+      fieldStudies[i]?.chapter !== i + 1 ||
+      matched.length !== 1 ||
+      !matched[0].pages.length ||
+      matched[0].pages.some((page) => page < first || page >= (chapters[i + 1]?.[0] ?? 267))
+    )
+      throw Error('Check chapter ' + (i + 1))
+  }
   for (const topic of Object.values(topics)) topic.entries.forEach(lesson)
   for (const l of lessons) if (!routesFor(l.id).length) throw Error('Unplaced lesson ' + l.id)
   if (new Set(lessons.map((l) => l.id)).size !== lessons.length) throw Error('Duplicate lesson')
   const inPath = new Set(Object.values(paths).flat())
   for (const id of inPath) lesson(id)
-  function visit(id: string, trail: string[]) {
-    if (trail.includes(id)) throw Error('Prerequisite cycle ' + id)
-    for (const next of lesson(id).requires) visit(next, [...trail, id])
-  }
   for (const l of lessons) {
-    visit(l.id, [])
+    studyOrder(l.id)
     l.related.forEach(lesson)
     if (
       !prompts[l.id] ||
@@ -108,6 +160,31 @@ export const topics: Record<string, { name: string; parents: string[]; entries: 
   garden: { name: 'Garden and crops', parents: ['root'], entries: [] },
   household: { name: 'Household supplies', parents: ['root'], entries: [] },
   skills: { name: 'Knowledge and decisions', parents: ['root'], entries: [] },
+  care: {
+    name: 'Animals and shared care',
+    parents: ['household', 'skills'],
+    entries: ['bees', 'flock'],
+  },
+  flow: {
+    name: 'Paths and work areas',
+    parents: ['place', 'skills'],
+    entries: ['routes', 'access', 'kitchen', 'reach'],
+  },
+  seasonal: {
+    name: 'Seasonal planning',
+    parents: ['garden', 'household'],
+    entries: ['orchard', 'calendar', 'preserve', 'seedlog'],
+  },
+  resources: {
+    name: 'Water and materials',
+    parents: ['garden', 'place'],
+    entries: ['barrel', 'compost'],
+  },
+  resilience: {
+    name: 'Planning for interruptions',
+    parents: ['household', 'skills'],
+    entries: ['baseline', 'sequence', 'outage', 'tools', 'review'],
+  },
   site: { name: 'Site assessment', parents: ['place', 'garden'], entries: ['survey', 'soil'] },
   structures: { name: 'Beds and layout', parents: ['place', 'garden'], entries: ['bed', 'square'] },
   plants: { name: 'Plant care', parents: ['garden'], entries: ['wilt', 'seed', 'potato'] },
