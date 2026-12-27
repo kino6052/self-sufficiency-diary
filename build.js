@@ -8,7 +8,7 @@ function inline(file){
     return 'from "data:text/javascript;base64,'+Buffer.from(source).toString('base64')+'"'
   })
 }
-for(const [page,entry] of [['index','ui'],['sandboxes','sandboxes'],['grow','grow/ui'],['pump','pump/ui'],['bed','bed/ui'],['day','day/ui'],['skill','skill/ui']]){
+for(const [page,entry] of [['index','ui'],['sandboxes','sandboxes'],['grow','grow/ui'],['pump','pump/ui'],['bed','bed/ui'],['day','day/ui'],['skill','skill/ui'],['land','land/ui']]){
   const template=readFileSync(page+'.template.html','utf8')
   writeFileSync('dist/'+page+'.html',template.replace('/* app */',()=>inline('dist/'+entry+'.js')))
 }

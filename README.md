@@ -57,3 +57,9 @@ For a comparison, spend Friday researching the bed, then restart and first find 
 Open `dist/skill.html` after building. Three sites each have four layouts. Move the rear pegs in 5 cm increments, measure the strings and decide when the bed matches its rectangular template. Predict the result before checking if you want to compare confidence with performance.
 
 You can read a guide, ask Ania for hints or work independently. Practising another set keeps previous results and learned techniques. Reset clears only the selected site. Run `node tests/skill.test.js` for focused checks.
+
+## The first walk
+
+Open `dist/land.html` after building. Three properties each have their own three-day visit, sketch and notes. Walk by clicking a reachable location or choosing a path. Find a trial plot with morning and afternoon sun, no visible puddles after rain and a route within reach of the hose. A pencil mark is provisional. Return to another plot to move it.
+
+Try visiting the meadow before and after the first night. The old owner’s claim stays in the notebook as you gather evidence. Run `node tests/land.test.js` for focused checks.

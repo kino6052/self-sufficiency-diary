@@ -81,3 +81,14 @@ The seventeenth experiment lives in `src/skill`. It explores how a person moves 
 - Repeat the set to practise with previously acquired knowledge. Results are scoped to the selected site.
 
 The model fixes two front corners and restricts the rear pegs to a parallel line at the intended depth. It uses planar distances, 5 cm movements, tape readings rounded to a millimetre and an exact template check. It abstracts away terrain, knots, tape tension and physical dexterity. An independent result means no hints from Ania on that layout. It does not certify real-world ability. A future connection could use a measured footprint from Two Boards and transfer the elapsed time to One Thing Today.
+
+## Independent simulation · The first walk
+
+The eighteenth experiment lives in `src/land`. It tests the difference between the physical property, the character’s observations, a previous owner’s claim and a provisional decision. Three parcels have the same visible entrance. Each has a different combination of shade, puddles and hose reach.
+
+- Explore paths to reveal neighboring landmarks. A first walk to a destination takes 20 minutes. A return visit takes 10.
+- Compare the kitchen strip, orchard and meadow in two time windows. A single shower leaves visible evidence only on day two. An unchecked condition remains unknown.
+- Find a measuring tape and compare the route to the available hose. The sketch shows connections rather than surveyed distances.
+- Pencil in a plot. Change the mark as the evidence changes. At commitment the retrospective reveals any conditions that failed and what the character had yet to verify. Deferring preserves uncertainty.
+
+The site criteria belong to this fictional trial. The model omits seasonal sun paths, variable rainfall, drainage tests, water quality and actual crop requirements. A future integration could pass a chosen site and the survey evidence to Two Boards while keeping observed and unobserved facts separate.
