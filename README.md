@@ -6,7 +6,7 @@ An offline, first-person diary about learning to live on a small property in eas
 
 ## Browse the field guide
 
-With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 40 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
+With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 43 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
 
 Try searching for “storage”, then open the shared harvest lesson through either branch. Use **My notebook** to export notes as Markdown before moving the file or switching browsers. Local storage depends on browser policy. The guide and practice games have independent progress.
 
@@ -114,3 +114,11 @@ Run `node tests/study.test.js` for focused checks. The scenarios and AI response
 - **A Complete Potato Season** in `dist/season.html` follows three fictional plots through January. Compare a 4 m² trial with an 8 m² bed, then reconcile harvest, losses, planting reserves and food purchases.
 
 Run `node tests/month.test.js` and `node tests/season.test.js` for focused checks. The scenarios have independent saves. Nothing transfers between them yet.
+
+## Learning, practice and automation
+
+- [Learning from Scratch](dist/learn.html) gives you two 45-minute sessions. Choose what to save before losing reception and what to measure at the bench.
+- [The Missing Skill](dist/practice.html) gives you three rounds with a measuring jug. Try copying a demonstration, then measure again when the flow changes.
+- [Automate or Do It Myself?](dist/automate.html) compares six weeks of hand watering with a timer. Check both time spent and water delivered.
+
+Build first or open the exercises from the guide. Each has three independent scenarios. Run `node tests/learning.test.js` for focused checks.

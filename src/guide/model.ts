@@ -206,7 +206,17 @@ export const topics: Record<string, { name: string; parents: string[]; entries: 
   study: {
     name: 'Self-directed study',
     parents: ['skills'],
-    entries: ['question', 'crate', 'assistant', 'archive', 'evidence', 'power'],
+    entries: [
+      'question',
+      'learn',
+      'practice',
+      'automate',
+      'crate',
+      'assistant',
+      'archive',
+      'evidence',
+      'power',
+    ],
   },
 }
 export function routesFor(entry: string) {

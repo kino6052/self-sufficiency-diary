@@ -27,6 +27,9 @@ for (const [page, entry] of [
   ['archive', 'study/ui'],
   ['season', 'study/ui'],
   ['month', 'study/ui'],
+  ['learn', 'study/ui'],
+  ['practice', 'study/ui'],
+  ['automate', 'study/ui'],
 ]) {
   const template = readFileSync((entry === 'study/ui' ? 'study' : page) + '.template.html', 'utf8')
   writeFileSync(

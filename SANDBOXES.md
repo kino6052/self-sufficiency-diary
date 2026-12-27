@@ -146,11 +146,23 @@ Compare four potato pickups across five evenings. The local model uses the winte
 
 The garden has moved. Check the date and endpoint of a 15 m hose recommendation. Compare ordering directly, keeping a private note and adding a dated route to the library. Filing, indexing and requesting an answer are separate actions. Search is simulated for one query. A measured route already includes slack.
 
+## 26 · Learning from Scratch
+
+Choose a saved outline, demonstration, printed exercise or AI question. Leave time to compare two outlets. A single cup can give the expected result while hiding an uneven bench. No online services are contacted. The 200 mL target belongs to the fictional measuring exercise.
+
+## 27 · The Missing Skill
+
+Count independent pours, demonstrations and misses separately. A two-second sample can reveal a changed flow before an error. Flow is constant within each round. Setup and cleanup take minutes, while the pours take seconds. This tests reasoning about a measurement, without simulating physical dexterity.
+
+## 28 · Automate or Do It Myself?
+
+Compare six weeks of manual work against the full time cost of a timer. On the gate bench, a timer already installed in week three develops a fault. Checking allows a hand round before the delivery is missed. Repair restores future operation. Money, time and missed deliveries remain separate. No crop yield or equipment resale is calculated.
+
 ## 29 · My Dependency Map
 
 The chapter 1 exercise compares the same morning twice. Trace the pump, router and phone, then choose fallbacks within a shared 30 minutes. A charged phone still works during a grid outage when the cellular network is up. The reserve lasts one morning. Replenishment and multi-day disruption belong to a later exercise.
 
-Numbers follow the proposed roadmap. Experiments 26–28 remain open.
+Numbers follow the proposed roadmap.
 
 ## 36 · A Complete Potato Season
 

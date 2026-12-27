@@ -1,3 +1,4 @@
+import { learn, practice, automate, benches, jugs, setups } from './water.ts'
 import { morning, outages } from './morning.ts'
 import { archive, assistant, gardens, weeks, type Page } from './model.ts'
 import { season, seasons } from '../season/model.ts'
@@ -17,6 +18,24 @@ function game<K extends string>(
   }
 }
 const games = {
+  learn: game(
+    'Learning from Scratch',
+    benches,
+    learn,
+    'Two 45-minute sessions. The outline, video and AI are simulated. The target is for an empty-cup exercise. Both outlets have constant flow during each run.',
+  ),
+  practice: game(
+    'The Missing Skill',
+    jugs,
+    practice,
+    'This is a timing exercise with a fictional jug. Each attempt includes setup and cleanup. Flow stays constant within a round. A demonstration completes a round with help.',
+  ),
+  automate: game(
+    'Automate or Do It Myself?',
+    setups,
+    automate,
+    'Six weekly blocks. Setup and repair are separate from running the timer. A check catches a missed delivery early enough for a full hand round. Prices and faults are fictional. No resale value or crop yield is modeled.',
+  ),
   dependencies: game(
     'My Dependency Map',
     outages,
@@ -96,6 +115,12 @@ function render() {
   const p = page()
   save()
   document.querySelector('#time')!.textContent = p.status
+  for (const [i, id] of ['nearCup', 'farCup'].entries()) {
+    const height = (p.readings?.[i] ?? 0) * 0.14
+    const cup = document.getElementById(id)!
+    cup.setAttribute('height', String(height))
+    cup.setAttribute('y', String(79 - height))
+  }
   main.replaceChildren()
   const box = add(main, 'aside')
   box.setAttribute('aria-live', 'polite')

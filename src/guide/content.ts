@@ -1,5 +1,8 @@
 import { fieldStudies } from './studies.ts'
 export const games = {
+  learn: 'Learning from Scratch',
+  practice: 'The Missing Skill',
+  automate: 'Automate or Do It Myself?',
   season: 'A Complete Potato Season',
   month: 'The First Thirty Days',
   dependencies: 'My Dependency Map',
@@ -105,6 +108,9 @@ export const paths: Record<string, string[]> = {
   'Care and continuity': ['promises', 'outage', 'bees', 'flock', 'review'],
   'An independent study desk': [
     'question',
+    'learn',
+    'practice',
+    'automate',
     'crate',
     'assistant',
     'archive',
@@ -816,3 +822,92 @@ lessons.push({
 })
 prompts.month =
   'Compare the projects suggested in the planning chapter with what actually needs attention during your first month.'
+
+lessons.push(
+  {
+    id: 'learn',
+    title: 'How much should I study before trying?',
+    need: 'Time',
+    system: 'Learning',
+    project: 'Build a study library',
+    game: 'learn',
+    pages: [13, 35],
+    refs: [],
+    requires: ['question'],
+    related: ['practice', 'evidence'],
+    intro:
+      'Your phone loses signal at the garden bench. Which lesson will you still be able to use there?',
+    steps: [
+      'Name the decision you need to make.',
+      'Save one exercise you can repeat without reception.',
+      'Reserve enough time for a comparison at the bench.',
+    ],
+    example:
+      'A 20-minute video and a 25-minute comparison fill a 45-minute session. An extra reading could push the comparison out.',
+    task: 'Try the printed exercise and the saved video on the same bench. What evidence did each leave you time to collect?',
+    question: 'A clip shows an even flow. What would establish that yours is even?',
+    answers: [
+      'Watching twice',
+      'Comparing both outlets over the same interval',
+      'Measuring only the first outlet',
+    ],
+    correct: 1,
+    why: 'The clip shows a different bench. A local comparison checks the assumption.',
+  },
+  {
+    id: 'practice',
+    title: 'Can I repeat a demonstration by myself?',
+    need: 'Time',
+    system: 'Learning',
+    project: 'First week',
+    game: 'practice',
+    pages: [13, 35],
+    refs: [],
+    requires: ['learn'],
+    related: ['square', 'automate'],
+    intro:
+      'Ania poured 200 mL in four seconds. How would you check that timing with a different jug?',
+    steps: [
+      'Predict how much you will collect.',
+      'Try a short timed sample in a measuring jug.',
+      'Compare your independent result with the target. Repeat after a change.',
+    ],
+    example:
+      'If a two-second sample gives 80 mL, the model delivers 40 mL each second. A five-second pour reaches 200 mL.',
+    task: 'Try the borrowed jug. Compare copying the timing with measuring again.',
+    question: 'Which observation tests whether a familiar timing still applies?',
+    answers: ['A measured pour with the new jug', 'Yesterday’s successful pour'],
+    correct: 0,
+    why: 'The tool changed. An earlier result cannot establish the new flow.',
+  },
+  {
+    id: 'automate',
+    title: 'Will a timer give me my evenings back?',
+    need: 'Time',
+    system: 'Planning',
+    project: 'First week',
+    game: 'automate',
+    pages: [13, 35, 71],
+    refs: [],
+    requires: ['practice'],
+    related: ['cash', 'assistant', 'outage'],
+    intro: 'A timer takes 100 minutes to install. The growing season has six weeks left.',
+    steps: [
+      'Time a week of manual work.',
+      'Add setup, checks, repairs and backup work to the automated plan.',
+      'Compare time and cash separately. Check whether every tray received water.',
+    ],
+    example:
+      'At 15 minutes per week, six weeks of hand watering takes 90 minutes. Installation alone takes longer.',
+    task: 'Compare two trays with ten. Then repeat the larger job with a fault.',
+    question: 'The timer ran all week. Which result confirms delivery?',
+    answers: ['A completed timer cycle', 'Water reaching each tray'],
+    correct: 1,
+    why: 'A timer can run while an outlet fails.',
+  },
+)
+prompts.learn = 'Pick one question about the water system that you can check during a short visit.'
+prompts.practice =
+  'Choose a measurement from the water chapter. What must stay the same to reproduce it?'
+prompts.automate =
+  'List the services behind one powered convenience in the book. Which would you have to maintain?'

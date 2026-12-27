@@ -8,6 +8,7 @@ export type Choice = {
   group?: string
 }
 export type Page = {
+  readings?: number[]
   title: string
   status: string
   facts: string[]

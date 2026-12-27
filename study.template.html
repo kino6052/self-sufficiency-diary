@@ -146,12 +146,19 @@
     p {
       overflow-wrap: anywhere;
     }
+    .water,
+    [data-game='learn'] .desk,
+    [data-game='practice'] .desk,
+    [data-game='automate'] .desk,
     .garden,
     .calendar,
     [data-game='season'] .desk,
     [data-game='month'] .desk {
       display: none;
     }
+    [data-game='learn'] .water,
+    [data-game='practice'] .water,
+    [data-game='automate'] .water,
     [data-game='season'] .garden,
     [data-game='month'] .calendar {
       display: block;
@@ -164,6 +171,28 @@
         <h1>Study desk</h1>
         <small id="time"></small>
       </div>
+      <svg
+        class="water"
+        role="img"
+        aria-label="Two measuring cups below a timed water line"
+        viewBox="0 0 130 88"
+        stroke="#594f38"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        fill="none"
+      >
+        <path d="M6 10h102v13M30 10v13M23 22h14M101 22h14M4 81h122" />
+        <circle cx="68" cy="15" r="13" fill="#e2be84" />
+        <path d="M68 6v9l6 4" />
+        <path fill="#fffdf2" d="M10 42h40v38H10zM86 42h40v38H86z" />
+        <g fill="#8cb8bd" stroke="none">
+          <rect id="nearCup" x="11" width="38" y="79" height="0" />
+          <rect id="farCup" x="87" width="38" y="79" height="0" />
+        </g>
+        <path d="M10 51h11m-11 9h6m-6 9h11m65-18h11m-11 9h6m-6 9h11" />
+        <path fill="#8cb8bd" d="M30 27q-8 11 0 11t0-11M108 27q-8 11 0 11t0-11" />
+      </svg>
       <svg
         class="garden"
         viewBox="0 0 130 88"
