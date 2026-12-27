@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The silent tap · On the land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f9f6ec;
+      color: #253a41;
+      font:
+        18px/1.5 Georgia,
+        serif;
+    }
+    body > div {
+      max-width: 940px;
+      margin: auto;
+      padding: 18px 32px 70px;
+    }
+    header,
+    footer,
+    .row,
+    button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    footer,
+    select,
+    button,
+    small,
+    summary,
+    label,
+    textarea {
+      font:
+        14px/1.45 system-ui,
+        sans-serif;
+    }
+    header {
+      border-bottom: 1px solid #c8cdc4;
+      padding: 6px 0 14px;
+    }
+    b,
+    h2 {
+      font:
+        600 12px/1.4 system-ui,
+        sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #54717b;
+    }
+    select,
+    button,
+    summary {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      color: #175670;
+    }
+    select {
+      font-weight: 600;
+    }
+    h1,
+    h3 {
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 10px 0;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 50px);
+      letter-spacing: -0.035em;
+    }
+    h3 {
+      font-size: 25px;
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+    small,
+    footer {
+      color: #6e6458;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 25%;
+      align-items: center;
+      gap: 4%;
+      margin: 26px 0;
+    }
+    svg {
+      width: 100%;
+      display: block;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5%;
+    }
+    h2 {
+      margin: 18px 0 10px;
+    }
+    button {
+      padding: 11px 0;
+      text-align: left;
+      border-top: 1px solid #ccd2cb;
+      width: 100%;
+    }
+    button:hover,
+    summary:hover {
+      color: #8c4023;
+      background: #f2eedf;
+    }
+    button small {
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .primary {
+      background: #27596a;
+      color: white;
+      border-radius: 4px;
+      margin-top: 12px;
+      padding: 12px 16px;
+    }
+    .primary:hover {
+      background: #183c4e;
+      color: white;
+    }
+    details {
+      border-top: 1px solid #ced0bf;
+      padding: 12px 0;
+    }
+    summary {
+      padding: 3px 0;
+    }
+    aside {
+      background: #e6edeb;
+      padding: 12px 18px;
+      margin: 10px 0 14px;
+      border-left: 3px solid #4d7583;
+    }
+    aside p:last-child {
+      margin-bottom: 0;
+    }
+    textarea {
+      display: block;
+      background: #fffdf7;
+      color: inherit;
+      border: 1px solid #c6c9b9;
+      padding: 10px;
+      width: 100%;
+      margin: 6px 0 18px;
+      resize: vertical;
+    }
+    footer {
+      border-top: 1px solid #c7ccbc;
+      margin-top: 20px;
+    }
+    footer button {
+      width: auto;
+      border: 0;
+    }
+    #evidence {
+      font-size: 16px;
+    }
+    #evidence p {
+      border-bottom: 1px dotted #b8c4c3;
+      padding: 7px 0;
+    }
+    #outcome {
+      border-left-color: #ab6742;
+      background: #f0e9d9;
+    }
+    @media (max-width: 650px) {
+      body > div {
+        padding: 10px 16px 36px;
+      }
+      .grid {
+        display: block;
+      }
+      .hero {
+        font-size: 16px;
+        margin: 16px 0;
+      }
+      .hero small {
+        font-size: 12px;
+      }
+      h1 {
+        font-size: 34px;
+      }
+      header b {
+        font-size: 10px;
+      }
+    }
+  </style>
+  <div>
+    <header>
+      <b>On the land / 02</b
+      ><select aria-label="Incident"></select>
+    </header>
+    <div class="hero">
+      <div>
+        <h1>The silent tap</h1>
+        <p>
+          08:00 · I turn the kitchen tap. A cough, then nothing. My first thought is the pump. My
+          second is the cost.
+        </p>
+        <small>Ania is coming for lunch. I need water by 11:00.</small>
+      </div>
+      <svg
+        viewBox="0 0 170 150"
+        fill="none"
+        stroke="#36566a"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 127h145m-137 5h97M100 117h38v9h-38zM106 116V63q0-30-25-30H64Q28 33 28 67v8h16v-9q0-17 20-17h16q10 0 10 14v10h16"
+          fill="#d3e1e0"
+        />
+        <path
+          d="M106 78v38h25V65q0-25-25-28M101 59h35v15h-35zm6-2V34h21v23M97 26h42q7 3 0 8H97q-6-4 0-8zM26 76h20v7H26z"
+          fill="#d3e1e0"
+        />
+        <path
+          d="M39 46q9-9 25-9m47 48v26m5-26v17M31 88h10m-9 9-2 7m10-7 2 6M29 114l-3 4m18-4 4 4"
+          stroke-width="1.4"
+        />
+      </svg>
+    </div>
+    <main></main>
+    <footer><span id="status"></span><button id="reset">Restart incident</button></footer>
+  </div>
+  <template id="map">
+    <svg
+      viewBox="0 0 360 134"
+      stroke="#35637a"
+      stroke-width="2"
+      fill="none"
+      role="img"
+      aria-label="Well pump feeds tank, then shared filter, then two branches to kitchen and bathroom"
+    >
+      <path d="M24 64h224V26h30m-30 38v39h30M24 51v26m-8-20h16m-16 14h16" />
+      <rect x="86" y="28" width="39" height="69" rx="18" fill="#f9f6ec" />
+      <path d="M87 60q12-8 18 0t19 0M170 39h26v50h-26zM175 51l16 25m-16-12 11 17m-6-34 11 17" />
+      <circle cx="248" cy="64" r="3" fill="#35637a" />
+      <g stroke="none" fill="#254b60" font-family="system-ui" font-size="14">
+        <text x="4" y="100">Pump</text>
+        <text x="89" y="117">Tank</text>
+        <text x="165" y="110">Filter</text>
+        <text x="284" y="30">Kitchen</text>
+        <text x="284" y="108">Bath</text>
+      </g>
+    </svg>
+  </template>
+  <script type="module">
+    /* app */
+  </script>
+</html>

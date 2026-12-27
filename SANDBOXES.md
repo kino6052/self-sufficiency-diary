@@ -40,3 +40,13 @@ The thirteenth experiment lives in `src/grow` outside the short scenario runner.
 - To assess the interface, check whether the drawing and diary support a hypothesis before opening the inspector. Player notes are deliberately separate from state transitions.
 
 The model tracks surface and root-zone water separately, with a simplified daily transfer and fixed simulated weather. Root damage and residual stress can persist after conditions change. The plant has no species-specific calibration. The standalone model exposes begin, choices, act, observe, finish and run. A future integration can advance the same plant once per household day while charging actions against shared time.
+
+## Independent simulation · The silent tap
+
+The fourteenth experiment lives in `src/pump`. It separates the actual fault, the records the player has seen, the explanations consistent with those records and the player’s working theory. A correct guess can still leave alternatives open.
+
+- Try two incidents using only the bathroom record. Compare the remaining uncertainty.
+- In a fresh run, find the sketch and read the pressure history. Consult the notebook to see which records contradict each explanation.
+- Try a general assessment, a targeted booking and a backup water request. Compare service cost, time and whether lunch goes ahead.
+
+All recordings refer to the same fictional incident. One of five causes is always responsible and all instruments work. This makes elimination exact within the game. Failed sensors, interacting faults, water quality and repair procedures are outside the model. Future integration could carry elapsed time, cash spent and the promise to return Ania’s container into the household diary.

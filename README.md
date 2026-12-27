@@ -33,3 +33,9 @@ See [the experiment plan](SANDBOXES.md) for coverage, testing and integration.
 Open `dist/grow.html` after building. This independent game runs for 21 mornings. Switch rooms at the top to try a different starting pot. Try the same first action in the kitchen and the study and compare the next two mornings. Read guides to discover more choices. Each room remembers its own decisions and private notes in local browser storage.
 
 The inspector contains spoilers. All growth rates, thresholds and weather are fictional teaching assumptions. The game provides no species-specific growing instructions. To work on the pure model, run `node tests/grow.test.js`.
+
+## The silent tap
+
+Open `dist/pump.html` after building. Five incidents begin with a dry kitchen tap. Read records, find the plumbing sketch, write a theory and decide how much evidence you need before booking a visit. Consult the technician’s notebook to compare explanations. Each incident has its own local save. A backup container can change the outcome of lunch independently of the diagnosis.
+
+The equipment, service fees and instrument readings belong to the exercise. All repair work stays off-screen. Run `node tests/pump.test.js` for a focused logic check.
