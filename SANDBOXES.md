@@ -60,3 +60,13 @@ The fifteenth experiment lives in `src/bed`. It tests spatial planning, irrevers
 - Compare a larger growing area with the cost of extra fill. Time is recorded without a deadline. Stopping is a valid outcome.
 
 The same pure functions drive the illustrated plan and the tests. Each cut splits a numbered piece and removes 3 mm. Fill uses internal dimensions and a fixed 150 mm depth rounded up to whole litres. Preset lengths, reusable fasteners, level ground and fictional prices keep the experiment small. There is no physical tool simulation. Future integration could transfer the inner area, unused stock, remaining soil, time and cash to the household.
+
+## Independent simulation · One thing today
+
+The sixteenth experiment lives in `src/day`. It tests how deliberation, fatigue, leisure and limited information affect a three-day weekend. The only things shared across the three starts are the decisions and the initial list. Weather, a neighbor’s deadline and initial fatigue vary.
+
+- Commit to a priority and question it before and after asking for information. An inquiry can uncover a shorter errand. A walk can reveal a smaller garden experiment.
+- Try putting a project aside. Its work choices disappear until tomorrow or until the list is reopened. Rain and commitments continue to matter while the project is hidden.
+- Count time lost to repeated research. Compare the result after taking time for a novel, a call or a Saturday film. Closing early is valid. Sunday records consequences without awarding a productivity score.
+
+All durations and fatigue rules are fictional. The day runs from 09:00 through 20:00 with uninterrupted activities. Fatigue of five or more increases selected durations by half. Matching a priority saves ten minutes on those tasks, while switching to unrelated work adds fifteen. Overnight rest removes four fatigue points. The weather forecast is exact. Personal notes stay outside the simulation. Later integration could replace the single build decision with the standalone bed experiment while keeping the surrounding deadlines active.

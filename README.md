@@ -45,3 +45,9 @@ The equipment, service fees and instrument readings belong to the exercise. All 
 Open `dist/bed.html` after building. Choose a site, select a piece and mark a length. Changing a mark is free. Cutting changes the available stock permanently within that run. Try a loose fit before fastening the corners. The three sites retain independent cutting lists and progress.
 
 Run `node tests/bed.test.js` for the focused model checks. The exercise explores dimensions and resource planning. It omits structural design and tool operation.
+
+## One thing today
+
+Open `dist/day.html` after building. Play Friday through Sunday in three independently saved weekends. Choose a priority, ask what would happen if it waited, or set it aside for the day. Checking the forecast, walking around the property and talking to Ania can change which decisions make sense.
+
+For a comparison, spend Friday researching the bed, then restart and first find out what Ania needs. Look at the difference in Sunday’s diary. Use `node tests/day.test.js` for focused checks.
