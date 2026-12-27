@@ -92,3 +92,14 @@ The eighteenth experiment lives in `src/land`. It tests the difference between t
 - Pencil in a plot. Change the mark as the evidence changes. At commitment the retrospective reveals any conditions that failed and what the character had yet to verify. Deferring preserves uncertainty.
 
 The site criteria belong to this fictional trial. The model omits seasonal sun paths, variable rainfall, drainage tests, water quality and actual crop requirements. A future integration could pass a chosen site and the survey evidence to Two Boards while keeping observed and unobserved facts separate.
+
+## Independent simulation · Twelve Sundays
+
+The nineteenth experiment lives in `src/money`. It explores cash timing, recurring expenses and the time cost of avoiding purchases.
+
+- A translation contract takes twelve hours to invoice. Cash arrives one to three weeks later. Compare that with tutoring for immediate income.
+- Check the appliance records before accepting an assignment. A booked freezer service can become a repair project or a commitment to help Ania the following week.
+- Collect fruit during weeks two through six. Shopping falls only while stored fruit lasts. Compare total cash spent with hours kept free at the end of the season.
+- Preview a single action against known obligations. Every Sunday settles costs, carries outstanding bills forward and records the closing balance. The next week begins with promised work and arriving payments.
+
+Prices, service timing and labor are fictional. Bills can remain unpaid without interest, supply interruption or collection. Work is available once per week per type. Recovery and storage are simplified. In a shared simulation, repair events and harvest quantities could come from the equipment and garden models.

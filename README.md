@@ -63,3 +63,9 @@ You can read a guide, ask Ania for hints or work independently. Practising anoth
 Open `dist/land.html` after building. Three properties each have their own three-day visit, sketch and notes. Walk by clicking a reachable location or choosing a path. Find a trial plot with morning and afternoon sun, no visible puddles after rain and a route within reach of the hose. A pencil mark is provisional. Return to another plot to move it.
 
 Try visiting the meadow before and after the first night. The old owner’s claim stays in the notebook as you gather evidence. Run `node tests/land.test.js` for focused checks.
+
+## Twelve Sundays
+
+Open `dist/money.html` after building. Spend twelve weeks on the property with three different combinations of savings, payment delays and utility bills. Compare immediate tutoring income with translation invoices, check the cost of a freezer repair and consider how much time to promise a neighbor.
+
+Use the preview to compare a choice before committing. The dotted forecast includes known expenses and confirmed payments only. Each autumn has a separate ledger, diary, notes and local save. Run `node tests/money.test.js` for focused checks.
