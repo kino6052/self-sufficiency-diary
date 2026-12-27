@@ -114,3 +114,14 @@ The twentieth experiment lives in `src/food`. It tests whether shopping receipts
 - Read both years’ crop balances. A crop can exceed annual demand while leaving a spring shortage. Compare energy, protein, mass and grocery expense for the same mix.
 
 All quantities refer to ingredient weights. Tomato preservation is modeled as a loss of usable input, with remaining stock tracked in fresh-equivalent kilograms. No preservation procedure is simulated. One month of consumption repeats. The model excludes the rest of the diet, substitutions, labor, growing inputs, processing equipment and storage costs. A future integration could send monthly grocery purchases to Twelve Sundays and charge available hours for harvest and storage.
+
+## Independent simulation · The winter notebook
+
+The twenty-first experiment tests learning and technology as ongoing household activities. The desk in `src/learning/desk.ts` manages lesson access, field evidence, indexing, the local model and its backup. The winter domain owns the house, forecast, cold spell, fuel orders, emergency costs and time budget.
+
+- Ask for a baseline before studying. Each answer names the evidence or defaults used. Compare the assistant’s original projection with actual demand for the same months in spring.
+- Download the syllabus and cache a lesson. Watch it offline, perform its field check, verify the record and rebuild the index. Reading alone cannot establish local facts.
+- Prepare a local model, test it disconnected and keep a snapshot. Compare an outage with and without laptop power. A paper worksheet made from checked records remains usable without either network or laptop.
+- Compare study and maintenance with time for a novel or film. Each emergency delivery reduces the next month’s discretionary time.
+
+The model uses fictional heat units, prices, outages and software events. Only a small slice of each month is scheduled. Service interruptions affect the selected evening. Emergency fuel always arrives, and negative cash is allowed. The course videos are represented through narrated learning events. The software and knowledge base are simulated with authored choices and structured records.

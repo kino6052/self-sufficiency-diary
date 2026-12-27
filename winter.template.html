@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The winter notebook · On the land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f5eb;
+      color: #343d30;
+      font:
+        18px/1.45 Georgia,
+        serif;
+    }
+    body > div {
+      max-width: 860px;
+      margin: auto;
+      padding: 20px 32px 64px;
+    }
+    header,
+    footer,
+    .row,
+    button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    footer,
+    select,
+    button,
+    small,
+    summary,
+    label,
+    textarea {
+      font:
+        14px/1.45 system-ui,
+        sans-serif;
+    }
+    header {
+      border-bottom: 1px solid #c8cdc4;
+      padding: 6px 0 14px;
+    }
+    b,
+    h2 {
+      font:
+        600 12px/1.4 system-ui,
+        sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6a6849;
+    }
+    select,
+    button,
+    summary {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      color: #27573e;
+    }
+    select {
+      font-weight: 600;
+      max-width: 62%;
+    }
+    h1,
+    h3 {
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 12px 0;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 50px);
+      letter-spacing: -0.035em;
+    }
+    h3 {
+      font-size: 24px;
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+    small,
+    footer {
+      color: #69604f;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5%;
+    }
+    h2 {
+      margin: 20px 0 10px;
+    }
+    button {
+      padding: 11px 0;
+      text-align: left;
+      border-top: 1px solid #d8d4bf;
+      width: 100%;
+    }
+    button:hover,
+    summary:hover {
+      color: #8c4023;
+      background: #f2eedf;
+    }
+    button small {
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .primary {
+      background: #385941;
+      color: white;
+      border-radius: 4px;
+      margin: 12px 0;
+      padding: 12px 16px;
+    }
+    .primary:hover {
+      background: #243b2f;
+      color: white;
+    }
+    details {
+      border-top: 1px solid #ced0bf;
+      padding: 12px 0;
+    }
+    summary {
+      padding: 3px 0;
+    }
+    aside {
+      background: #eee8d6;
+      padding: 12px 18px;
+      margin: 10px 0 14px;
+      border-left: 3px solid #a86c42;
+    }
+    aside p:last-child {
+      margin-bottom: 0;
+    }
+    textarea {
+      display: block;
+      background: #fffdf7;
+      color: inherit;
+      border: 1px solid #c6c9b9;
+      padding: 10px;
+      width: 100%;
+      margin: 6px 0 18px;
+      resize: vertical;
+    }
+    footer {
+      border-top: 1px solid #c7ccbc;
+      margin-top: 20px;
+    }
+    footer button {
+      width: auto;
+      border: 0;
+    }
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 5%;
+    }
+    h1 {
+      margin: 15px 0 6px;
+      font-size: clamp(30px, 5vw, 45px);
+    }
+    small {
+      display: block;
+    }
+    aside {
+      font-size: 17px;
+    }
+    aside p {
+      margin: 4px 0;
+    }
+    svg {
+      width: 145px;
+      max-width: 35%;
+    }
+    .primary small {
+      color: inherit;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font: 14px system-ui;
+      padding: 12px;
+      background: #e2e8df;
+    }
+    h2 {
+      margin-top: 15px;
+    }
+    details p,
+    .small {
+      font-size: 16px;
+    }
+    summary {
+      font-weight: 600;
+    }
+    .device {
+      border-left: 3px solid #5d8078;
+      padding: 4px 10px;
+      margin: 8px 0 12px;
+      background: #e8efe9;
+    }
+    .device p {
+      margin: 4px 0;
+      font-size: 16px;
+    }
+    #recent {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    @media (max-width: 680px) {
+      body > div {
+        padding: 12px 16px 40px;
+      }
+      .grid {
+        display: block;
+      }
+      header b {
+        font-size: 10px;
+      }
+      body {
+        font-size: 17px;
+      }
+      .stats {
+        font-size: 13px;
+      }
+      .row {
+        gap: 3px;
+      }
+      aside {
+        padding: 9px 12px;
+      }
+    }
+  </style>
+  <div>
+    <header>
+      <b>On the land / 09</b
+      ><select aria-label="House"></select>
+    </header>
+    <div class="row">
+      <div>
+        <h1>The winter notebook</h1>
+        <small id="season"></small>
+      </div>
+      <svg
+        viewBox="0 0 160 100"
+        fill="none"
+        stroke="#505e4c"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        role="img"
+        aria-label="An open laptop and a notebook by the window"
+      >
+        <path d="M25 9h96v60H25zM72 9v49M25 35h96M19 70h109M6 89h147M26 95h68" />
+        <path
+          fill="#d1dcca"
+          d="M76 50l11-13-4 1 7-14 6 14-3-1 12 15zM96 59l13-16-4 1 8-13 8 13-4-1 12 16z"
+        />
+        <path fill="#ecdfbf" d="M17 37h65v42H17zM17 79h65l12 7H7z" />
+        <path fill="#e5eeeb" d="M22 42h55v31H22z" />
+        <path d="M30 50h23m-23 5h34m-34 5h27m-27 5h15m4 17h6" />
+        <path fill="#fcf9ed" d="M89 71l19-4 11 3 17-4 14 15-21 5-15-3-13 2z" />
+        <path d="M119 70l10 16m-29-12 12-2m-8 6 12-2m11-4 8-2m-5 6 9-2" />
+      </svg>
+    </div>
+    <main></main>
+    <footer><span id="status"></span><button id="reset">Restart winter</button></footer>
+  </div>
+  <script type="module">
+    /* app */
+  </script>
+</html>

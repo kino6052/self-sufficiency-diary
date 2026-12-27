@@ -82,3 +82,11 @@ Start with a failing behavioral example. During development run focused tests an
 - Which regional data can be redistributed offline and at what resolution?
 - Which starting budget, recurring bills and skills fit the default scenario?
 - Which decisions deserve a full procedure after the first potato cycle?
+
+## Self-directed learning and AI across the household
+
+Treat learning as a recurring use of discretionary time throughout the game. Watching an instructional video, saving a syllabus, working through a lesson, applying it, checking an observation and maintaining a searchable knowledge base each take time. Allow curiosity, entertainment and social life alongside instrumental study.
+
+The in-world AI is a central tool for deciding what to investigate, finding gaps in local evidence, comparing options and producing reusable instructions. Show the assumptions and sources behind important answers. Preserve older advice for later comparison. The assistant cannot use hidden world facts. A search index can lag behind the player's knowledge. Personal annotations remain private to the diary and separate from structured evidence.
+
+Model the costs of connectivity, cached materials, local language models, testing, maintenance, backup and recovery. Allow knowledge acquired with AI to remain useful without it. Keep the software itself deterministic and offline. The winter experiment is the first implementation. As domains connect, carry forward the same library and maintenance history, with practical competence tracked separately from access to information.

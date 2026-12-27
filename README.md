@@ -75,3 +75,9 @@ Use the preview to compare a choice before committing. The dotted forecast inclu
 Open `dist/food.html` after building. Allocate ten-square-metre beds to four foods. Check the household’s receipts against its food log, choose storage and follow the pantry through two growing years. Compare the second spring with the first. Revise a completed run to see whether the next plan reduces grocery purchases.
 
 Energy and protein percentages describe only the four recorded ingredients. They cannot establish nutritional adequacy. The game uses rounded illustrative weights. For background on food composition, see the [USDA energy tables](https://www.nal.usda.gov/sites/default/files/page-files/Total%20Kcal.pdf) and [FoodData Central dry bean records](https://fdc.nal.usda.gov/food-search/?query=kidney+beans+mature+seeds+raw&type=SR+Legacy). The planner runs offline. Run `node tests/food.test.js` for focused model checks.
+
+## The winter notebook
+
+Open `dist/winter.html` after building. Each of three houses has eight months of decisions, August through March. Ask the in-world AI about fuel before checking the house. Compare its answer with one based on your verified, indexed field notes. Budget free evenings for study, model upkeep, friends and fiction. Save an offline lesson before the connection fails.
+
+The course, videos, downloads and AI are deterministic simulations. The standalone HTML makes no external requests. The game never reads personal text notes into the simulated model. Run `node tests/winter.test.js` to check the learning and winter rules.
