@@ -10,8 +10,8 @@ Which parts of my old routine came with me?
 
 - **Assumption to test** — Moving onto land has already reduced my dependence on shops and services.
 - **Preparation** — No prior lesson required.
-- **Current practice in One thing today** — Use One thing today to compare an ambitious plan with the day you actually had.
-- **Proposed simulation** — Replay the same ordinary morning before and after one household dependency changes.
+- **Current practice in My Dependency Map** — Trace the services behind three morning tasks, then replay the same outage with a fallback.
+- **Proposed simulation** — Carry limited reserves into a second day and account for replenishment.
 
 ## 2. Planning the homestead
 

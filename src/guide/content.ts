@@ -1,5 +1,8 @@
 import { fieldStudies } from './studies.ts'
 export const games = {
+  dependencies: 'My Dependency Map',
+  assistant: 'My AI Homestead Assistant',
+  archive: 'My Second Brain',
   ai: 'Ask the AI',
   community: 'The borrowed drill',
   day: 'One thing today',
@@ -98,7 +101,15 @@ export const paths: Record<string, string[]> = {
     'compost',
   ],
   'Care and continuity': ['promises', 'outage', 'bees', 'flock', 'review'],
-  'An independent study desk': ['question', 'crate', 'evidence', 'power', 'heat'],
+  'An independent study desk': [
+    'question',
+    'crate',
+    'assistant',
+    'archive',
+    'evidence',
+    'power',
+    'heat',
+  ],
 }
 export type Lesson = {
   id: string
@@ -717,3 +728,61 @@ lessons.push({
 })
 prompts.crate =
   'Compare the authors’ planning examples with your own records. Which quantities would you need to measure again? The AI exercise is original.'
+
+lessons.push(
+  {
+    id: 'assistant',
+    title: 'When does an offline assistant save time?',
+    need: 'Time',
+    system: 'Learning',
+    project: 'Build a study library',
+    game: 'assistant',
+    pages: [13, 71, 72],
+    refs: ['ai'],
+    requires: ['crate'],
+    related: ['archive', 'power', 'heat'],
+    intro:
+      'Four neighbours need potatoes packed. You have one evening to prepare and 90 minutes per pickup.',
+    steps: [
+      'Time one order by hand. Include the physical work.',
+      'Compare online fees with local setup and repair time.',
+      'Try the same order without signal and without power. Keep a paper fallback.',
+    ],
+    example:
+      'Saving 25 minutes per order recovers 90 minutes of setup on the fourth order. A repair could change that.',
+    task: 'Compare a paper table and a local model during the Wednesday blackout.',
+    question: 'The laptop has no power. Which preparation still helps?',
+    answers: ['An offline model test', 'A printed bag table', 'A software snapshot'],
+    correct: 1,
+    why: 'The table contains the method and needs no powered device.',
+  },
+  {
+    id: 'archive',
+    title: 'Why does my AI keep finding the old record?',
+    need: 'Time',
+    system: 'Learning',
+    project: 'Build a study library',
+    game: 'archive',
+    pages: [13, 22, 27],
+    refs: ['ai'],
+    requires: ['crate'],
+    related: ['assistant', 'evidence', 'routes'],
+    intro: 'I moved a garden bed. My assistant still recommends a 15 m hose.',
+    steps: [
+      'Open the cited record. Check its date and endpoints.',
+      'Measure the new route and file a dated copy under the right project.',
+      'Refresh search and ask again. Check which record the answer cites.',
+    ],
+    example:
+      'Two routes can both measure 15 m. A matching length alone cannot identify the source.',
+    task: 'Keep the measurement private first. Then file a copy and compare the answers.',
+    question: 'Where can I check which measurement reached the answer?',
+    answers: ['The new answer’s cited record', 'The diary entry count', 'The purchase receipt'],
+    correct: 0,
+    why: 'An updated file may still be missing from search.',
+  },
+)
+prompts.assistant =
+  'Use the book’s energy examples to list the devices behind one study session. The AI scenario is original.'
+prompts.archive =
+  'Compare the site plan with your current routes. Which measurements need a new date?'

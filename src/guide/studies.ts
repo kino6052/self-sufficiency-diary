@@ -19,7 +19,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Planning',
     project: 'First week',
     pages: [7, 8, 11, 12],
-    game: 'day',
+    game: 'dependencies',
     refs: [],
     requires: [],
     related: ['priority', 'review'],
@@ -41,8 +41,9 @@ export const fieldStudies: FieldStudy[] = [
     why: 'A dated baseline lets you compare the same activities across seasons.',
     prompt:
       'Look for a difficulty that earlier experience helped the authors anticipate on a later property.',
-    practice: 'Use One thing today to compare an ambitious plan with the day you actually had.',
-    future: 'Replay the same ordinary morning before and after one household dependency changes.',
+    practice:
+      'Trace the services behind three morning tasks, then replay the same outage with a fallback.',
+    future: 'Carry limited reserves into a second day and account for replenishment.',
   },
   {
     chapter: 2,

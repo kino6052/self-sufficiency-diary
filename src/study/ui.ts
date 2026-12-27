@@ -1,0 +1,130 @@
+import { morning, outages } from './morning.ts'
+import { archive, assistant, gardens, weeks, type Page } from './model.ts'
+const mode = document.body.dataset.game!
+const week = mode === 'assistant'
+const map = mode === 'dependencies'
+const names = map
+  ? Object.entries(outages)
+  : week
+    ? Object.entries(weeks)
+    : Object.entries(gardens).map(([key, v]) => [key, v.name])
+const menu = document.querySelector('select')!
+const main = document.querySelector('main')!
+const status = document.querySelector('#status')!
+const prefix = mode + '-v1-'
+document.title = document.querySelector('h1')!.textContent = map
+  ? 'My Dependency Map'
+  : week
+    ? 'My AI Homestead Assistant'
+    : 'My Second Brain'
+function add<K extends keyof HTMLElementTagNameMap>(parent: Element, tag: K, text = '', cls = '') {
+  const el = document.createElement(tag)
+  el.textContent = text
+  el.className = cls
+  parent.append(el)
+  return el
+}
+type Session = { path: string[]; note: string }
+const sessions = new Map<string, Session>()
+let session: Session
+function page(): Page {
+  if (map) return morning(menu.value as keyof typeof outages, session.path)
+  return week
+    ? assistant(menu.value as keyof typeof weeks, session.path)
+    : archive(menu.value as keyof typeof gardens, session.path)
+}
+function save() {
+  sessions.set(menu.value, session)
+  try {
+    localStorage.setItem(prefix + menu.value, JSON.stringify(session))
+    localStorage.setItem(prefix + 'selected', menu.value)
+    status.textContent = 'Saved in this browser'
+  } catch {
+    status.textContent = 'Session only'
+  }
+}
+function open() {
+  session = sessions.get(menu.value) ?? { path: [], note: '' }
+  if (!sessions.has(menu.value))
+    try {
+      const value = localStorage.getItem(prefix + menu.value)
+      if (value) {
+        session = JSON.parse(value)
+        page()
+      }
+    } catch {
+      session = { path: [], note: '' }
+    }
+  render()
+}
+function render() {
+  const p = page()
+  save()
+  document.querySelector('#time')!.textContent = p.status
+  main.replaceChildren()
+  const box = add(main, 'aside')
+  box.setAttribute('aria-live', 'polite')
+  add(box, 'strong', p.title)
+  if (p.actions.length) add(box, 'p', p.log.at(-1)!)
+  for (const fact of p.facts) add(box, 'small', fact)
+  for (const line of p.summary) add(main, 'p', line)
+  let group: HTMLDetailsElement | undefined
+  for (const a of p.actions) {
+    if (a.group && !group) {
+      group = add(main, 'details')
+      add(group, 'summary', a.group)
+    }
+    const b = add(
+      a.group ? group! : main,
+      'button',
+      a.label,
+      a.id === 'next' || (map && ['test', 'repeat'].includes(a.id)) ? 'primary' : '',
+    )
+    if (a.blocked || a.minutes) add(b, 'small', a.blocked ?? a.minutes + ' min')
+    b.disabled = !!a.blocked
+    b.onclick = () => {
+      session.path.push(a.id)
+      render()
+    }
+  }
+  if (!p.actions.length) {
+    const [id, name] = names[(menu.selectedIndex + 1) % names.length]
+    add(main, 'button', 'Open ' + name + ' →', 'primary').onclick = () => {
+      menu.value = id
+      open()
+    }
+  }
+  const diary = add(main, 'details')
+  add(diary, 'summary', 'Diary and my notes')
+  for (const line of p.log) add(diary, 'p', line)
+  const text = add(add(diary, 'label', 'What would I do differently?'), 'textarea')
+  text.value = session.note
+  text.oninput = () => {
+    session.note = text.value
+    save()
+  }
+  const info = add(main, 'details')
+  add(info, 'summary', 'Simulation assumptions')
+  add(
+    info,
+    'p',
+    map
+      ? 'The pump and router use grid power. The phone is charged. Both phone and router use cellular service. One can waters the trays once. The same outage is replayed for comparison.'
+      : week
+        ? 'Both assistants are simulated. Each gives the same arithmetic. Online use costs 6 zł per order. A local model needs power and an offline test. A snapshot protects against a failed update. Pickups cannot roll over.'
+        : 'The assistant searches the garden library. Private notes stay separate. The measured route includes slack. Hose costs 4 zł per metre. You can order at closing time.',
+  )
+  scrollTo(0, 0)
+}
+for (const [id, name] of names) add(menu, 'option', name).value = id
+menu.onchange = open
+document.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
+  if (!confirm('Restart this scenario and clear its notes?')) return
+  session = { path: [], note: '' }
+  render()
+}
+try {
+  const saved = localStorage.getItem(prefix + 'selected')
+  if (names.some(([id]) => id === saved)) menu.value = saved!
+} catch {}
+open()

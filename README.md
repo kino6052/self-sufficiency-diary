@@ -6,7 +6,7 @@ An offline, first-person diary about learning to live on a small property in eas
 
 ## Browse the field guide
 
-With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 37 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
+With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 39 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
 
 Try searching for “storage”, then open the shared harvest lesson through either branch. Use **My notebook** to export notes as Markdown before moving the file or switching browsers. Local storage depends on browser policy. The guide and practice games have independent progress.
 
@@ -99,3 +99,11 @@ Open `dist/community.html` or search the guide for “commitment”. You have 90
 ## Ask the AI
 
 Open `dist/ai.html` or search the guide for “crate”. Four properties get the same advice about buying crates for 48 kg of apples. Try ordering immediately, then restart and check the numbers. The simulated assistant runs offline. Each property saves its own progress.
+
+## Study and household dependencies
+
+- **My AI Homestead Assistant** in `dist/assistant.html` compares five evenings with a paid service, a local model, a paper table or hand calculations.
+- **My Second Brain** in `dist/archive.html` follows a garden measurement from a private note to a searchable record and a purchase.
+- **My Dependency Map** in `dist/dependencies.html` replays three ordinary morning tasks under the same outage before and after preparation.
+
+Run `node tests/study.test.js` for focused checks. The scenarios and AI responses are simulated offline.

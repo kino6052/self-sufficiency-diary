@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Study desk · On the land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f8f5eb;
+      color: #323c30;
+      margin: auto;
+      max-width: 660px;
+      padding: 16px;
+      font:
+        17px/1.4 Georgia,
+        serif;
+    }
+    header,
+    footer,
+    .line,
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header,
+    footer,
+    button,
+    select,
+    small,
+    summary,
+    label,
+    textarea,
+    h2 {
+      font:
+        14px/1.4 system-ui,
+        sans-serif;
+      color: inherit;
+    }
+    header,
+    footer {
+      color: #685c45;
+      padding: 8px 0;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: normal;
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+    h2 {
+      font-weight: 650;
+      margin: 16px 0 4px;
+    }
+    p {
+      margin: 7px 0;
+    }
+    aside {
+      background: #eee8d6;
+      border-left: 3px solid #a86c42;
+      padding: 12px 15px;
+      margin: 8px 0;
+    }
+    button,
+    summary,
+    select {
+      cursor: pointer;
+    }
+    button,
+    details {
+      width: 100%;
+      padding: 11px 0;
+      background: none;
+      border: 0;
+      border-top: 1px solid #d8d4bf;
+      text-align: left;
+    }
+    button small {
+      white-space: nowrap;
+      color: #695333;
+    }
+    button:hover:enabled,
+    summary:hover {
+      color: #923d1b;
+    }
+    button:disabled,
+    button:disabled small {
+      cursor: default;
+      color: #835238;
+    }
+    select,
+    textarea {
+      background: #fffdf7;
+      border: 1px solid #c6c9b9;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 6px 0;
+      resize: vertical;
+    }
+    .primary,
+    .primary:hover:enabled {
+      display: block;
+      background: #385941;
+      color: white;
+      text-align: center;
+      border-radius: 4px;
+      padding: 12px;
+    }
+    .primary:hover:enabled {
+      background: #263f2d;
+    }
+    footer button {
+      width: auto;
+      border: none;
+    }
+    small {
+      display: block;
+      color: #65563f;
+    }
+    details {
+      margin-top: 8px;
+    }
+    svg {
+      width: 24%;
+      max-width: 110px;
+      flex: none;
+    }
+    button.primary small {
+      color: white;
+    }
+    button small {
+      max-width: 45%;
+      white-space: normal;
+    }
+    .primary {
+      margin-top: 8px;
+    }
+    p {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <body data-game="STUDY_GAME">
+    <header>On the land<select aria-label="Scenario"></select></header>
+    <div class="line">
+      <div>
+        <h1>Study desk</h1>
+        <small id="time"></small>
+      </div>
+      <svg
+        viewBox="0 0 130 88"
+        stroke="#594f38"
+        stroke-width="2"
+        stroke-linejoin="round"
+        fill="#d5a763"
+        role="img"
+        aria-label="An open laptop and notebook"
+      >
+        <path d="M12 68V15q0-6 6-6h77q6 0 6 6v53z" fill="#809776" />
+        <path d="M19 16h75v44H19z" fill="#fffdf2" />
+        <path d="M28 29h42m-42 9h56m-56 9h25M12 68h89l10 10H4z" />
+        <path d="M75 48l40-6 10 33-40 6z" fill="#eee4cd" />
+        <path d="M85 56l23-4m-21 11 23-4m-21 11 13-2" />
+      </svg>
+    </div>
+    <main></main>
+    <footer><span id="status"></span><button id="reset">Restart</button></footer>
+    <script type="module">
+      /* app */
+    </script>
+  </body>
+</html>

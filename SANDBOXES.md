@@ -137,3 +137,17 @@ The model tracks specific agreements, missed visits and availability. Each eveni
 The twenty-third experiment separates what the player has measured, what they have attached to a request and what the AI used in its last answer. Compare the same initial order on four properties. At the red gate two errors cancel out. Checking just one input can make the recommendation worse.
 
 The shop gives the player 40 minutes. Each crate costs 12 zł. Crates on a property are identical and the packed weight is repeatable. All measurements, records and replies are simulated. The closing review compares orders with actual packing needs and leaves any unused time free.
+
+## 24 · My AI Homestead Assistant
+
+Compare four potato pickups across five evenings. The local model uses the winter desk’s installation, test, snapshot and restore rules. Ask how much leisure remains after setup and use, how much cash left the household and which orders missed their pickup. The assistants do identical arithmetic. A paper table covers this one repeated calculation. Software events are scripted and the prices and times are fictional.
+
+## 25 · My Second Brain
+
+The garden has moved. Check the date and endpoint of a 15 m hose recommendation. Compare ordering directly, keeping a private note and adding a dated route to the library. Filing, indexing and requesting an answer are separate actions. Search is simulated for one query. A measured route already includes slack.
+
+## 29 · My Dependency Map
+
+The chapter 1 exercise compares the same morning twice. Trace the pump, router and phone, then choose fallbacks within a shared 30 minutes. A charged phone still works during a grid outage when the cellular network is up. The reserve lasts one morning. Replenishment and multi-day disruption belong to a later exercise.
+
+Numbers follow the proposed roadmap. Experiments 26–28 remain open. The next priority is 36, A Complete Potato Season, followed by 31, The First Thirty Days.

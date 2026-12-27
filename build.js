@@ -22,11 +22,16 @@ for (const [page, entry] of [
   ['winter', 'winter/ui'],
   ['community', 'community/ui'],
   ['ai', 'ai/ui'],
+  ['assistant', 'study/ui'],
+  ['dependencies', 'study/ui'],
+  ['archive', 'study/ui'],
 ]) {
-  const template = readFileSync(page + '.template.html', 'utf8')
+  const template = readFileSync((entry === 'study/ui' ? 'study' : page) + '.template.html', 'utf8')
   writeFileSync(
     'dist/' + page + '.html',
-    template.replace('/* app */', () => inline('dist/' + entry + '.js')),
+    template
+      .replace('STUDY_GAME', page)
+      .replace('/* app */', () => inline('dist/' + entry + '.js')),
   )
 }
 
