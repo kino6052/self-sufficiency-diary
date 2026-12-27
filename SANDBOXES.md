@@ -70,3 +70,14 @@ The sixteenth experiment lives in `src/day`. It tests how deliberation, fatigue,
 - Count time lost to repeated research. Compare the result after taking time for a novel, a call or a Saturday film. Closing early is valid. Sunday records consequences without awarding a productivity score.
 
 All durations and fatigue rules are fictional. The day runs from 09:00 through 20:00 with uninterrupted activities. Fatigue of five or more increases selected durations by half. Matching a priority saves ten minutes on those tasks, while switching to unrelated work adds fifteen. Overnight rest removes four fatigue points. The weather forecast is exact. Personal notes stay outside the simulation. Later integration could replace the single build decision with the standalone bed experiment while keeping the surrounding deadlines active.
+
+## Independent simulation · Four pegs
+
+The seventeenth experiment lives in `src/skill`. It explores how a person moves from reading a technique to using it in a slightly different situation.
+
+- Try completing the first layout without a guide. A failed template check makes a previously hidden measurement available. The pegs stay where you left them.
+- Ask for guidance on one layout and work independently on the next. Compare failed checks, time spent and predictions. Two independent completions at a site unlock an optional routine for familiar layouts.
+- Test whether the method transfers when someone else has prepared the rear string. The last layout challenges an assumption about the side lengths.
+- Repeat the set to practise with previously acquired knowledge. Results are scoped to the selected site.
+
+The model fixes two front corners and restricts the rear pegs to a parallel line at the intended depth. It uses planar distances, 5 cm movements, tape readings rounded to a millimetre and an exact template check. It abstracts away terrain, knots, tape tension and physical dexterity. An independent result means no hints from Ania on that layout. It does not certify real-world ability. A future connection could use a measured footprint from Two Boards and transfer the elapsed time to One Thing Today.

@@ -51,3 +51,9 @@ Run `node tests/bed.test.js` for the focused model checks. The exercise explores
 Open `dist/day.html` after building. Play Friday through Sunday in three independently saved weekends. Choose a priority, ask what would happen if it waited, or set it aside for the day. Checking the forecast, walking around the property and talking to Ania can change which decisions make sense.
 
 For a comparison, spend Friday researching the bed, then restart and first find out what Ania needs. Look at the difference in Sunday’s diary. Use `node tests/day.test.js` for focused checks.
+
+## Four pegs
+
+Open `dist/skill.html` after building. Three sites each have four layouts. Move the rear pegs in 5 cm increments, measure the strings and decide when the bed matches its rectangular template. Predict the result before checking if you want to compare confidence with performance.
+
+You can read a guide, ask Ania for hints or work independently. Practising another set keeps previous results and learned techniques. Reset clears only the selected site. Run `node tests/skill.test.js` for focused checks.
