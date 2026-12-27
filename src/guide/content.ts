@@ -1,5 +1,6 @@
 import { fieldStudies } from './studies.ts'
 export const games = {
+  community: 'The borrowed drill',
   day: 'One thing today',
   land: 'The first walk',
   index: 'The opening diary',
@@ -95,7 +96,7 @@ export const paths: Record<string, string[]> = {
     'preserve',
     'compost',
   ],
-  'Care and continuity': ['outage', 'bees', 'flock', 'review'],
+  'Care and continuity': ['promises', 'outage', 'bees', 'flock', 'review'],
   'An independent study desk': ['question', 'evidence', 'power', 'heat'],
 }
 export type Lesson = {
@@ -654,3 +655,32 @@ export const prompts: Record<string, string> = {
 
 lessons.push(...fieldStudies)
 for (const study of fieldStudies) prompts[study.id] = study.prompt
+
+lessons.push({
+  id: 'promises',
+  title: 'When does a favor become a commitment?',
+  need: 'Community',
+  system: 'Planning',
+  project: 'First week',
+  game: 'community',
+  pages: [13, 259, 266],
+  refs: [],
+  requires: ['priority'],
+  related: ['tools', 'flock', 'review'],
+  intro:
+    'A borrowed tool can save cash today and create a deadline on a day you have already promised to somebody else. Keep both sides of an agreement visible.',
+  steps: [
+    'Record the person, handover place and latest agreed return time. Include travel and cleanup.',
+    'Put every promise on the same calendar as your chores and leisure. If the times collide, ask for a change and keep the original date until you get a reply.',
+    'When offering help, ask whether the person wants a task completed or wants to learn it. Leave space for an independent attempt.',
+  ],
+  example:
+    'A visit takes 70 minutes and a return trip takes 35. With 90 minutes free, you are 15 minutes short. Preparing a lesson beforehand can free that time, but leaves no margin for an interruption.',
+  task: 'In The borrowed drill, try a week with two Wednesday commitments. Compare doing the call yourself with teaching Marek. Note which choice changes Sunday’s options.',
+  question: 'You asked for an extra day and have had no reply. Which date belongs on the calendar?',
+  answers: ['The date you requested', 'The last date both people agreed to'],
+  correct: 1,
+  why: 'A request is a proposed change. The other person may already have plans for the tool.',
+})
+prompts.promises =
+  'Read the authors’ discussion of projects with limited help. Which parts of your own plan rely on someone else’s availability?'

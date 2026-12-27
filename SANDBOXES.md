@@ -125,3 +125,9 @@ The twenty-first experiment tests learning and technology as ongoing household a
 - Compare study and maintenance with time for a novel or film. Each emergency delivery reduces the next month’s discretionary time.
 
 The model uses fictional heat units, prices, outages and software events. Only a small slice of each month is scheduled. Service interruptions affect the selected evening. Emergency fuel always arrives, and negative cash is allowed. The course videos are represented through narrated learning events. The software and knowledge base are simulated with authored choices and structured records.
+
+## The borrowed drill
+
+The twenty-second experiment follows one week of favors. Compare an agreed extension with a refusal, then try returning a drill late and talking to Ania about it. Compare setting up Marek’s call with leaving enough time for him to practise independently. Check what each person can do by Friday.
+
+The model tracks specific agreements, missed visits and availability. Each evening has 90 discretionary minutes. Prices, travel time and neighbors’ schedules are fictional. AI preparation is scripted and saves 15 minutes in this exercise. The Sunday review keeps missed promises visible even after a second visit or an apology.

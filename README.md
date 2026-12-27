@@ -6,7 +6,7 @@ An offline, first-person diary about learning to live on a small property in eas
 
 ## Browse the field guide
 
-With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 35 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
+With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 36 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
 
 Try searching for “storage”, then open the shared harvest lesson through either branch. Use **My notebook** to export notes as Markdown before moving the file or switching browsers. Local storage depends on browser policy. The guide and practice games have independent progress.
 
@@ -89,3 +89,7 @@ Energy and protein percentages describe only the four recorded ingredients. They
 Open `dist/winter.html` after building. Each of three houses has eight months of decisions, August through March. Ask the in-world AI about fuel before checking the house. Compare its answer with one based on your verified, indexed field notes. Budget free evenings for study, model upkeep, friends and fiction. Save an offline lesson before the connection fails.
 
 The course, videos, downloads and AI are deterministic simulations. The standalone HTML makes no external requests. The game never reads personal text notes into the simulated model. Run `node tests/winter.test.js` to check the learning and winter rules.
+
+## The borrowed drill
+
+Open `dist/community.html` or search the guide for “commitment”. You have 90 minutes each evening. A lesson for Marek and a tool return to Ania both fall on Wednesday. Try changing a date, preparing ahead or doing the call for Marek. By Friday you’ll see who can help get Sunday’s apples home. Each of the three neighborhoods saves separately.

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The borrowed drill · On the land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f5eb;
+      color: #343d30;
+      font:
+        18px/1.45 Georgia,
+        serif;
+    }
+    body > div {
+      max-width: 860px;
+      margin: auto;
+      padding: 20px 32px 64px;
+    }
+    header,
+    footer,
+    .row,
+    button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    footer,
+    select,
+    button,
+    small,
+    summary,
+    label,
+    textarea {
+      font:
+        14px/1.45 system-ui,
+        sans-serif;
+    }
+    header {
+      border-bottom: 1px solid #c8cdc4;
+      padding: 6px 0 14px;
+    }
+    b,
+    h2 {
+      font:
+        600 12px/1.4 system-ui,
+        sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6a6849;
+    }
+    select,
+    button,
+    summary {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      color: #27573e;
+    }
+    select {
+      font-weight: 600;
+      max-width: 62%;
+    }
+    h1,
+    h3 {
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 12px 0;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 50px);
+      letter-spacing: -0.035em;
+    }
+    h3 {
+      font-size: 24px;
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+    small,
+    footer {
+      color: #69604f;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5%;
+    }
+    h2 {
+      margin: 20px 0 10px;
+    }
+    button {
+      padding: 11px 0;
+      text-align: left;
+      border-top: 1px solid #d8d4bf;
+      width: 100%;
+    }
+    button:hover,
+    summary:hover {
+      color: #8c4023;
+      background: #f2eedf;
+    }
+    button small {
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .primary {
+      background: #385941;
+      color: white;
+      border-radius: 4px;
+      margin: 12px 0;
+      padding: 12px 16px;
+    }
+    .primary:hover {
+      background: #243b2f;
+      color: white;
+    }
+    details {
+      border-top: 1px solid #ced0bf;
+      padding: 12px 0;
+    }
+    summary {
+      padding: 3px 0;
+    }
+    aside {
+      background: #eee8d6;
+      padding: 12px 18px;
+      margin: 10px 0 14px;
+      border-left: 3px solid #a86c42;
+    }
+    aside p:last-child {
+      margin-bottom: 0;
+    }
+    textarea {
+      display: block;
+      background: #fffdf7;
+      color: inherit;
+      border: 1px solid #c6c9b9;
+      padding: 10px;
+      width: 100%;
+      margin: 6px 0 18px;
+      resize: vertical;
+    }
+    footer {
+      border-top: 1px solid #c7ccbc;
+      margin-top: 20px;
+    }
+    footer button {
+      width: auto;
+      border: 0;
+    }
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    svg {
+      width: 145px;
+      max-width: 31%;
+      height: auto;
+    }
+    .grid {
+      gap: 6%;
+    }
+    #latest {
+      max-height: 17rem;
+      overflow: auto;
+    }
+    #latest p {
+      margin: 5px 0 16px;
+    }
+    .thought {
+      font-style: italic;
+      color: #685c45;
+    }
+    .entry {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    small {
+      display: block;
+    }
+    @media (max-width: 650px) {
+      body > div {
+        padding: 10px 16px 40px;
+      }
+      body {
+        font-size: 17px;
+      }
+      h1 {
+        font-size: 32px;
+      }
+      header b {
+        font-size: 10px;
+      }
+      .grid {
+        display: block;
+      }
+      .heading {
+        margin-top: 16px;
+      }
+    }
+  </style>
+  <div>
+    <header>
+      <b>On the land / 10</b
+      ><select aria-label="Neighborhood"></select>
+    </header>
+    <div class="heading">
+      <div>
+        <b id="date"></b>
+        <h1>The borrowed drill</h1>
+        <small id="focus"></small>
+      </div>
+      <svg
+        viewBox="0 0 170 128"
+        stroke="#594f38"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        stroke-width="1.65"
+        fill="none"
+        role="img"
+        aria-label="Coffee beside a notebook and pencil"
+      >
+        <path d="M8 109h154M26 114h117M51 120h26" />
+        <g transform="rotate(10 68 69)">
+          <rect x="19" y="30" rx="5" width="83" height="80" fill="#939c73" />
+          <rect x="20" y="26" rx="4" width="79" height="80" fill="#fcf8ec" />
+          <path
+            d="M28 26v80m-13-68h10m-10 12h10m-10 12h10m-10 12h10m-10 12h10m-10 12h10M38 42h35m-35 9h46m-46 9h20m-20 9h35m-35 9h29"
+          />
+          <path fill="#d1a057" d="M40 91l51-19 3 7-52 18-11-1z" />
+          <path d="M40 91l2 6m4-5 42-16" />
+        </g>
+        <path fill="#c9ad83" d="M96 66q28 12 53-1l-6 32q-18 12-40 0Z" />
+        <path d="M149 71q30-4 5 17l-9 3m3-15q15-4-1 9" />
+        <ellipse cx="122.5" cy="66" rx="26.5" ry="9" fill="#fcf8ec" />
+        <ellipse cx="122" cy="68" rx="21" ry="5.5" fill="#80583f" />
+        <path
+          d="M107 78l4 17m1-15 4 16m1-16 2 11M115 51c9-12-13-14 0-29m12 24c8-11-11-13 2-33m8 39c5-7-8-11 2-20"
+          stroke-width="1.1"
+        />
+      </svg>
+    </div>
+    <main></main>
+    <footer><span id="status"></span><button id="reset">Restart week</button></footer>
+  </div>
+  <script type="module">
+    /* app */
+  </script>
+</html>
