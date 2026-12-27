@@ -1,4 +1,14 @@
 import {readFileSync,writeFileSync} from 'node:fs'
-const core = readFileSync('dist/diary.js').toString('base64')
-const ui = readFileSync('dist/ui.js','utf8').replace('./diary.js','data:text/javascript;base64,'+core)
-writeFileSync('dist/index.html',readFileSync('index.template.html','utf8').replace('/* app */',()=>ui))
+import {dirname,resolve} from 'node:path'
+
+// Embed the compiled local module graph so file:// needs no server.
+function inline(file){
+  return readFileSync(file,'utf8').replace(/from "(\.\.?\/[^"]+\.js)"/g,(_,path)=>{
+    const source=inline(resolve(dirname(file),path))
+    return 'from "data:text/javascript;base64,'+Buffer.from(source).toString('base64')+'"'
+  })
+}
+for(const [page,entry] of [['index','ui'],['sandboxes','sandboxes']]){
+  const template=readFileSync(page+'.template.html','utf8')
+  writeFileSync('dist/'+page+'.html',template.replace('/* app */',()=>inline('dist/'+entry+'.js')))
+}

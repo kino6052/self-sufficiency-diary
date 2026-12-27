@@ -1,0 +1,32 @@
+# Experiment plan
+
+Prototype situations independently before building the common world. Keep a short experience playable even when its eventual dependencies are unfinished.
+
+| Experiment | Change between runs | What to observe |
+|---|---|---|
+| Before the rain | Fatigue | Can a ten-minute walk change the priority? |
+| A drill for one day | Available paid work | Cash versus time given to a neighbor |
+| The last invoice | Winter bills | A one-off expense inside a recurring budget |
+| The missing potatoes | Gifts and waste | Can evidence correct an earlier belief? |
+| The drooping seedling | Root moisture | A familiar symptom with conflicting causes |
+| A first potato bed | Weekly available time | How routine care limits scale |
+| Four crates in the shed | Storage conditions | Harvest versus edible stock |
+| Silence at the tap | Outage duration | A finite buffer concealing grid dependence |
+| Four mornings at the barrel | Timing of rain | Daily allocation, shortage and overflow |
+| The last good board | Stock length | How a trial cut changes feasible dimensions |
+| A sticking gate | Location of movement | Symptom relief versus durable repair |
+| A very confident sensor | Probe location | Whether a measurement represents the system |
+
+## Working method
+
+1. Pick one question whose answer changes a decision. Define a second starting condition where the obvious tactic has different consequences.
+2. Write a focused failing test. Add a plain Lab in the relevant domain module and register it in the catalog. Keep the scenario free of browser state. For a substantially different interaction, experiment with a separate model before extending the shared runner.
+3. Make the default action usable before investigation. Show evidence in the diary. Use the inspector for model assumptions and the retrospective for consequences.
+4. Try both versions. Record what felt obvious, confusing or implausible. Prefer improving a consequential choice to adding more endings.
+5. Before pushing, run npm run check. The traversal test enumerates paths in each small scenario. Keep long simulations on bounded tests when that becomes necessary.
+
+## Integration later
+
+First connect consumption, plot size and storage using explicit quantities in kg and periods in days. Check that a harvested kilogram cannot be counted twice. Test a single household season against the independent scenarios. Then bring in labor, leisure, money and equipment availability one dependency at a time. Keep the standalone experiments for comparison. No current sandbox changes another.
+
+Current limits include authored outcomes, one use per action ID, compressed calendar jumps and illustrative inputs. Activity minutes exclude simulated overnight and seasonal jumps. Future experiments include conflicting research advice, failed repairs with material loss, borrowing with a return deadline, and competence that gradually compresses a familiar procedure.

@@ -19,3 +19,11 @@ The public simulation functions are in [src/diary.ts](src/diary.ts). Try them wi
 ```sh
 node --input-type=module -e "import {start,choose} from './src/diary.ts'; console.log(['cupboard','receipt','estimate'].reduce(choose,start()))"
 ```
+
+## Play the independent sandboxes
+
+Open `dist/sandboxes.html` after building. Each experiment has two versions accessible from the menu above the title. Progress is stored separately for each version. Start over clears only the selected version. The inspector shows fictional parameters and hidden causes. The ordinary diary save is independent.
+
+Try **Four mornings at the barrel**. Water both groups each morning. Repeat with the same rainfall arriving one day later. Then try a spare bucket or prioritize seedlings. Compare overflow, total shortage and seedling shortage.
+
+See [the experiment plan](SANDBOXES.md) for coverage, testing and integration.

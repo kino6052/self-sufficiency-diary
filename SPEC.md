@@ -64,6 +64,8 @@ Start with a failing behavioral example. During development run focused tests an
 
 ## Delivery order and acceptance
 
+**Current development priority.** [Independent sandboxes](SANDBOXES.md) come first. Exercise and revise each mechanic separately before connecting it to the stages below.
+
 **Opening exercise, implemented.** One receipt, one stock check, conditional annual estimate, optional leisure or overnight pause and two endings. One local autosave. No simulated cultivation yet.
 
 **1. Food diary.** Track purchases, opening and closing stock, waste, gifts, cost and portions across several foods. Revise a belief without changing past entries. Compare alternatives before deciding whether to grow anything.
