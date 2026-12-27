@@ -1,3 +1,4 @@
+import { project, rooms, pace, starts, alone, houses, review, years } from './life.ts'
 import { learn, practice, automate, benches, jugs, setups } from './water.ts'
 import { morning, outages } from './morning.ts'
 import { archive, assistant, gardens, weeks, type Page } from './model.ts'
@@ -18,6 +19,30 @@ function game<K extends string>(
   }
 }
 const games = {
+  project: game(
+    'The Unnecessary Project',
+    rooms,
+    project,
+    'The shop refunds an uncut kit. The new rack holds four crates. The two evenings already spent planning cannot be recovered. All prices and durations are fictional.',
+  ),
+  pace: game(
+    'The Exhausted Homesteader',
+    starts,
+    pace,
+    'Five evenings, one activity each. Rushing adds strain. A check or a night off reduces it. At high strain, errors accumulate until inspection. These are fictional work rules.',
+  ),
+  alone: game(
+    'Living Alone',
+    houses,
+    alone,
+    'One evening plan per day. A phone call or visit counts as company. These fictional characters miss company after different stretches alone. An invitation only arranges a future meeting.',
+  ),
+  annual: game(
+    'The Annual Review',
+    years,
+    review,
+    'Two fictional seasons. Yield per bed stays constant. Gifts and storage losses may change. Hours refer to the modelled bed work only. The first prediction stays in the diary.',
+  ),
   learn: game(
     'Learning from Scratch',
     benches,

@@ -175,3 +175,19 @@ The kitchen goal uses four months of audited potato consumption and the shop pri
 Play 17 April through 16 May with one discretionary activity per evening. Leaving evenings free advances the same clock as deliberate choices. The longer rest option stops at the next scheduled decision. Look for the consequences of a bill falling before a client pays, or a grocery run colliding with an invitation. A drainage check can open another site. A failed trial can be moved.
 
 Weekly supplies are abstracted. Automatic deliveries and credit allow recovery. Only the listed expenses are counted. The garden project ends at establishment. Neither simulation shares progress with another sandbox.
+
+## 30 · The Unnecessary Project
+
+The kit is already paid for. Two evenings spent designing the rack cannot be recovered. A cupboard test and a conversation can change the number of crates that fit. Cutting closes the refund option. The shop takes back any uncut kit and all rack projects have the same capacity.
+
+## 32 · The Exhausted Homesteader
+
+Eight correctly labelled packets are due Friday. Rushing, checking and taking an evening off affect later work. The count on screen includes undetected errors until an inspection. The exercise uses invented error thresholds and recovery rates. It models five discretionary evenings and assumes a final independent check.
+
+## 33 · Living Alone
+
+Each day has one evening plan. Private sketching, a shared creative activity and a conversation affect different parts of the diary. A Friday invitation can lead to a second outing. The fictional characters have different preferences for time alone. Phone calls and visits count as contact. A plan to meet does not.
+
+## 34 · The Annual Review
+
+Three households ate 40 kg of carrots. Their harvests, storage losses and gifts differ. Compare repeating the original plan with checking both dated records, writing a conditional rule and revisiting it in spring. The second season holds yield per bed constant and changes the contributions of storage and gifts. The review tracks labour separately from surplus and grocery demand.

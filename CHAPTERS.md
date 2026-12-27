@@ -21,8 +21,8 @@ What must happen before I order materials?
 
 - **Assumption to test** — Everything on my shopping list is needed before I can begin.
 - **Preparation** — What is the one thing worth doing today?
-- **Current practice in Two boards** — In Two boards, measure before cutting. Compare the cost of reversing a pencil mark and a cut.
-- **Proposed simulation** — Cancel a project when a prerequisite proves that a simpler alternative meets the need.
+- **Current practice in The Unnecessary Project** — Try the cupboard before and after cutting the rack kit. Compare what you can still recover.
+- **Proposed simulation** — Carry unused materials and refunds into the household budget.
 
 ## 3. Choosing a site
 
@@ -186,5 +186,5 @@ What did I learn that I can repeat next season?
 
 - **Assumption to test** — A good outcome proves my original explanation was right.
 - **Preparation** — What should I learn before spending money?
-- **Current practice in The winter notebook** — Ask the winter assistant for an early estimate. Compare it with the spring retrospective after changing the house.
-- **Proposed simulation** — Offer next year’s protagonist a dated personal lesson and test whether it still applies.
+- **Current practice in The Annual Review** — Reconcile a year of carrot records. Write a December rule and test it against next spring’s conditions.
+- **Proposed simulation** — Compare multiple seasons before treating a single harvest as a reliable forecast.

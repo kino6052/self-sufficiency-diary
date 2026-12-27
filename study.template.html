@@ -146,6 +146,12 @@
     p {
       overflow-wrap: anywhere;
     }
+    .evening,
+    .rack,
+    [data-game='project'] .desk,
+    [data-game='alone'] .desk,
+    [data-game='pace'] .desk,
+    [data-game='annual'] .desk,
     .water,
     [data-game='learn'] .desk,
     [data-game='practice'] .desk,
@@ -156,6 +162,10 @@
     [data-game='month'] .desk {
       display: none;
     }
+    [data-game='project'] .rack,
+    [data-game='alone'] .evening,
+    [data-game='pace'] .evening,
+    [data-game='annual'] .calendar,
     [data-game='learn'] .water,
     [data-game='practice'] .water,
     [data-game='automate'] .water,
@@ -171,6 +181,35 @@
         <h1>Study desk</h1>
         <small id="time"></small>
       </div>
+      <svg
+        class="evening"
+        viewBox="0 0 130 88"
+        role="img"
+        aria-label="A mug beside an open book"
+        fill="#fbf2d8"
+        stroke="#594f38"
+        stroke-width="2"
+        stroke-linejoin="round"
+      >
+        <path d="M3 77h125M7 35q16-7 34 0 18-7 34 0v40q-16-7-34 0-18-7-34 0zM41 35v40" />
+        <path d="M14 43h18m-18 7h18m-18 7h11m23-14h18m-18 7h18m-18 7h12" />
+        <path fill="#a7b799" d="M85 40h31v30q-15 11-31 0zM116 46q22 3 0 18z" />
+        <path fill="none" d="M95 32q-8-6 0-13t0-13m12 25q-6-4 0-10t0-9" />
+      </svg>
+      <svg
+        class="rack"
+        viewBox="0 0 130 88"
+        role="img"
+        aria-label="Four crates on two shelves"
+        fill="#d7ab73"
+        stroke="#594f38"
+        stroke-width="2"
+        stroke-linejoin="round"
+      >
+        <path d="M9 6h112v75h-6V45H15v36H9z" fill="#f5e9cf" />
+        <path d="M9 73h112v5H9zM21 16h38v24H21zM70 16h38v24H70zM21 49h38v24H21zM70 49h38v24H70z" />
+        <path d="M34 24h12m37 0h12M34 57h12m37 0h12" stroke-width="4" />
+      </svg>
       <svg
         class="water"
         role="img"
@@ -215,7 +254,7 @@
         stroke-width="2"
         fill="#fffdf7"
         role="img"
-        aria-label="An April calendar"
+        aria-label="A calendar"
       >
         <rect x="18" y="11" width="94" height="70" rx="5" />
         <path

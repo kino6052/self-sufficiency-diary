@@ -6,7 +6,7 @@ An offline, first-person diary about learning to live on a small property in eas
 
 ## Browse the field guide
 
-With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 43 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
+With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 45 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
 
 Try searching for “storage”, then open the shared harvest lesson through either branch. Use **My notebook** to export notes as Markdown before moving the file or switching browsers. Local storage depends on browser policy. The guide and practice games have independent progress.
 
@@ -122,3 +122,12 @@ Run `node tests/month.test.js` and `node tests/season.test.js` for focused check
 - [Automate or Do It Myself?](dist/automate.html) compares six weeks of hand watering with a timer. Check both time spent and water delivered.
 
 Build first or open the exercises from the guide. Each has three independent scenarios. Run `node tests/learning.test.js` for focused checks.
+
+## Decisions at home
+
+- [The Unnecessary Project](dist/project.html) asks whether four crates really need a new rack. Test the cupboard before cutting a refundable kit.
+- [The Exhausted Homesteader](dist/pace.html) follows five evenings of labelling seed packets. Compare your running count with Friday’s inspection.
+- [Living Alone](dist/alone.html) gives you seven evenings for friends, solitude and drawing. Try the same week with different preferences.
+- [The Annual Review](dist/annual.html) starts with a prediction and a meal record. Check how much you grew, lost and received before planning the next spring.
+
+Build first or open the exercises in the field guide. Each has three scenarios with separate progress. Run `node tests/life.test.js` for focused checks.

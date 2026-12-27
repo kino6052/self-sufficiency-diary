@@ -1,5 +1,9 @@
 import { fieldStudies } from './studies.ts'
 export const games = {
+  project: 'The Unnecessary Project',
+  pace: 'The Exhausted Homesteader',
+  alone: 'Living Alone',
+  annual: 'The Annual Review',
   learn: 'Learning from Scratch',
   practice: 'The Missing Skill',
   automate: 'Automate or Do It Myself?',
@@ -105,7 +109,7 @@ export const paths: Record<string, string[]> = {
     'preserve',
     'compost',
   ],
-  'Care and continuity': ['promises', 'outage', 'bees', 'flock', 'review'],
+  'Care and continuity': ['pace', 'alone', 'promises', 'outage', 'bees', 'flock', 'review'],
   'An independent study desk': [
     'question',
     'learn',
@@ -911,3 +915,62 @@ prompts.practice =
   'Choose a measurement from the water chapter. What must stay the same to reproduce it?'
 prompts.automate =
   'List the services behind one powered convenience in the book. Which would you have to maintain?'
+
+lessons.push(
+  {
+    id: 'pace',
+    title: 'How much work is really finished?',
+    need: 'Time',
+    system: 'Planning',
+    project: 'First week',
+    game: 'pace',
+    pages: [13, 97],
+    refs: [],
+    requires: ['priority'],
+    related: ['alone', 'month', 'review'],
+    intro:
+      'Eight packets need correct labels by Friday. You can mark three tonight. How many will pass the check?',
+    steps: [
+      'Define the check that makes a task complete.',
+      'Keep unchecked work separate from finished work.',
+      'Compare a break, a slower session and a later correction.',
+    ],
+    example:
+      'Three labels written and two rejected leave one usable packet. The time spent correcting labels belongs in the estimate.',
+    task: 'Try a week after a short night. Compare rushing every evening with taking Monday off.',
+    question: 'Which count belongs on the delivery note?',
+    answers: ['All marked packets', 'Packets that passed the check'],
+    correct: 1,
+    why: 'A count of marks can hide errors that still need work.',
+  },
+  {
+    id: 'alone',
+    title: 'What makes an evening feel like my own?',
+    need: 'Time',
+    system: 'Planning',
+    project: 'First week',
+    game: 'alone',
+    pages: [7, 13, 266],
+    refs: [],
+    requires: ['priority'],
+    related: ['promises', 'pace', 'review'],
+    intro:
+      'The chores are done. I want to draw again, and I miss having someone to show my sketches to.',
+    steps: [
+      'Pick a quiet activity you want to keep.',
+      'Offer a specific time to meet and leave that evening open.',
+      'Keep another way to connect in case plans change.',
+    ],
+    example:
+      'A Friday sketch session gives two people a reason to meet again. A cancelled visit still leaves time for a phone call.',
+    task: 'Compare a quiet week in two households. Which evenings would you keep?',
+    question: 'Ania agreed to draw on Friday. What has happened so far?',
+    answers: ['A meeting is planned', 'We have spent an evening together'],
+    correct: 0,
+    why: 'An invitation creates a plan. Making time for it is a second decision.',
+  },
+)
+prompts.pace =
+  'Pick a project from the planning chapter. Where would you allow time to check your own work?'
+prompts.alone =
+  'Look for a part of everyday life the authors enjoyed. What would you want to keep in your week?'

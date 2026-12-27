@@ -163,7 +163,7 @@ export const topics: Record<string, { name: string; parents: string[]; entries: 
   care: {
     name: 'Animals and shared care',
     parents: ['household', 'skills'],
-    entries: ['promises', 'bees', 'flock'],
+    entries: ['pace', 'alone', 'promises', 'bees', 'flock'],
   },
   flow: {
     name: 'Paths and work areas',

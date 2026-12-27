@@ -53,7 +53,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Planning',
     project: 'First week',
     pages: [13, 15, 18],
-    game: 'bed',
+    game: 'project',
     refs: [],
     requires: ['priority'],
     related: ['bed', 'cash'],
@@ -76,9 +76,8 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Find a decision on the authors’ sketch that depends on another location being fixed first.',
     practice:
-      'In Two boards, measure before cutting. Compare the cost of reversing a pencil mark and a cut.',
-    future:
-      'Cancel a project when a prerequisite proves that a simpler alternative meets the need.',
+      'Try the cupboard before and after cutting the rack kit. Compare what you can still recover.',
+    future: 'Carry unused materials and refunds into the household budget.',
   },
   {
     chapter: 3,
@@ -593,7 +592,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Learning',
     project: 'Build a study library',
     pages: [266],
-    game: 'winter',
+    game: 'annual',
     refs: [],
     requires: ['question'],
     related: ['evidence', 'baseline'],
@@ -616,8 +615,7 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Find a limit the authors place on their own knowledge. Name the corresponding limit in your field notebook.',
     practice:
-      'Ask the winter assistant for an early estimate. Compare it with the spring retrospective after changing the house.',
-    future:
-      'Offer next year’s protagonist a dated personal lesson and test whether it still applies.',
+      'Reconcile a year of carrot records. Write a December rule and test it against next spring’s conditions.',
+    future: 'Compare multiple seasons before treating a single harvest as a reliable forecast.',
   },
 ]
