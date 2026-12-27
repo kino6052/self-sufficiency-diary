@@ -27,3 +27,9 @@ Open `dist/sandboxes.html` after building. Each experiment has two versions acce
 Try **Four mornings at the barrel**. Water both groups each morning. Repeat with the same rainfall arriving one day later. Then try a spare bucket or prioritize seedlings. Compare overflow, total shortage and seedling shortage.
 
 See [the experiment plan](SANDBOXES.md) for coverage, testing and integration.
+
+## One seedling
+
+Open `dist/grow.html` after building. This independent game runs for 21 mornings. Switch rooms at the top to try a different starting pot. Try the same first action in the kitchen and the study and compare the next two mornings. Read guides to discover more choices. Each room remembers its own decisions and private notes in local browser storage.
+
+The inspector contains spoilers. All growth rates, thresholds and weather are fictional teaching assumptions. The game provides no species-specific growing instructions. To work on the pure model, run `node tests/grow.test.js`.

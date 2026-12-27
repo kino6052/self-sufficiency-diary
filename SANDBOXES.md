@@ -30,3 +30,13 @@ Prototype situations independently before building the common world. Keep a shor
 First connect consumption, plot size and storage using explicit quantities in kg and periods in days. Check that a harvested kilogram cannot be counted twice. Test a single household season against the independent scenarios. Then bring in labor, leisure, money and equipment availability one dependency at a time. Keep the standalone experiments for comparison. No current sandbox changes another.
 
 Current limits include authored outcomes, one use per action ID, compressed calendar jumps and illustrative inputs. Activity minutes exclude simulated overnight and seasonal jumps. Future experiments include conflicting research advice, failed repairs with material loss, borrowing with a return deadline, and competence that gradually compresses a familiar procedure.
+
+## Independent simulation · One seedling
+
+The thirteenth experiment lives in `src/grow` outside the short scenario runner. It tests recurring actions, delayed symptoms, learned techniques and a 45-minute daily attention budget. The player has three weeks to leave a friend a sturdy plant.
+
+- To compare the two wilted starts, try watering each for several mornings. Restart, test the soil and consult the water guide. Observe when recovery becomes visible.
+- To test the spare room, watch color and new growth over time. Try moving the plant and compare hot days with cloudy days.
+- To assess the interface, check whether the drawing and diary support a hypothesis before opening the inspector. Player notes are deliberately separate from state transitions.
+
+The model tracks surface and root-zone water separately, with a simplified daily transfer and fixed simulated weather. Root damage and residual stress can persist after conditions change. The plant has no species-specific calibration. The standalone model exposes begin, choices, act, observe, finish and run. A future integration can advance the same plant once per household day while charging actions against shared time.
