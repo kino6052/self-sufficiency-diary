@@ -6,7 +6,7 @@ An offline, first-person diary about learning to live on a small property in eas
 
 ## Browse the field guide
 
-With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 45 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
+With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 46 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
 
 Try searching for “storage”, then open the shared harvest lesson through either branch. Use **My notebook** to export notes as Markdown before moving the file or switching browsers. Local storage depends on browser policy. The guide and practice games have independent progress.
 
@@ -131,3 +131,9 @@ Build first or open the exercises from the guide. Each has three independent sce
 - [The Annual Review](dist/annual.html) starts with a prediction and a meal record. Check how much you grew, lost and received before planning the next spring.
 
 Build first or open the exercises in the field guide. Each has three scenarios with separate progress. Run `node tests/life.test.js` for focused checks.
+
+## Linked garden
+
+Open `dist/soil.html` and continue through the calendar, harvest and seed records. Each chapter also opens independently from the guide. Expand **Names and scenario settings** to edit people, property, crops, timing, quantities, prices and assumptions. Applying changes restarts only the selected scenario in that entry point. The hidden parameters are marked as spoilers.
+
+Run `node tests/garden.test.js` for focused checks. [Household simulation design](SIMULATION.md) describes what runs today and the proposed full model.

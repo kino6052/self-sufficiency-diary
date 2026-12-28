@@ -191,3 +191,12 @@ Each day has one evening plan. Private sketching, a shared creative activity and
 ## 34 · The Annual Review
 
 Three households ate 40 kg of carrots. Their harvests, storage losses and gifts differ. Compare repeating the original plan with checking both dated records, writing a conditional rule and revisiting it in spring. The second season holds yield per bed constant and changes the contributions of storage and gifts. The review tracks labour separately from surplus and grocery demand.
+
+## 35, 37, 38 and 39 · Linked garden
+
+- **Understanding My Soil** compares a mixed report with separate plot records. The same mixed value can conceal reversed plots.
+- **The Garden Calendar** compares waiting for the final picking, clearing one week early and preparing an alternate bed. The next crop needs both an open planting window and enough weeks to finish.
+- **The Failed Harvest** compares ordering against an estimate, counting stock and helping a neighbour. An uncounted reserve can turn a purchase into surplus.
+- **Saving Seed** compares an outer label, a duplicate record linked to inner IDs and pooled lots. A missing second crop leaves no new lot.
+
+A linked run carries work, purchases, crop allocations and the surviving lot through all four stages. Direct entry starts a separate scenario. See [the model design](SIMULATION.md) for simplifications and future work.

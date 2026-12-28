@@ -34,8 +34,15 @@ for (const [page, entry] of [
   ['learn', 'study/ui'],
   ['practice', 'study/ui'],
   ['automate', 'study/ui'],
+  ['soil', 'garden/ui'],
+  ['calendar', 'garden/ui'],
+  ['failure', 'garden/ui'],
+  ['seeds', 'garden/ui'],
 ]) {
-  const template = readFileSync((entry === 'study/ui' ? 'study' : page) + '.template.html', 'utf8')
+  const template = readFileSync(
+    (['study/ui', 'garden/ui'].includes(entry) ? 'study' : page) + '.template.html',
+    'utf8',
+  )
   writeFileSync(
     'dist/' + page + '.html',
     template

@@ -191,7 +191,7 @@ export const topics: Record<string, { name: string; parents: string[]; entries: 
   pantry: {
     name: 'Harvest and storage',
     parents: ['garden', 'household'],
-    entries: ['usage', 'yield', 'storage', 'gap'],
+    entries: ['usage', 'yield', 'storage', 'gap', 'failure'],
   },
   utilities: {
     name: 'Water and energy',

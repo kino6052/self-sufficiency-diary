@@ -152,6 +152,10 @@
     [data-game='alone'] .desk,
     [data-game='pace'] .desk,
     [data-game='annual'] .desk,
+    [data-game='soil'] .desk,
+    [data-game='failure'] .desk,
+    [data-game='calendar'] .desk,
+    [data-game='seeds'] .desk,
     .water,
     [data-game='learn'] .desk,
     [data-game='practice'] .desk,
@@ -166,12 +170,43 @@
     [data-game='alone'] .evening,
     [data-game='pace'] .evening,
     [data-game='annual'] .calendar,
+    [data-game='soil'] .garden,
+    [data-game='failure'] .garden,
+    [data-game='calendar'] .calendar,
+    [data-game='seeds'] .garden,
     [data-game='learn'] .water,
     [data-game='practice'] .water,
     [data-game='automate'] .water,
     [data-game='season'] .garden,
     [data-game='month'] .calendar {
       display: block;
+    }
+    form label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 9px 0;
+    }
+    form input {
+      width: 48%;
+      min-width: 0;
+      padding: 7px;
+      font: inherit;
+      background: #fffdf7;
+      border: 1px solid #a6a994;
+      color: inherit;
+    }
+    form input[type='checkbox'] {
+      width: 20px;
+      height: 20px;
+    }
+    main,
+    #time {
+      overflow-wrap: anywhere;
+    }
+    .line > div {
+      min-width: 0;
     }
   </style>
   <body data-game="STUDY_GAME">

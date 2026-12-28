@@ -305,7 +305,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Growing',
     project: 'Start a garden',
     pages: [108, 109, 125, 126],
-    game: 'food',
+    game: 'calendar',
     refs: ['garden'],
     requires: ['yield'],
     related: ['gap', 'orchard'],
@@ -328,8 +328,8 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Read layout and succession together. Where does a planting date depend on another crop leaving the ground?',
     practice:
-      'In The hungry gap, observe which crops compete for fixed bed area. Extend one bed into a weekly calendar yourself.',
-    future: 'Allow overlapping sowing windows, delayed harvest and reassignment of beds.',
+      'Compare waiting for the last picking with freeing the bed early or using a spare plot.',
+    future: 'Link the clearing date to available labour and the next weather window.',
   },
   {
     chapter: 10,
@@ -373,7 +373,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Growing',
     project: 'Start a garden',
     pages: [184, 185, 186],
-    game: 'winter',
+    game: 'seeds',
     refs: [],
     requires: ['question'],
     related: ['seed', 'evidence'],
@@ -400,9 +400,8 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Find where the authors distinguish the identity of a crop from the time needed to obtain seed.',
     practice:
-      'Use the winter assistant’s record-verification exercise to practise tracking sources. Seed records themselves stay in your notes.',
-    future:
-      'Follow labelled lots through successive seasons and discover the cost of a missing label.',
+      'Try one outer label and then a separate record. Compare which identities survive winter.',
+    future: 'Track several generations of lots and the accuracy of each recorded handover.',
   },
   {
     chapter: 12,

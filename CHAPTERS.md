@@ -98,8 +98,8 @@ Can the next crop really fit in that bed?
 
 - **Assumption to test** — A second crop can use the bed as soon as the first harvest starts.
 - **Preparation** — How much food did I actually eat? → How much growing space should I reserve?
-- **Current practice in The hungry gap** — In The hungry gap, observe which crops compete for fixed bed area. Extend one bed into a weekly calendar yourself.
-- **Proposed simulation** — Allow overlapping sowing windows, delayed harvest and reassignment of beds.
+- **Current practice in The Garden Calendar** — Compare waiting for the last picking with freeing the bed early or using a spare plot.
+- **Proposed simulation** — Link the clearing date to available labour and the next weather window.
 
 ## 10. Accessible garden design
 
@@ -120,8 +120,8 @@ Can I trace a saved seed packet next spring?
 
 - **Assumption to test** — The familiar name on an envelope tells me everything I need to repeat the crop.
 - **Preparation** — What should I learn before spending money?
-- **Current practice in The winter notebook** — Use the winter assistant’s record-verification exercise to practise tracking sources. Seed records themselves stay in your notes.
-- **Proposed simulation** — Follow labelled lots through successive seasons and discover the cost of a missing label.
+- **Current practice in Saving Seed** — Try one outer label and then a separate record. Compare which identities survive winter.
+- **Proposed simulation** — Track several generations of lots and the accuracy of each recorded handover.
 
 ## 12. Preserving food
 

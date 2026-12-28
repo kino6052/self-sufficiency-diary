@@ -1,0 +1,31 @@
+# From diary experiments to a household simulation
+
+Keep one decision visible at a time. Behind it, model one property over many seasons. A player taking a week off must return to the same world they would see after seven days of choosing rest.
+
+## What runs today
+
+The four garden chapters in `src/garden` share a deterministic run. Enter through soil to keep decisions through the following spring, or open a later chapter with its own initial conditions. The UI records the resolved settings, choices and private note under a versioned key per starting chapter and preset. Replay calculates outcomes. No machine clock or network service supplies game state.
+
+`settings.ts` holds defaults, preset overrides, field labels and validation. The name of a person, plot or crop can change without changing the identity of an action. `model.ts` applies the choices, counts minutes and zł, and keeps an action history. The field guide and standalone builds run the same TypeScript. Every reachable path through the three linked presets is tested for completion and food, time and cash balances.
+
+This slice has calendar arithmetic and a harvest loss parameter. It does not yet simulate daily weather, crop physiology, worker availability or cash constraints. Soil potential is an invented comparison index. Pooled kilograms are a bookkeeping exercise. Crop names are display names. Renaming a crop does not supply calibrated growing parameters.
+
+## Design for the integrated game
+
+1. **Configure the world.** Keep stable IDs separate from player-facing names. Give people, places, species, seed lots, skills, tools, suppliers and jobs their own records. Put household size, climate series, prices, labour, time windows, failure rates and available actions in versioned data. Resolve regional defaults, scenario overrides and player edits once. Validate units, bounds and references. Save the result with the ruleset version. Preserve provenance, dates and uncertainty for real data. Mark invented fixtures.
+2. **Run a shared calendar.** At a given simulated time apply scheduled external events, complete due work, update resource balances and record observations in a stable order. Document ties such as whether a delivery at closing time counts. Advance to the next decision or interruption. A skip uses the same transitions as individual days. Replaying identical input must reproduce every state.
+3. **Let systems compete for the same resources.** A bed stays occupied until clearing finishes. A tired person taking longer to clear it can miss a planting window. A pump outage can delay irrigation. A lower harvest changes reserve levels, grocery costs, paid work and leisure. A repair consumes parts and a person's time. Give each stock one owner and record transfers once.
+4. **Separate evidence from reality.** Keep dated observations, estimates, sources, AI retrieval records and personal notes apart. An assistant can use only records it received. A new observation can revise a belief while preserving earlier advice. People remember commitments, have their own schedules and can decline a request.
+5. **Show causes on demand.** A short diary line explains the current decision. An optional trace follows a shortage back to its contributing events, dates, quantities and assumptions. A separate spoiler view may reveal world facts without teaching the character.
+
+## First integration test
+
+Replace the garden’s fixed clearing interval with a scheduled job. Use the same worker, week and plot as the diary. Compare a rested worker with a delayed worker under identical weather. Verify the last available planting day, crop handover, seed lot identity, paid purchases and leisure. Then interrupt at each stage, reload and compare the full ledger. Check that changing only names leaves the numeric outcome unchanged.
+
+Before connecting each legacy sandbox, extract its embedded scenario values, names and dialogue variables into validated records. Keep its focused tests as reference cases. The existing independent sandboxes still have separate saves.
+
+## Design references
+
+- [Cataclysm: Dark Days Ahead, JSON inheritance](https://docs.cataclysmdda.org/JSON/JSON_INHERITANCE.html) demonstrates deriving content from a base definition. The garden starts with one defaults record and explicit overrides.
+- [DFHack Lua API](https://docs.dfhack.org/en/stable/docs/dev/Lua%20API.html) distinguishes simulation ticks and calendar intervals from rendered frames. This is an interface to Dwarf Fortress. It provides no basis for claims about the game's internal implementation.
+- [Wageningen Environmental Research, PCSE engine](https://github.com/ajwdewit/pcse/blob/master/pcse/engine.py) coordinates time, weather and management with configurable simulation components. Its separation of inputs informs the future crop model. The garden uses no PCSE code or calibration data.

@@ -1,5 +1,7 @@
 import { fieldStudies } from './studies.ts'
+import { stages } from '../garden/settings.ts'
 export const games = {
+  ...stages,
   project: 'The Unnecessary Project',
   pace: 'The Exhausted Homesteader',
   alone: 'Living Alone',
@@ -98,7 +100,7 @@ export const chapters = [
 export const paths: Record<string, string[]> = {
   'My first week': ['priority', 'survey', 'water', 'cash', 'month'],
   'My first garden': ['soil', 'bed', 'square', 'seed', 'potato', 'wilt'],
-  'Food through the year': ['usage', 'yield', 'storage', 'gap'],
+  'Food through the year': ['usage', 'yield', 'storage', 'gap', 'failure'],
   'The working household': ['baseline', 'sequence', 'routes', 'access', 'kitchen', 'tools'],
   'Through the seasons': [
     'barrel',
@@ -259,7 +261,7 @@ export const lessons: Lesson[] = [
     need: 'Food',
     system: 'Land',
     project: 'Start a garden',
-    game: 'land',
+    game: 'soil',
     pages: [110, 111, 114, 254],
     refs: ['soil', 'garden'],
     requires: ['survey'],
@@ -974,3 +976,31 @@ prompts.pace =
   'Pick a project from the planning chapter. Where would you allow time to check your own work?'
 prompts.alone =
   'Look for a part of everyday life the authors enjoyed. What would you want to keep in your week?'
+
+lessons.push({
+  id: 'failure',
+  title: 'What should I do after a failed harvest?',
+  need: 'Food',
+  system: 'Household supplies',
+  project: 'Plan a food year',
+  game: 'failure',
+  pages: [97, 188],
+  refs: [],
+  requires: ['gap'],
+  related: ['soil', 'calendar', 'seedlog'],
+  intro: 'I nearly ordered the whole shortfall. Then I remembered the cupboard.',
+  steps: [
+    'Count usable food already in the house.',
+    'Subtract that and the usable harvest from the kitchen target.',
+    'Compare a neighbour’s offer with a purchase. Record the time or cash each needs.',
+  ],
+  example:
+    'A 24 kg target, a 12 kg harvest and 4 kg in storage leave 8 kg to find. A 6 kg exchange leaves 2 kg to buy.',
+  task: 'Compare an immediate order with a stock check. Repeat with a different price.',
+  question: 'Which figure belongs in the shortfall calculation after harvest?',
+  answers: ['The spring forecast', 'The usable weight received'],
+  correct: 1,
+  why: 'The forecast belongs in the review. The measured amount is available now.',
+})
+prompts.failure =
+  'Compare a planting target from the book with your own food use. What could cover a shortfall?'

@@ -14,6 +14,10 @@ Measure each need separately over time. Track food, water, sanitation, shelter, 
 
 Modern knowledge and sophisticated tools are welcome. Compare a tool's time savings with acquisition, upkeep, power, repair skills and replacement parts. Include AI as an in-world resource through authored consultations. The game must run locally with no remote model, network calls or live data dependency.
 
+## Long-term simulation model
+
+[Household simulation design](SIMULATION.md) distinguishes the simplified experiments from the planned multi-year model. Keep scenario data configurable, including names, relationships, timing, costs and quantitative assumptions. Stable IDs identify entities independently of their display names. A simple diary should expose the consequences of interacting systems through one decision at a time.
+
 ## Starting conditions
 
 | Configurable dimension | Initial scenario |
