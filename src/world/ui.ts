@@ -1,25 +1,25 @@
 import { generate, configure, fields, bounds, keys, type World, type Settings } from './generate.ts'
-import { branch, kitchen, equipment, kitchenLabels } from './kitchen.ts'
+import { winter, plan, pantryLabels } from './pantry.ts'
+import { equipment, kitchenLabels } from './kitchen.ts'
 import { stages, type Stage } from './model.ts'
 import { landscape } from './map.ts'
 
 import { bees, linked, training, courseLabels } from './bees.ts'
 import { defaults, labels, type Care } from './rota.ts'
-const start = document.body.dataset.game as Stage | 'rota' | 'bees' | 'kitchen'
+const start = document.body.dataset.game as Stage | 'rota' | 'bees' | 'kitchen' | 'pantry'
 const simulate = (s: Save) =>
   start === 'bees'
     ? bees(s.world, s.path, s.care, s.course)
     : start === 'rota'
       ? linked(s.world, s.path, s.care, s.course)
-      : start === 'kitchen'
-        ? kitchen(s.world, s.path, s.machine)
-        : branch(s.world, start, s.path, s.machine)
+      : winter(s.world, start, s.path, s.machine, s.pantry)
 const menu = document.querySelector('select')!
 menu.setAttribute('aria-label', 'Saved worlds')
 const main = document.querySelector('main')!
 const status = document.querySelector('#status')!
 const prefix = 'world-v1-' + start
 type Save = {
+  pantry?: typeof plan
   machine?: typeof equipment
   course?: typeof training
   care?: Care
@@ -50,8 +50,14 @@ function save() {
     status.textContent = 'Session only'
   }
 }
-function create(world: World, care?: Care, course?: typeof training, machine?: typeof equipment) {
-  slots.push({ world, care, course, machine, path: [], note: '' })
+function create(
+  world: World,
+  care?: Care,
+  course?: typeof training,
+  machine?: typeof equipment,
+  pantry?: typeof plan,
+) {
+  slots.push({ world, care, course, machine, pantry, path: [], note: '' })
   index = slots.length - 1
   render()
 }
@@ -72,6 +78,20 @@ function settings(w: World) {
   const learning = start === 'rota' || start === 'bees'
   const machine = { ...(run().machine ?? equipment) }
   const harvest = ['kitchen', 'orchard', 'compost'].includes(start)
+  const pantry = { ...(run().pantry ?? plan) }
+  if (harvest || start === 'pantry') {
+    const options = panel(form, 'Winter fruit')
+    for (const k of Object.keys(pantryLabels) as (keyof typeof plan)[]) {
+      if (k === 'opening' && start !== 'pantry') continue
+      const input = add(add(options, 'label', pantryLabels[k]), 'input')
+      input.type = 'number'
+      input.min = ['monthly', 'price'].includes(k) ? '1' : '0'
+      input.max = '10000'
+      input.required = true
+      input.value = String(pantry[k])
+      input.oninput = () => (pantry[k] = input.valueAsNumber)
+    }
+  }
   if (harvest) {
     const options = panel(form, 'Harvest week')
     for (const k of Object.keys(kitchenLabels) as (keyof typeof equipment)[]) {
@@ -108,6 +128,20 @@ function settings(w: World) {
   }
   for (const k of keys) {
     if (
+      start === 'pantry' &&
+      ![
+        'player',
+        'village',
+        'river',
+        'neighbour',
+        'grower',
+        'trip',
+        'checkMin',
+        'helpMin',
+      ].includes(k)
+    )
+      continue
+    if (
       start === 'kitchen' &&
       ![
         'player',
@@ -119,6 +153,8 @@ function settings(w: World) {
         'lateTree',
         'yieldKg',
         'capacity',
+        'trip',
+        'helpMin',
         'helpKg',
         'checkMin',
         'pickMin',
@@ -127,7 +163,7 @@ function settings(w: World) {
       continue
     if (learning && !['player', 'village', 'river', 'neighbour', 'grower', 'helpMin'].includes(k))
       continue
-    if (start !== 'kitchen' && groups[k]) group = panel(form, groups[k]!)
+    if (start !== 'pantry' && start !== 'kitchen' && groups[k]) group = panel(form, groups[k]!)
     const label = add(
       group,
       'label',
@@ -174,6 +210,7 @@ function settings(w: World) {
         learning ? care : undefined,
         learning ? course : undefined,
         harvest ? machine : undefined,
+        harvest || start === 'pantry' ? pantry : undefined,
       )
     } catch (err) {
       error.textContent = (err as Error).message
@@ -190,13 +227,15 @@ function render() {
   )
   menu.selectedIndex = index
   document.querySelector('h1')!.textContent = document.title =
-    p.stage === 'kitchen'
-      ? 'Harvest Week'
-      : p.stage === 'bees'
-        ? 'Before the First Hive'
-        : p.stage === 'rota'
-          ? 'A Weekend Away'
-          : stages[p.stage]
+    p.stage === 'pantry'
+      ? 'Fruit Through Winter'
+      : p.stage === 'kitchen'
+        ? 'Harvest Week'
+        : p.stage === 'bees'
+          ? 'Before the First Hive'
+          : p.stage === 'rota'
+            ? 'A Weekend Away'
+            : stages[p.stage]
   document.querySelector('#time')!.textContent =
     c.player + ' · ' + p.minutes + ' min · ' + p.spent + ' zł'
   main.replaceChildren()
@@ -235,6 +274,26 @@ function render() {
   } else {
     add(box, 'strong', p.summary[0])
     for (const s of p.summary.slice(1)) add(box, 'p', s)
+  }
+  if (p.stage === 'pantry' && p.rows.length) {
+    const ledger = panel(main, 'Monthly fruit ledger')
+    for (const row of p.rows) {
+      add(ledger, 'p', row.month + ' · ' + row.open + ' kg → ' + row.close + ' kg')
+      add(
+        ledger,
+        'small',
+        row.used +
+          ' used · ' +
+          row.lost +
+          ' lost · ' +
+          row.traded +
+          ' traded · ' +
+          row.bought +
+          ' bought · ' +
+          row.gap +
+          ' unmet',
+      )
+    }
   }
   if (p.stage === 'kitchen' && !p.done) {
     if (!path.length || path.at(-1) === 'kitchen') {
@@ -319,24 +378,28 @@ function render() {
   add(
     info,
     'p',
-    p.stage === 'kitchen'
-      ? 'Each load takes the same time. Older fruit goes first. The queue limit is a game rule, not food safety guidance. All amounts count kilograms of incoming fruit.'
-      : p.stage === 'bees'
-        ? 'A planning exercise. The grower teaches on free Saturday mornings. Rain delays travel. Calls reveal availability. AI uses only your diary.'
-        : start === 'rota'
-          ? 'A desk rehearsal only. Two visits per day are fictional. Check actual care requirements locally. The planner fills the most visits first, then minimises helper time.'
-          : 'This fictional village is generated from the seed. Place names are invented. Terrain and past storms affect travel. Seasonal yields vary by year. Earlier chapters carry into later ones when played together.',
+    p.stage === 'pantry'
+      ? 'This tracks fruit only, in kilograms of incoming fruit. The winter budget is separate. Shop purchases and exchanges go directly to meals.'
+      : p.stage === 'kitchen'
+        ? 'Each load takes the same time. Older fruit goes first. The queue limit is a game rule, not food safety guidance. All amounts count kilograms of incoming fruit.'
+        : p.stage === 'bees'
+          ? 'A planning exercise. The grower teaches on free Saturday mornings. Rain delays travel. Calls reveal availability. AI uses only your diary.'
+          : start === 'rota'
+            ? 'A desk rehearsal only. Two visits per day are fictional. Check actual care requirements locally. The planner fills the most visits first, then minimises helper time.'
+            : 'This fictional village is generated from the seed. Place names are invented. Terrain and past storms affect travel. Seasonal yields vary by year. Earlier chapters carry into later ones when played together.',
   )
   add(
     info,
     'p',
-    p.stage === 'kitchen'
-      ? 'Picking time is booked once. Chores reduce daily time. The orchard capacity is the total store for this week. Fruit left on Sunday stays unallocated.'
-      : p.stage === 'bees'
-        ? 'Fictional times and prices. Two lessons and a conversation unlock more study. They do not qualify you to keep bees. Only the last rota favour carries over.'
-        : start === 'rota'
-          ? 'Each visit needs a round trip. Rain, bridge damage and other commitments use up time. Each helper used earns one favour. Time includes projected work once you keep a plan.'
-          : 'The orchard planting deadline is a household plan. The irrigation and circulation exercises share one outage. The output estimate scales with available energy and ignores equipment wear and biology. Figures are game assumptions.',
+    p.stage === 'pantry'
+      ? 'Storm losses, demand and prices are fictional. Time renews monthly. A neighbour can exchange surplus once per month if their calendar permits.'
+      : p.stage === 'kitchen'
+        ? 'Picking time is booked once. Chores reduce daily time. The orchard capacity is the total store for this week. Fruit left on Sunday stays unallocated.'
+        : p.stage === 'bees'
+          ? 'Fictional times and prices. Two lessons and a conversation unlock more study. They do not qualify you to keep bees. Only the last rota favour carries over.'
+          : start === 'rota'
+            ? 'Each visit needs a round trip. Rain, bridge damage and other commitments use up time. Each helper used earns one favour. Time includes projected work once you keep a plan.'
+            : 'The orchard planting deadline is a household plan. The irrigation and circulation exercises share one outage. The output estimate scales with available energy and ignores equipment wear and biology. Figures are game assumptions.',
   )
   save()
   scrollTo(0, 0)

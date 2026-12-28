@@ -48,10 +48,9 @@ for (const [page, entry] of [
   ['calendar', 'garden/ui'],
   ['failure', 'garden/ui'],
   ['seeds', 'garden/ui'],
-  ...['compost', 'orchard', 'access', 'glass', 'aqua', 'rota', 'bees', 'kitchen'].map((id) => [
-    id,
-    'world/ui',
-  ]),
+  ...['compost', 'orchard', 'access', 'glass', 'aqua', 'rota', 'bees', 'kitchen', 'pantry'].map(
+    (id) => [id, 'world/ui'],
+  ),
 ]) {
   const template = readFileSync(
     (['study/ui', 'garden/ui', 'world/ui'].includes(entry) ? 'study' : page) + '.template.html',

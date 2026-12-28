@@ -434,7 +434,7 @@ export const fieldStudies: FieldStudy[] = [
       'Compare the preservation choices with the household inventory on the following page. Which choices depend on seasonal labor?',
     practice:
       'Predict the winter stock before the first batch. Compare it with the Sunday ledger and explain the difference.',
-    future: 'Carry the winter stock into the household’s monthly pantry ledger.',
+    future: 'Track several harvest lots competing for the same winter storage space.',
   },
   {
     chapter: 13,
@@ -471,8 +471,7 @@ export const fieldStudies: FieldStudy[] = [
       'Read the chapter opening for the authors’ own experience level. Compare it with the expectations for the first season.',
     practice:
       'Compare travelling unannounced with calling ahead. Count supervised sessions and time lost on the road.',
-    future:
-      'Make training dates compete with work in the household’s actual planting calendar.',
+    future: 'Make training dates compete with work in the household’s actual planting calendar.',
   },
   {
     chapter: 14,
@@ -509,8 +508,7 @@ export const fieldStudies: FieldStudy[] = [
       'Scan housing and recurring supplies separately. Which obligations continue even in a week with no useful output?',
     practice:
       'Rehearse a weekend away. Compare the Friday rota with your first plan, then count the time you owe.',
-    future:
-      'Let neighbours call in favours on specific days during planting season.',
+    future: 'Let neighbours call in favours on specific days during planting season.',
   },
   {
     chapter: 15,

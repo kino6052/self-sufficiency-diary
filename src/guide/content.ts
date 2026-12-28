@@ -6,6 +6,7 @@ export const games = {
   rota: 'A Weekend Away',
   bees: 'Before the First Hive',
   kitchen: 'Harvest Week',
+  pantry: 'Fruit Through Winter',
   ...stages,
   project: 'The Unnecessary Project',
   pace: 'The Exhausted Homesteader',
@@ -484,7 +485,7 @@ export const lessons: Lesson[] = [
     need: 'Food',
     system: 'Household supplies',
     project: 'Plan a food year',
-    game: 'sandboxes',
+    game: 'pantry',
     pages: [188, 219, 220, 221, 230],
     refs: ['store'],
     requires: [],
@@ -498,7 +499,7 @@ export const lessons: Lesson[] = [
     ],
     example:
       '40 kg in, 4 kg excluded, 6 kg allocated elsewhere and 3 kg later discarded leaves 27 kg potentially available for meals. At 4 kg per month that is six full months plus 3 kg, assuming no further loss.',
-    task: 'Make a label for a crate and an inventory line for a follow-up visit. In Field notes, open “Four crates in the shed” and compare the two conditions.',
+    task: 'Follow the fruit through February. Compare the amount you ate from storage with the amount that disappeared from it.',
     question: 'Which measurement isolates losses during storage?',
     answers: [
       'Weight before field harvest',

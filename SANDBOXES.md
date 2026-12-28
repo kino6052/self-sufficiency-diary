@@ -232,3 +232,9 @@ Watch the introduction. Try travelling without calling, then replay the same see
 Open `dist/kitchen.html` or choose **Play harvest week in the kitchen** before picking the fifth orchard crop. This branch ends with the Sunday ledger. The annual orchard choices still lead to the accessible garden.
 
 Try the same seed with two early trees and with one of each. Write a prediction before the first action. How many kilograms will reach winter storage? When the machine is unavailable, weigh the benefit of waiting against sharing fruit while a neighbour can collect it. Only the unallocated fruit in the oldest expiring batch is lost at day’s end.
+
+## 48 · Fruit Through Winter
+
+Open `dist/pantry.html` or choose **Open the October pantry** after Sunday in **Harvest Week**. Direct play starts with 16 kg. A linked run opens with the actual stored amount, even if it is zero.
+
+On seed `Lublin-17`, try two winters. First use your own fruit and leave the store alone during storms. Then repeat, moving the remaining stock during a warning. Compare the February ledger. Can you cover the last gap by helping a neighbour? How much time did that cost compared with shopping?

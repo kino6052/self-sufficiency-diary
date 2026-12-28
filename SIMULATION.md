@@ -66,4 +66,14 @@ Standalone play uses the fifth-year yield of one early tree and one late tree. T
 
 Separate random streams determine household time demands, delivery timing and power cuts. Past road damage is a fictional proxy for infrastructure disruption. The neighbour needs a free evening and sufficient travel time on the village calendar. Meals and collections each have one daily slot. Machine loads compete for time and storage. Each load takes the same number of minutes, even when only partly filled.
 
-The annual model’s kitchen capacity becomes a single shared winter store in this exercise. Previously occupied space stays unavailable. Quantities measure incoming fruit mass. The ledger separates future arrivals, waiting fruit, stored fruit, meals, gifts and losses. Stock leaves the oldest lot first. The queue limit is an invented exercise deadline and gives no information about food safety. The Sunday ledger does not yet feed the monthly pantry.
+The annual model’s kitchen capacity becomes a single shared winter store in this exercise. Previously occupied space stays unavailable. Quantities measure incoming fruit mass. The ledger separates future arrivals, waiting fruit, stored fruit, meals, gifts and losses. Stock leaves the oldest lot first. The queue limit is an invented exercise deadline and gives no information about food safety. Only stored fruit carries into Fruit Through Winter.
+
+## Fruit Through Winter
+
+The orchard, kitchen and pantry can run on one saved timeline. Only Sunday's stored fruit enters October. Fruit consumed, given away, left in the queue or lost belongs to the harvest week ledger. The pantry keeps prior time and spending in the diary and starts a separate fruit budget.
+
+October through February use the same month names as the food-year exercise. Demand, storm exposure and shop prices use independent random streams. Each month samples a Saturday on the village calendar for a possible exchange. The neighbour must have a free slot and travel time. Helping takes time immediately. Purchases are limited to whole kilograms within the remaining budget, and shopping needs a round trip. Both sources go directly to that month's meals.
+
+A storm threatens a configurable quantity of stock at month end. Moving the stock consumes time and avoids the simulated loss. The ledger balances opening stock against withdrawals, losses and closing stock. It separately balances fruit wanted against withdrawals, purchases, exchanges and unmet demand. Time renews monthly. Cash and stock carry forward.
+
+These are fictional fruit equivalents. The exercise omits nutrition, actual shelf life, packaging and other household spending. It does not transfer the four other crops from The Hungry Gap.

@@ -369,6 +369,10 @@ function read(l: Lesson) {
   add(article, 'h2', 'Your task')
   add(article, 'p', l.task)
   const method = folder(article, 'Steps and worked example')
+  if (l.id === 'storage')
+    button(method, 'Short exercise · Four crates in the shed', () =>
+      practiceGame({ ...l, game: 'sandboxes' }),
+    )
   if (l.id === 'potato')
     button(method, 'Short exercise · A first potato bed', () =>
       practiceGame({ ...l, game: 'sandboxes' }),

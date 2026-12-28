@@ -132,7 +132,7 @@ Which harvest can I realistically put away?
 - **Assumption to test** — A harvest forecast is also a forecast of food available in winter.
 - **Preparation** — How much of the harvest will reach my plate?
 - **Current practice in Harvest Week** — Predict the winter stock before the first batch. Compare it with the Sunday ledger and explain the difference.
-- **Proposed simulation** — Carry the winter stock into the household’s monthly pantry ledger.
+- **Proposed simulation** — Track several harvest lots competing for the same winter storage space.
 
 ## 13. Beekeeping
 
