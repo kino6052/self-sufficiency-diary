@@ -87,8 +87,8 @@ Do I want all the apples in one week?
 
 - **Assumption to test** — The trees with the highest combined annual yield are the best choice for my household.
 - **Preparation** — How much food did I actually eat? → Where could a first vegetable patch fit?
-- **Current practice in The hungry gap** — The hungry gap lets you study timing and carryover with vegetables. Transfer the calendar method to fruit on paper.
-- **Proposed simulation** — Choose trees with different maturity dates and follow the orchard over several years.
+- **Current practice in The Five-Year Orchard** — Compare two trees that ripen together with two separate harvest windows.
+- **Proposed simulation** — Carry the fruit into monthly storage and preservation queues.
 
 ## 9. Gardening
 
@@ -109,8 +109,8 @@ Will I still want to tend this bed in August?
 
 - **Assumption to test** — Raising a bed automatically makes every part easier to reach.
 - **Preparation** — Where could a first vegetable patch fit?
-- **Current practice in Two boards** — Use Two boards to compare inside dimensions. Draw the reachable portions of each candidate on paper.
-- **Proposed simulation** — Let the player test a plan against adjustable reach, path width and tool position.
+- **Current practice in The Accessible Garden** — Measure the cart route before paying for another approach. Change the reach setting and repeat.
+- **Proposed simulation** — Test how fatigue changes access over a season.
 
 ## 11. Saving seed
 
@@ -164,8 +164,8 @@ How much finished compost can I count on?
 
 - **Assumption to test** — The volume of garden residues on hand is the volume of finished material available for the next bed.
 - **Preparation** — Where could a first vegetable patch fit? → What can a soil sample actually tell me?
-- **Current practice in Two boards** — Use Two boards to observe a material shortfall. The game’s soil volume represents total fill, not a compost application rate.
-- **Proposed simulation** — Track uncertain completion dates and compete for limited storage and transport time.
+- **Current practice in The Compost Pile** — Check the batch and transport time before deciding whether to delay the orchard.
+- **Proposed simulation** — Link future batches to the household’s actual material flows.
 
 ## 16. Tools and problem solving
 

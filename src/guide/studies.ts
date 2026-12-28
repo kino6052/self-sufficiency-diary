@@ -267,7 +267,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Growing',
     project: 'Plan a food year',
     pages: [77, 78, 87, 88],
-    game: 'food',
+    game: 'orchard',
     refs: [],
     requires: ['usage', 'survey'],
     related: ['storage', 'preserve'],
@@ -293,9 +293,8 @@ export const fieldStudies: FieldStudy[] = [
     why: 'The annual sum hides the peak week.',
     prompt:
       'Compare the authors’ preferences for different apple seasons with the capacity of your own household.',
-    practice:
-      'The hungry gap lets you study timing and carryover with vegetables. Transfer the calendar method to fruit on paper.',
-    future: 'Choose trees with different maturity dates and follow the orchard over several years.',
+    practice: 'Compare two trees that ripen together with two separate harvest windows.',
+    future: 'Carry the fruit into monthly storage and preservation queues.',
   },
   {
     chapter: 9,
@@ -339,7 +338,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Building',
     project: 'Build a bed',
     pages: [175, 176, 181],
-    game: 'bed',
+    game: 'access',
     refs: ['garden'],
     requires: ['survey'],
     related: ['bed', 'routes'],
@@ -362,8 +361,8 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Compare the access paths and shapes in the alternative garden layouts. Which areas can be reached from more than one direction?',
     practice:
-      'Use Two boards to compare inside dimensions. Draw the reachable portions of each candidate on paper.',
-    future: 'Let the player test a plan against adjustable reach, path width and tool position.',
+      'Measure the cart route before paying for another approach. Change the reach setting and repeat.',
+    future: 'Test how fatigue changes access over a season.',
   },
   {
     chapter: 11,
@@ -521,7 +520,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Land',
     project: 'Start a garden',
     pages: [254, 255, 256],
-    game: 'bed',
+    game: 'compost',
     refs: [],
     requires: ['soil'],
     related: ['bed', 'yield'],
@@ -544,9 +543,8 @@ export const fieldStudies: FieldStudy[] = [
     why: 'Future availability and current inventory must be counted separately.',
     prompt:
       'Identify stages in the authors’ description where both the state of the material and the time remaining change.',
-    practice:
-      'Use Two boards to observe a material shortfall. The game’s soil volume represents total fill, not a compost application rate.',
-    future: 'Track uncertain completion dates and compete for limited storage and transport time.',
+    practice: 'Check the batch and transport time before deciding whether to delay the orchard.',
+    future: 'Link future batches to the household’s actual material flows.',
   },
   {
     chapter: 16,

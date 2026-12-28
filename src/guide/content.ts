@@ -1,6 +1,8 @@
 import { fieldStudies } from './studies.ts'
 import { stages } from '../garden/settings.ts'
+import { stages as worldStages } from '../world/model.ts'
 export const games = {
+  ...worldStages,
   ...stages,
   project: 'The Unnecessary Project',
   pace: 'The Exhausted Homesteader',
@@ -110,6 +112,8 @@ export const paths: Record<string, string[]> = {
     'seedlog',
     'preserve',
     'compost',
+    'glass',
+    'aqua',
   ],
   'Care and continuity': ['pace', 'alone', 'promises', 'outage', 'bees', 'flock', 'review'],
   'An independent study desk': [
@@ -1004,3 +1008,62 @@ lessons.push({
 })
 prompts.failure =
   'Compare a planting target from the book with your own food use. What could cover a shortfall?'
+
+lessons.push(
+  {
+    id: 'glass',
+    title: 'Which job needs the battery most?',
+    need: 'Time',
+    system: 'Planning',
+    project: 'First week',
+    game: 'glass',
+    pages: [71, 72, 175],
+    refs: [],
+    requires: ['power'],
+    related: ['reach', 'aqua', 'automate'],
+    intro:
+      'The vents and the circulation pump draw on the same reserve. I can visit the greenhouse myself.',
+    steps: [
+      'List the power of both loads.',
+      'Multiply each by the hours of interruption.',
+      'Count a manual visit against your available time. Deduct any electricity used from the shared reserve.',
+    ],
+    example:
+      'Two 100 W loads over three hours need 600 Wh together. With 300 Wh available, covering one fully leaves nothing for the other.',
+    task: 'Compare hand operation with automatic vents on the same seed. Continue to the next decision.',
+    question: 'The vents used 240 Wh from a 400 Wh reserve. What remains for circulation?',
+    answers: ['160 Wh', '400 Wh'],
+    correct: 0,
+    why: 'Both devices share a single reserve.',
+  },
+  {
+    id: 'aqua',
+    title: 'What would a recirculating garden still need?',
+    need: 'Food',
+    system: 'Growing',
+    project: 'Start a garden',
+    game: 'aqua',
+    pages: [35, 71, 72],
+    refs: [],
+    requires: ['power'],
+    related: ['glass', 'cash', 'automate'],
+    intro:
+      'A smaller trial can leave more reserve for interruptions. It also produces less in a good cycle.',
+    steps: [
+      'Separate equipment purchases from recurring inputs.',
+      'Check the reserve remaining after other uses.',
+      'Compare full, reduced and postponed operation under the same interruption.',
+    ],
+    example:
+      'At a modeled 100 W for four hours, a full system needs 400 Wh. A half-load trial in this exercise needs 200 Wh.',
+    task: 'Repeat the same seed with different reserve sizes. Compare food, external inputs and spending.',
+    question: 'What determines how much reserve the second system can use?',
+    answers: ['The original battery label', 'The usable energy left after other loads'],
+    correct: 1,
+    why: 'A reserve can be spent only once during the outage.',
+  },
+)
+prompts.glass =
+  'Compare the book’s electricity budget with the shared loads in this fictional greenhouse.'
+prompts.aqua =
+  'Use the book’s water and energy chapters to identify dependencies. The recirculation exercise is original.'

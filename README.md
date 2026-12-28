@@ -4,9 +4,15 @@ An offline, first-person diary about learning to live on a small property in eas
 
 [Living design and implementation plan](SPEC.md)
 
+## Generate a village
+
+After building, open `dist/compost.html`. Expand **New world** and enter any seed up to 80 characters. The same seed and generator version produce the same village. Try **Map and history** to see how earlier floods and repairs changed the journey to the shop. Use **Names and simulation settings** to make a custom copy.
+
+Play all five chapters from this entry to carry decisions forward. You can also start directly at `orchard.html`, `access.html`, `glass.html` or `aqua.html`. A direct start recreates the setting with fresh resources. Saves are local to each entry point and browser. Use the village list to return to a previous run. Test the generator and rules with `node tests/world.test.js`.
+
 ## Browse the field guide
 
-With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 46 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
+With Node.js 24 and npm, run `npm ci` and `npm run build`. Open `dist/guide.html`. This portable file includes 48 original lessons, nine planning calculators, the opening diary and all sandbox pages. No server or network is required. Use **Book** to connect your local 266-page edition of *The Self-Sufficient Backyard*. Choose the PDF again after reloading. External reading links are optional.
 
 Try searching for “storage”, then open the shared harvest lesson through either branch. Use **My notebook** to export notes as Markdown before moving the file or switching browsers. Local storage depends on browser policy. The guide and practice games have independent progress.
 

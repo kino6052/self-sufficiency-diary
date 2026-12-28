@@ -1,0 +1,206 @@
+import { generate, configure, fields, bounds, keys, type World, type Settings } from './generate.ts'
+import { play, stages, type Stage } from './model.ts'
+import { landscape } from './map.ts'
+
+const start = document.body.dataset.game as Stage
+const menu = document.querySelector('select')!
+menu.setAttribute('aria-label', 'Saved worlds')
+const main = document.querySelector('main')!
+const status = document.querySelector('#status')!
+const prefix = 'world-v1-' + start
+type Save = { world: World; path: string[]; note: string }
+let slots: Save[] = []
+let index = 0
+const run = () => slots[index]
+function add<K extends keyof HTMLElementTagNameMap>(parent: Element, tag: K, text = '', cls = '') {
+  const e = document.createElement(tag)
+  e.textContent = text
+  e.className = cls
+  parent.append(e)
+  return e
+}
+function panel(parent: Element, title: string) {
+  const d = add(parent, 'details')
+  add(d, 'summary', title)
+  return d
+}
+function save() {
+  try {
+    localStorage.setItem(prefix, JSON.stringify({ index, slots }))
+    status.textContent = 'Saved in this browser'
+  } catch {
+    status.textContent = 'Session only'
+  }
+}
+function create(world: World) {
+  slots.push({ world, path: [], note: '' })
+  index = slots.length - 1
+  render()
+}
+function settings(w: World) {
+  const box = panel(main, 'Names and simulation settings')
+  const form = add(box, 'form')
+  let group: HTMLElement = form
+  const groups: Partial<Record<keyof Settings, string>> = {
+    ready: 'Compost and travel · spoilers',
+    earlyYear: 'Orchard',
+    width: 'Access',
+    hours: 'Power and equipment · spoilers',
+    checkMin: 'Time costs',
+  }
+  const inputs = new Map<keyof Settings, HTMLInputElement>()
+  for (const k of keys) {
+    if (groups[k]) group = panel(form, groups[k]!)
+    const label = add(group, 'label', fields[k])
+    const input = add(label, 'input')
+    const v = w.settings[k]
+    input.value = String(v)
+    input.required = true
+    if (typeof v === 'number') {
+      const [lo, hi] = bounds(k)
+      input.type = 'number'
+      input.min = String(lo)
+      input.max = String(hi)
+    } else input.maxLength = 48
+    inputs.set(k, input)
+  }
+  add(form, 'small', 'Keeps the terrain and weather. Your original world stays in the list.')
+  const error = add(form, 'p')
+  error.setAttribute('role', 'alert')
+  add(form, 'button', 'Start a custom copy', 'primary').type = 'submit'
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    const changes = Object.fromEntries(
+      Array.from(inputs, ([k, input]) => [
+        k,
+        input.type === 'number' ? input.valueAsNumber : input.value.trim(),
+      ]),
+    )
+    try {
+      create(configure(w, changes))
+    } catch (err) {
+      error.textContent = (err as Error).message
+    }
+  }
+}
+function render() {
+  const { world: w, path, note } = run()
+  const c = w.settings
+  const p = play(w, start, path)
+  menu.replaceChildren()
+  slots.forEach(
+    (s, i) => (add(menu, 'option', i + 1 + ' · ' + s.world.settings.village).value = String(i)),
+  )
+  menu.selectedIndex = index
+  document.querySelector('h1')!.textContent = document.title = stages[p.stage]
+  document.querySelector('#time')!.textContent =
+    c.player + ' · ' + p.minutes + ' min · ' + p.spent + ' zł'
+  main.replaceChildren()
+  const map = panel(main, c.village + ' · Map and history')
+  map.open = !path.length
+  map.append(landscape(w))
+  add(
+    map,
+    'small',
+    'River ' +
+      c.river +
+      ' · 1 Home · 2 Orchard · 3 Greenhouse · 4 Shop · 5 ' +
+      c.grower +
+      ' · 6 ' +
+      c.neighbour,
+  )
+  const past = panel(map, 'The last ten years')
+  for (const event of w.history)
+    add(past, 'p', -event.year + (event.year === -1 ? ' year' : ' years') + ' ago · ' + event.event)
+  add(
+    past,
+    'small',
+    'Route · ' +
+      w.distance +
+      ' tiles · Damaged sections · ' +
+      w.rough +
+      ' · Round trip to shop · ' +
+      c.trip +
+      ' min',
+  )
+  const box = add(main, 'aside')
+  box.setAttribute('aria-live', 'polite')
+  if (!p.done) {
+    add(box, 'strong', p.title)
+    add(box, 'p', p.log.at(-1)!)
+    for (const f of p.facts) add(box, 'small', f)
+  } else {
+    add(box, 'strong', p.summary[0])
+    for (const s of p.summary.slice(1)) add(box, 'p', s)
+  }
+  for (const a of p.actions) {
+    const b = add(main, 'button', a.label, a.id === 'next' ? 'primary' : '')
+    if (a.minutes) add(b, 'small', a.minutes + ' min')
+    b.onclick = () => {
+      path.push(a.id)
+      render()
+    }
+  }
+  const gen = panel(main, 'New world · Seed ' + w.seed)
+  const form = add(gen, 'form')
+  const seed = add(add(form, 'label', 'World seed'), 'input')
+  seed.required = true
+  seed.maxLength = 80
+  seed.value = w.seed
+  add(form, 'small', 'Reuse a seed for the original landscape. A new run keeps the previous save.')
+  add(form, 'button', 'Generate a new world', 'primary').type = 'submit'
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    if (seed.value.trim()) create(generate(seed.value))
+  }
+  const diary = panel(main, 'Diary and my notes')
+  for (const line of p.log) add(diary, 'p', line)
+  const text = add(add(diary, 'label', 'What should I remember?'), 'textarea')
+  text.value = note
+  text.oninput = () => {
+    run().note = text.value
+    save()
+  }
+  if (p.history.length) {
+    const ledger = panel(main, 'Time and spending')
+    for (const a of p.history)
+      if (a.id !== 'next')
+        add(ledger, 'p', a.label + ' · ' + a.minutes + ' min · ' + a.spent + ' zł')
+  }
+  settings(w)
+  const info = panel(main, 'Simulation assumptions')
+  add(
+    info,
+    'p',
+    'This fictional village is generated from the seed. Place names are invented. Terrain and past storms affect travel. Seasonal yields vary by year. Earlier chapters carry into later ones when played together.',
+  )
+  add(
+    info,
+    'p',
+    'The orchard planting deadline is a household plan. The irrigation and circulation exercises share one outage. The output estimate scales with available energy and ignores equipment wear and biology. Figures are game assumptions.',
+  )
+  save()
+  scrollTo(0, 0)
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(prefix) ?? 'null')
+  if (saved && saved.slots[saved.index]) {
+    for (const s of saved.slots) play(s.world, start, s.path)
+    slots = saved.slots
+    index = saved.index
+  }
+} catch {
+  status.textContent = 'Could not read saves'
+}
+menu.onchange = () => {
+  index = menu.selectedIndex
+  render()
+}
+document.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
+  if (!confirm('Clear this run and its notes?')) return
+  run().path = []
+  run().note = ''
+  render()
+}
+if (slots.length) render()
+else create(generate('Lublin-17'))

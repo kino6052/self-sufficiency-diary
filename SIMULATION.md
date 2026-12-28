@@ -10,6 +10,17 @@ The four garden chapters in `src/garden` share a deterministic run. Enter throug
 
 This slice has calendar arithmetic and a harvest loss parameter. It does not yet simulate daily weather, crop physiology, worker availability or cash constraints. Soil potential is an invented comparison index. Pooled kilograms are a bookkeeping exercise. Crop names are display names. Renaming a crop does not supply calibrated growing parameters.
 
+## Procedural villages, version 1
+
+The world generator in `src/world/generate.ts` runs before play. A seed identifies a setting. A save identifies a particular history of choices within that setting. Each save contains the generated world, resolved parameters, decisions and diary note. The world generator and save keys are versioned. Custom settings fork a new slot. Re-entering the seed alone regenerates the original defaults.
+
+- **Place.** Terrain, names, weather, community events and equipment have separate deterministic random streams. The river crosses a road at one bridge. Tracks connect six occupied plots. Mapped travel distance and remaining road damage determine the default shop trip.
+- **History.** Ten earlier years evolve flood damage and repairs. Repairs can lead to a packing group. Group membership and seasonal conditions affect the local grower’s availability and capacity. People are identified by roles internally, so changing a display name preserves the history.
+- **Play.** The five-year orchard uses annual yield factors and two picking windows. Time and cash are cumulative. The household chooses where tools live and which loads get power. A single reserve must cover both greenhouse and recirculation during the same outage.
+- **Limits.** This is a local map with a single road, fictional weather and two supporting characters. There is no regional migration, independent household economy, live ecology or continuous aquaculture model. The five chapters share state when continued from the same run. Other sandboxes have yet to adopt the generator.
+
+For the integrated simulator, pass the same world record to each household subsystem. Generate locations and residents once with stable IDs. Keep a chronological event history so a changed road, friendship or seed lot persists after leaving the area. Separate generation from decisions and from rendering. Extend tests for deterministic output, reachability and resource conservation before widening the map.
+
 ## Design for the integrated game
 
 1. **Configure the world.** Keep stable IDs separate from player-facing names. Give people, places, species, seed lots, skills, tools, suppliers and jobs their own records. Put household size, climate series, prices, labour, time windows, failure rates and available actions in versioned data. Resolve regional defaults, scenario overrides and player edits once. Validate units, bounds and references. Save the result with the ruleset version. Preserve provenance, dates and uncertainty for real data. Mark invented fixtures.

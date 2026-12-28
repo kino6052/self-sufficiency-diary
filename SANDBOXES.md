@@ -200,3 +200,17 @@ Three households ate 40 kg of carrots. Their harvests, storage losses and gifts 
 - **Saving Seed** compares an outer label, a duplicate record linked to inner IDs and pooled lots. A missing second crop leaves no new lot.
 
 A linked run carries work, purchases, crop allocations and the surviving lot through all four stages. Direct entry starts a separate scenario. See [the model design](SIMULATION.md) for simplifications and future work.
+
+## 40–44 · A generated village
+
+Start from the compost pile for a linked run or enter any chapter alone. Each world stores a seed, a generated map and history, edited names and settings, and the current run. The map uses invented locations. The timings, weather and production numbers are fixtures for learning.
+
+| Chapter | Decision | Consequence |
+|---|---|---|
+| 40 · The Compost Pile | Check readiness, wait or travel to the shop | A missed household deadline shifts bearing years |
+| 41 · The Five-Year Orchard | Mix picking windows or concentrate production | Kitchen capacity and neighbour availability determine losses |
+| 42 · The Accessible Garden | Test clearance, change layout and position tools | Reach and travel affect a manual visit |
+| 43 · The Automated Greenhouse | Use time or electricity during an outage | The remaining reserve passes to circulation |
+| 44 · Aeroaquaponics | Choose the scale of a recirculation trial or defer | Compare costs and a simplified output estimate against the available energy |
+
+The final exercise is a resource budget only. Its linear response to energy availability is fictional. It does not predict animal, plant or water-system behaviour.

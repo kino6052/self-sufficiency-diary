@@ -178,7 +178,7 @@ export const topics: Record<string, { name: string; parents: string[]; entries: 
   resources: {
     name: 'Water and materials',
     parents: ['garden', 'place'],
-    entries: ['barrel', 'compost'],
+    entries: ['barrel', 'compost', 'glass', 'aqua'],
   },
   resilience: {
     name: 'Planning for interruptions',
