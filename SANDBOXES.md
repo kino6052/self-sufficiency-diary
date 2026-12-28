@@ -220,3 +220,9 @@ The final exercise is a resource budget only. Its linear response to energy avai
 Open `dist/rota.html` or the chicken chapter. The default seed `spring 2` lets you try the same week twice. First rehearse with the nearer neighbour alone. Check Friday’s replies. Then start a new run with the same seed and prepare both helpers. Who covers Sunday evening? How much time is left next week?
 
 Try `Lublin-17` to visit the village from the compost experiment. This is a separate rehearsal with independent saves. Open **My week** to inspect individual replies, travel and free time. Change the weekly time budget in **Names and simulation settings** to explore when a workable plan falls apart.
+
+## 46 · Before the First Hive
+
+Open `dist/bees.html` for a fresh apprenticeship, or finish a week in **A Weekend Away** and choose **Try a beekeeping course next week**. The second route keeps your village, week, diary and promise to return favours.
+
+Watch the introduction. Try travelling without calling, then replay the same seed with a call. Compare supervised lessons, wasted journeys and time left for yourself. Open **Other plans** to discuss the site, buy equipment, watch a film or postpone. The course gives no honey income or qualification.

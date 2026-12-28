@@ -6,6 +6,10 @@ An offline, first-person diary about learning to live on a small property in eas
 The handwritten pages use [Caveat](https://github.com/google/fonts/tree/main/ofl/caveat), bundled under the [SIL Open Font License](assets/caveat/OFL.txt). Edit `src/notebook.css` and rebuild to change the paper and ink across all offline pages.
 
 
+## Try an apprenticeship
+
+Open [Before the First Hive](dist/bees.html) or continue from a finished chicken rota. Fit supervised learning around garden work and prior commitments. Try calling before spending time on the trip.
+
 ## Rehearse a weekend away
 
 Open [A Weekend Away](dist/rota.html) or choose the chicken chapter in the guide. Rehearse a week before committing to animals. Check who can actually reach the house and how much time you owe next week.

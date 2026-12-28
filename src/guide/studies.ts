@@ -444,7 +444,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Animal care',
     project: 'Plan recurring care',
     pages: [233, 234, 238, 239],
-    game: 'day',
+    game: 'bees',
     refs: [],
     requires: ['question', 'priority'],
     related: ['flock', 'review'],
@@ -470,9 +470,9 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Read the chapter opening for the authors’ own experience level. Compare it with the expectations for the first season.',
     practice:
-      'Use One thing today to test a conflict between a time-sensitive commitment and an optional project. The game does not model colonies.',
+      'Compare travelling unannounced with calling ahead. Count supervised sessions and time lost on the road.',
     future:
-      'Schedule supervised learning, neighbor consultations and seasonal workload before deciding whether to start.',
+      'Make training dates compete with work in the household’s actual planting calendar.',
   },
   {
     chapter: 14,

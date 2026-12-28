@@ -4,6 +4,7 @@ import { stages as worldStages } from '../world/model.ts'
 export const games = {
   ...worldStages,
   rota: 'A Weekend Away',
+  bees: 'Before the First Hive',
   ...stages,
   project: 'The Unnecessary Project',
   pace: 'The Exhausted Homesteader',

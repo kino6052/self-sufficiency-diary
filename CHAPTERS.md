@@ -142,8 +142,8 @@ What would I need to learn before keeping bees?
 
 - **Assumption to test** — Owning equipment means I am ready to manage a colony and count on honey.
 - **Preparation** — What should I learn before spending money? → What is the one thing worth doing today?
-- **Current practice in One thing today** — Use One thing today to test a conflict between a time-sensitive commitment and an optional project. The game does not model colonies.
-- **Proposed simulation** — Schedule supervised learning, neighbor consultations and seasonal workload before deciding whether to start.
+- **Current practice in Before the First Hive** — Compare travelling unannounced with calling ahead. Count supervised sessions and time lost on the road.
+- **Proposed simulation** — Make training dates compete with work in the household’s actual planting calendar.
 
 ## 14. Chickens
 

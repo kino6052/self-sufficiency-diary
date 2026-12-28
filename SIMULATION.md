@@ -51,3 +51,11 @@ Keep complexity in the model. The diary shows the next decision, its cause and t
 - Calls, handovers and personal visits consume this week’s time. Each helper used earns one favour, paid from next week’s budget. Replies expire each week. The diary retains previous plans. Replaying the same decisions reconstructs the same obligations.
 
 This rehearsal assumes two visits per day, personal coverage on weekdays, a fresh handover each week and a single weekly time budget. It omits animal health, husbandry, supply costs and the neighbours’ own households. All times and event rates are fictional. The rehearsal shares village generation with the garden experiments but has an independent timeline.
+
+## A shared calendar for learning
+
+The apprenticeship uses the rota’s calendar for the same village and week. The grower doubles as a teacher. A Saturday class needs a free morning and enough teaching time. A learner needs the introduction, the class time and a round trip including road and rain delays. Calling reveals availability. Going without a reply risks losing the journey. The offline assistant uses a fixed set of rules and cannot see an unconfirmed reply.
+
+Garden time varies from 60% to 140% of a configurable weekly baseline on an independent random stream. It is a reservation, excluded from the study ledger. Excess work and outstanding favours take priority in following weeks. Starting from a completed rota advances the date and keeps the time ledger. The rehearsal ends there, so chicken visits do not recur during study.
+
+The course defaults to six weeks. Talking to a neighbour and attending two supervised sessions unlock a choice to continue studying. This fictional milestone does not model competence, colony biology, safety, site approval or legal requirements. Equipment records a purchase without a household cash limit.

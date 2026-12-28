@@ -2,16 +2,21 @@ import { generate, configure, fields, bounds, keys, type World, type Settings } 
 import { play, stages, type Stage } from './model.ts'
 import { landscape } from './map.ts'
 
-import { rota, defaults, labels, type Care } from './rota.ts'
-const start = document.body.dataset.game as Stage | 'rota'
+import { bees, linked, training, courseLabels } from './bees.ts'
+import { defaults, labels, type Care } from './rota.ts'
+const start = document.body.dataset.game as Stage | 'rota' | 'bees'
 const simulate = (s: Save) =>
-  start === 'rota' ? rota(s.world, s.path, s.care) : play(s.world, start, s.path)
+  start === 'bees'
+    ? bees(s.world, s.path, s.care, s.course)
+    : start === 'rota'
+      ? linked(s.world, s.path, s.care, s.course)
+      : play(s.world, start, s.path)
 const menu = document.querySelector('select')!
 menu.setAttribute('aria-label', 'Saved worlds')
 const main = document.querySelector('main')!
 const status = document.querySelector('#status')!
 const prefix = 'world-v1-' + start
-type Save = { care?: Care; world: World; path: string[]; note: string }
+type Save = { course?: typeof training; care?: Care; world: World; path: string[]; note: string }
 let slots: Save[] = []
 let index = 0
 const run = () => slots[index]
@@ -35,8 +40,8 @@ function save() {
     status.textContent = 'Session only'
   }
 }
-function create(world: World, care?: Care) {
-  slots.push({ world, care, path: [], note: '' })
+function create(world: World, care?: Care, course?: typeof training) {
+  slots.push({ world, care, course, path: [], note: '' })
   index = slots.length - 1
   render()
 }
@@ -53,7 +58,19 @@ function settings(w: World) {
   }
   const inputs = new Map<keyof Settings, HTMLInputElement>()
   const care = { ...(run().care ?? defaults) }
-  if (start === 'rota') {
+  const course = { ...(run().course ?? training) }
+  const learning = start === 'rota' || start === 'bees'
+  if (learning) {
+    const options = panel(form, 'Apprenticeship')
+    for (const k of Object.keys(courseLabels) as (keyof typeof training)[]) {
+      const input = add(add(options, 'label', courseLabels[k]), 'input')
+      input.type = 'number'
+      input.min = '1'
+      input.max = k === 'weeks' ? '52' : '10000'
+      input.required = true
+      input.value = String(course[k])
+      input.oninput = () => (course[k] = input.valueAsNumber)
+    }
     const times = panel(form, 'Time costs in minutes')
     for (const k of Object.keys(care) as (keyof Care)[]) {
       const input = add(add(times, 'label', labels[k]), 'input')
@@ -66,10 +83,7 @@ function settings(w: World) {
     }
   }
   for (const k of keys) {
-    if (
-      start === 'rota' &&
-      !['player', 'village', 'river', 'neighbour', 'grower', 'helpMin'].includes(k)
-    )
+    if (learning && !['player', 'village', 'river', 'neighbour', 'grower', 'helpMin'].includes(k))
       continue
     if (groups[k]) group = panel(form, groups[k]!)
     const label = add(group, 'label', fields[k])
@@ -98,7 +112,7 @@ function settings(w: World) {
       ]),
     )
     try {
-      create(configure(w, changes), start === 'rota' ? care : undefined)
+      create(configure(w, changes), learning ? care : undefined, learning ? course : undefined)
     } catch (err) {
       error.textContent = (err as Error).message
     }
@@ -114,7 +128,11 @@ function render() {
   )
   menu.selectedIndex = index
   document.querySelector('h1')!.textContent = document.title =
-    p.stage === 'rota' ? 'A Weekend Away' : stages[p.stage]
+    p.stage === 'bees'
+      ? 'Before the First Hive'
+      : p.stage === 'rota'
+        ? 'A Weekend Away'
+        : stages[p.stage]
   document.querySelector('#time')!.textContent =
     c.player + ' · ' + p.minutes + ' min · ' + p.spent + ' zł'
   main.replaceChildren()
@@ -159,14 +177,18 @@ function render() {
     for (const line of p.lines) add(sheet, 'p', line)
     for (const detail of p.details) add(sheet, 'small', detail)
   }
+  const extras = document.createElement('details')
+  add(extras, 'summary', 'Other plans')
   for (const a of p.actions) {
-    const b = add(main, 'button', a.label, a.id === 'next' ? 'primary' : '')
+    const other = p.stage === 'bees' && ['buy', 'consult', 'rest', 'wait'].includes(a.id)
+    const b = add(other ? extras : main, 'button', a.label, a.id === 'next' ? 'primary' : '')
     if (a.minutes) add(b, 'small', a.minutes + ' min')
     b.onclick = () => {
       path.push(a.id)
       render()
     }
   }
+  if (extras.childElementCount > 1) main.append(extras)
   const gen = panel(main, 'New world · Seed ' + w.seed)
   const form = add(gen, 'form')
   const seed = add(add(form, 'label', 'World seed'), 'input')
@@ -199,16 +221,20 @@ function render() {
   add(
     info,
     'p',
-    start === 'rota'
-      ? 'A desk rehearsal only. Two visits per day are fictional. Check actual care requirements locally. The planner fills the most visits first, then minimises helper time.'
-      : 'This fictional village is generated from the seed. Place names are invented. Terrain and past storms affect travel. Seasonal yields vary by year. Earlier chapters carry into later ones when played together.',
+    p.stage === 'bees'
+      ? 'A planning exercise. The grower teaches on free Saturday mornings. Rain delays travel. Calls reveal availability. AI uses only your diary.'
+      : start === 'rota'
+        ? 'A desk rehearsal only. Two visits per day are fictional. Check actual care requirements locally. The planner fills the most visits first, then minimises helper time.'
+        : 'This fictional village is generated from the seed. Place names are invented. Terrain and past storms affect travel. Seasonal yields vary by year. Earlier chapters carry into later ones when played together.',
   )
   add(
     info,
     'p',
-    start === 'rota'
-      ? 'Each visit needs a round trip. Rain, bridge damage and other commitments use up time. Each helper used earns one favour. Time includes projected work once you keep a plan.'
-      : 'The orchard planting deadline is a household plan. The irrigation and circulation exercises share one outage. The output estimate scales with available energy and ignores equipment wear and biology. Figures are game assumptions.',
+    p.stage === 'bees'
+      ? 'Fictional times and prices. Two lessons and a conversation unlock more study. They do not qualify you to keep bees. Only the last rota favour carries over.'
+      : start === 'rota'
+        ? 'Each visit needs a round trip. Rain, bridge damage and other commitments use up time. Each helper used earns one favour. Time includes projected work once you keep a plan.'
+        : 'The orchard planting deadline is a household plan. The irrigation and circulation exercises share one outage. The output estimate scales with available energy and ignores equipment wear and biology. Figures are game assumptions.',
   )
   save()
   scrollTo(0, 0)
