@@ -40,3 +40,14 @@ Before connecting each legacy sandbox, extract its embedded scenario values, nam
 - [Cataclysm: Dark Days Ahead, JSON inheritance](https://docs.cataclysmdda.org/JSON/JSON_INHERITANCE.html) demonstrates deriving content from a base definition. The garden starts with one defaults record and explicit overrides.
 - [DFHack Lua API](https://docs.dfhack.org/en/stable/docs/dev/Lua%20API.html) distinguishes simulation ticks and calendar intervals from rendered frames. This is an interface to Dwarf Fortress. It provides no basis for claims about the game's internal implementation.
 - [Wageningen Environmental Research, PCSE engine](https://github.com/ajwdewit/pcse/blob/master/pcse/engine.py) coordinates time, weather and management with configurable simulation components. Its separation of inputs informs the future crop model. The garden uses no PCSE code or calibration data.
+
+## Recurring commitments · A Weekend Away
+
+Keep complexity in the model. The diary shows the next decision, its cause and the time still available. A player can open the rota to examine individual constraints.
+
+- Each week generates separate shifts, conflicts and rain from the village seed and week number. Asking in a different order leaves those events unchanged. Display names never determine availability.
+- Each helper travels from their own plot, along the road and back. The grower crosses the bridge, pays for unrepaired damage and has more time if the packing group formed. Rain increases travel time when Friday’s forecast arrives.
+- The planner enumerates morning and evening assignments together for each day. It minimises uncovered visits, then helper minutes. A helper must have agreed, completed a handover and have enough free time for every assigned trip. The player can stay home either day or postpone.
+- Calls, handovers and personal visits consume this week’s time. Each helper used earns one favour, paid from next week’s budget. Replies expire each week. The diary retains previous plans. Replaying the same decisions reconstructs the same obligations.
+
+This rehearsal assumes two visits per day, personal coverage on weekdays, a fresh handover each week and a single weekly time budget. It omits animal health, husbandry, supply costs and the neighbours’ own households. All times and event rates are fictional. The rehearsal shares village generation with the garden experiments but has an independent timeline.

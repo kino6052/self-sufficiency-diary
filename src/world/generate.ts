@@ -1,5 +1,5 @@
 // V1. Streams are named so an extra name draw never changes a river or a harvest.
-function stream(seed: string, channel: string) {
+export function stream(seed: string, channel: string) {
   let state = 2166136261
   for (const ch of JSON.stringify([seed, channel]))
     state = Math.imul(state ^ ch.codePointAt(0)!, 16777619)

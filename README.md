@@ -6,6 +6,10 @@ An offline, first-person diary about learning to live on a small property in eas
 The handwritten pages use [Caveat](https://github.com/google/fonts/tree/main/ofl/caveat), bundled under the [SIL Open Font License](assets/caveat/OFL.txt). Edit `src/notebook.css` and rebuild to change the paper and ink across all offline pages.
 
 
+## Rehearse a weekend away
+
+Open [A Weekend Away](dist/rota.html) or choose the chicken chapter in the guide. Rehearse a week before committing to animals. Check who can actually reach the house and how much time you owe next week.
+
 ## Generate a village
 
 After building, open `dist/compost.html`. Expand **New world** and enter any seed up to 80 characters. The same seed and generator version produce the same village. Try **Map and history** to see how earlier floods and repairs changed the journey to the shop. Use **Names and simulation settings** to make a custom copy.

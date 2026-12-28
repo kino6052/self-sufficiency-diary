@@ -153,8 +153,8 @@ Who takes care of the chickens when I am away?
 
 - **Assumption to test** — If I can fit routine care into an ordinary week, I can sustain it every week.
 - **Preparation** — What is the one thing worth doing today? → Will there be money when the bill falls due?
-- **Current practice in Twelve Sundays** — In Twelve Sundays, accept a commitment to Ania and see the hours disappear from the next week. Build the care rota separately.
-- **Proposed simulation** — Model a recurring care rota, a helper cancelling and the option to postpone acquiring animals.
+- **Current practice in A Weekend Away** — Rehearse a weekend away. Compare the Friday rota with your first plan, then count the time you owe.
+- **Proposed simulation** — Let neighbours call in favours on specific days during planting season.
 
 ## 15. Composting
 

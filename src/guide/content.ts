@@ -3,6 +3,7 @@ import { stages } from '../garden/settings.ts'
 import { stages as worldStages } from '../world/model.ts'
 export const games = {
   ...worldStages,
+  rota: 'A Weekend Away',
   ...stages,
   project: 'The Unnecessary Project',
   pace: 'The Exhausted Homesteader',

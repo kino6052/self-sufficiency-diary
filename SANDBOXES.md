@@ -214,3 +214,9 @@ Start from the compost pile for a linked run or enter any chapter alone. Each wo
 | 44 · Aeroaquaponics | Choose the scale of a recirculation trial or defer | Compare costs and a simplified output estimate against the available energy |
 
 The final exercise is a resource budget only. Its linear response to energy availability is fictional. It does not predict animal, plant or water-system behaviour.
+
+## 45 · A Weekend Away
+
+Open `dist/rota.html` or the chicken chapter. The default seed `spring 2` lets you try the same week twice. First rehearse with the nearer neighbour alone. Check Friday’s replies. Then start a new run with the same seed and prepare both helpers. Who covers Sunday evening? How much time is left next week?
+
+Try `Lublin-17` to visit the village from the compost experiment. This is a separate rehearsal with independent saves. Open **My week** to inspect individual replies, travel and free time. Change the weekly time budget in **Names and simulation settings** to explore when a workable plan falls apart.

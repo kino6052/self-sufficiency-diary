@@ -482,7 +482,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Animal care',
     project: 'Plan recurring care',
     pages: [242, 245, 246, 249],
-    game: 'money',
+    game: 'rota',
     refs: [],
     requires: ['priority', 'cash'],
     related: ['bees', 'review'],
@@ -508,9 +508,9 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Scan housing and recurring supplies separately. Which obligations continue even in a week with no useful output?',
     practice:
-      'In Twelve Sundays, accept a commitment to Ania and see the hours disappear from the next week. Build the care rota separately.',
+      'Rehearse a weekend away. Compare the Friday rota with your first plan, then count the time you owe.',
     future:
-      'Model a recurring care rota, a helper cancelling and the option to postpone acquiring animals.',
+      'Let neighbours call in favours on specific days during planting season.',
   },
   {
     chapter: 15,

@@ -2,13 +2,16 @@ import { generate, configure, fields, bounds, keys, type World, type Settings } 
 import { play, stages, type Stage } from './model.ts'
 import { landscape } from './map.ts'
 
-const start = document.body.dataset.game as Stage
+import { rota, defaults, labels, type Care } from './rota.ts'
+const start = document.body.dataset.game as Stage | 'rota'
+const simulate = (s: Save) =>
+  start === 'rota' ? rota(s.world, s.path, s.care) : play(s.world, start, s.path)
 const menu = document.querySelector('select')!
 menu.setAttribute('aria-label', 'Saved worlds')
 const main = document.querySelector('main')!
 const status = document.querySelector('#status')!
 const prefix = 'world-v1-' + start
-type Save = { world: World; path: string[]; note: string }
+type Save = { care?: Care; world: World; path: string[]; note: string }
 let slots: Save[] = []
 let index = 0
 const run = () => slots[index]
@@ -32,8 +35,8 @@ function save() {
     status.textContent = 'Session only'
   }
 }
-function create(world: World) {
-  slots.push({ world, path: [], note: '' })
+function create(world: World, care?: Care) {
+  slots.push({ world, care, path: [], note: '' })
   index = slots.length - 1
   render()
 }
@@ -49,7 +52,25 @@ function settings(w: World) {
     checkMin: 'Time costs',
   }
   const inputs = new Map<keyof Settings, HTMLInputElement>()
+  const care = { ...(run().care ?? defaults) }
+  if (start === 'rota') {
+    const times = panel(form, 'Time costs in minutes')
+    for (const k of Object.keys(care) as (keyof Care)[]) {
+      const input = add(add(times, 'label', labels[k]), 'input')
+      input.type = 'number'
+      input.min = '1'
+      input.max = '10000'
+      input.required = true
+      input.value = String(care[k])
+      input.oninput = () => (care[k] = input.valueAsNumber)
+    }
+  }
   for (const k of keys) {
+    if (
+      start === 'rota' &&
+      !['player', 'village', 'river', 'neighbour', 'grower', 'helpMin'].includes(k)
+    )
+      continue
     if (groups[k]) group = panel(form, groups[k]!)
     const label = add(group, 'label', fields[k])
     const input = add(label, 'input')
@@ -77,7 +98,7 @@ function settings(w: World) {
       ]),
     )
     try {
-      create(configure(w, changes))
+      create(configure(w, changes), start === 'rota' ? care : undefined)
     } catch (err) {
       error.textContent = (err as Error).message
     }
@@ -86,13 +107,14 @@ function settings(w: World) {
 function render() {
   const { world: w, path, note } = run()
   const c = w.settings
-  const p = play(w, start, path)
+  const p = simulate(run())
   menu.replaceChildren()
   slots.forEach(
     (s, i) => (add(menu, 'option', i + 1 + ' · ' + s.world.settings.village).value = String(i)),
   )
   menu.selectedIndex = index
-  document.querySelector('h1')!.textContent = document.title = stages[p.stage]
+  document.querySelector('h1')!.textContent = document.title =
+    p.stage === 'rota' ? 'A Weekend Away' : stages[p.stage]
   document.querySelector('#time')!.textContent =
     c.player + ' · ' + p.minutes + ' min · ' + p.spent + ' zł'
   main.replaceChildren()
@@ -132,6 +154,11 @@ function render() {
     add(box, 'strong', p.summary[0])
     for (const s of p.summary.slice(1)) add(box, 'p', s)
   }
+  if (p.stage === 'rota') {
+    const sheet = panel(main, 'My week · morning / evening')
+    for (const line of p.lines) add(sheet, 'p', line)
+    for (const detail of p.details) add(sheet, 'small', detail)
+  }
   for (const a of p.actions) {
     const b = add(main, 'button', a.label, a.id === 'next' ? 'primary' : '')
     if (a.minutes) add(b, 'small', a.minutes + ' min')
@@ -163,7 +190,7 @@ function render() {
   if (p.history.length) {
     const ledger = panel(main, 'Time and spending')
     for (const a of p.history)
-      if (a.id !== 'next')
+      if (a.id !== 'next' || start === 'rota')
         add(ledger, 'p', a.label + ' · ' + a.minutes + ' min · ' + a.spent + ' zł')
   }
   main.append(gen)
@@ -172,12 +199,16 @@ function render() {
   add(
     info,
     'p',
-    'This fictional village is generated from the seed. Place names are invented. Terrain and past storms affect travel. Seasonal yields vary by year. Earlier chapters carry into later ones when played together.',
+    start === 'rota'
+      ? 'A desk rehearsal only. Two visits per day are fictional. Check actual care requirements locally. The planner fills the most visits first, then minimises helper time.'
+      : 'This fictional village is generated from the seed. Place names are invented. Terrain and past storms affect travel. Seasonal yields vary by year. Earlier chapters carry into later ones when played together.',
   )
   add(
     info,
     'p',
-    'The orchard planting deadline is a household plan. The irrigation and circulation exercises share one outage. The output estimate scales with available energy and ignores equipment wear and biology. Figures are game assumptions.',
+    start === 'rota'
+      ? 'Each visit needs a round trip. Rain, bridge damage and other commitments use up time. Each helper used earns one favour. Time includes projected work once you keep a plan.'
+      : 'The orchard planting deadline is a household plan. The irrigation and circulation exercises share one outage. The output estimate scales with available energy and ignores equipment wear and biology. Figures are game assumptions.',
   )
   save()
   scrollTo(0, 0)
@@ -185,7 +216,7 @@ function render() {
 try {
   const saved = JSON.parse(localStorage.getItem(prefix) ?? 'null')
   if (saved && saved.slots[saved.index]) {
-    for (const s of saved.slots) play(s.world, start, s.path)
+    for (const s of saved.slots) simulate(s)
     slots = saved.slots
     index = saved.index
   }
@@ -203,4 +234,4 @@ document.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
   render()
 }
 if (slots.length) render()
-else create(generate('Lublin-17'))
+else create(generate(start === 'rota' ? 'spring 2' : 'Lublin-17'))
