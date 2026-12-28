@@ -8,6 +8,16 @@ function inline(file) {
     return 'from "data:text/javascript;base64,' + Buffer.from(source).toString('base64') + '"'
   })
 }
+const font = readFileSync('assets/caveat/Caveat.ttf').toString('base64')
+const license = readFileSync('assets/caveat/OFL.txt', 'utf8')
+const handwriting = `/* ${license} */
+@font-face{font-family:Caveat;src:url(data:font/ttf;base64,${font}) format("truetype");font-weight:400 700;font-style:normal;font-display:swap}`
+const paper = readFileSync('src/notebook.css', 'utf8')
+function notebook(html, page) {
+  return html
+    .replace('<html lang="en">', '<html lang="en" data-sheet="' + page + '">')
+    .replace('</style>', () => '</style>\n<style id="paper">' + handwriting + paper + '</style>')
+}
 for (const [page, entry] of [
   ['index', 'ui'],
   ['sandboxes', 'sandboxes'],
@@ -46,7 +56,7 @@ for (const [page, entry] of [
   )
   writeFileSync(
     'dist/' + page + '.html',
-    template
+    notebook(template, page)
       .replace('STUDY_GAME', page)
       .replace('/* app */', () => inline('dist/' + entry + '.js')),
   )
@@ -57,9 +67,15 @@ const { games } = await import('./src/guide/content.ts')
 const { validate } = await import('./src/guide/model.ts')
 validate()
 const practice = Object.fromEntries(
-  Object.keys(games).map((name) => [name, readFileSync('dist/' + name + '.html', 'utf8')]),
+  Object.keys(games).map((name) => [
+    name,
+    readFileSync('dist/' + name + '.html', 'utf8').replace(
+      handwriting + paper,
+      '/* shared paper */',
+    ),
+  ]),
 )
-const guide = readFileSync('guide.template.html', 'utf8')
+const guide = notebook(readFileSync('guide.template.html', 'utf8'), 'guide')
   .replace('/* app */', () => inline('dist/guide/ui.js'))
   .replace('/* games */', () => JSON.stringify(practice).replaceAll('<', '\\u003c'))
 writeFileSync('dist/guide.html', guide)

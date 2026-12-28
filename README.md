@@ -3,6 +3,8 @@
 An offline, first-person diary about learning to live on a small property in eastern Poland. Start with a kitchen question. How many potatoes did I actually use?
 
 [Living design and implementation plan](SPEC.md)
+The handwritten pages use [Caveat](https://github.com/google/fonts/tree/main/ofl/caveat), bundled under the [SIL Open Font License](assets/caveat/OFL.txt). Edit `src/notebook.css` and rebuild to change the paper and ink across all offline pages.
+
 
 ## Generate a village
 

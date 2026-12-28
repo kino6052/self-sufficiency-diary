@@ -319,7 +319,10 @@ function practiceGame(l: Lesson) {
     })
     if (experiment) win.location.hash = experiment
   }
-  frame.srcdoc = practice[l.game]
+  frame.srcdoc = practice[l.game].replace(
+    '/* shared paper */',
+    () => document.querySelector('#paper')!.textContent!,
+  )
   dialog.querySelector('span')!.textContent = games[l.game]
   dialog.showModal()
 }
@@ -466,11 +469,11 @@ function read(l: Lesson) {
     )
 }
 function home() {
-  add(article, 'div', 'Eastern Poland · Practical study', 'eyebrow')
-  add(article, 'h1', 'A field guide to self-sufficiency')
+  add(article, 'div', 'Eastern Poland', 'eyebrow')
+  add(article, 'h1', 'My field guide')
   const first = lessons.find((l) => !passed(l))
   const panel = add(article, 'div', '', 'card')
-  add(panel, 'h2', first ? 'Next unchecked lesson' : 'All questions checked')
+  add(panel, 'h2', first ? 'Up next' : 'All questions checked')
   if (first) link(panel, '#' + first.id, first.title)
   else link(panel, '#notebook', 'Review my field notes')
   add(
@@ -478,11 +481,10 @@ function home() {
     'small',
     lessons.filter(passed).length + ' of ' + lessons.length + ' questions answered correctly',
   )
-  link(article, '#skills', 'Explore all 17 chapter skills →', 'row')
+  link(article, '#skills', 'Chapter exercises →', 'row')
   add(article, 'h2', 'Choose a learning path')
   for (const [name, ids] of Object.entries(paths)) {
     const d = folder(article, name + ' · ' + ids.length + ' lessons')
-    d.style.padding = '10px 0'
     ids.forEach((k) => row(d, lesson(k)))
   }
   const topicsList = folder(article, 'Browse by topic')

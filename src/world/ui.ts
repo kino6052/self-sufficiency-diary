@@ -97,7 +97,6 @@ function render() {
     c.player + ' · ' + p.minutes + ' min · ' + p.spent + ' zł'
   main.replaceChildren()
   const map = panel(main, c.village + ' · Map and history')
-  map.open = !path.length
   map.append(landscape(w))
   add(
     map,
@@ -167,6 +166,7 @@ function render() {
       if (a.id !== 'next')
         add(ledger, 'p', a.label + ' · ' + a.minutes + ' min · ' + a.spent + ' zł')
   }
+  main.append(gen)
   settings(w)
   const info = panel(main, 'Simulation assumptions')
   add(

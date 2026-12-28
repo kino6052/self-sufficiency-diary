@@ -11,6 +11,7 @@ import {
   reflection,
   starts,
   weather,
+  type Book,
   type Action,
   type Plant,
   type Start,
@@ -80,7 +81,7 @@ function section(name: string) {
   return details
 }
 function inspect(p: Plant, days: Plant[]) {
-  const panel = section('Inspect the model · reveals hidden conditions')
+  const panel = section('Model details · spoilers')
   add(
     panel,
     'p',
@@ -132,25 +133,20 @@ function render() {
   const intro = add(hero, 'div')
   add(intro, 'b', ending ? 'Final entry' : 'Morning ' + p.day + ' of 21')
   add(intro, 'h1', 'One seedling')
-  add(intro, 'p', observe(p))
   if (!ending) {
-    const tomorrow = p.day < 21 ? ' · Tomorrow ' + weather(p.day + 1).sky.toLowerCase() : ''
     add(
       intro,
       'small',
-      weather(p.day).sky +
-        ' · ' +
-        conditions(p).temperature +
-        '°C · ' +
-        (p.bright ? 'Window' : 'Room') +
-        tomorrow,
+      [weather(p.day).sky, conditions(p).temperature + '°C', p.bright ? 'Window' : 'Room'].join(
+        ' · ',
+      ),
     )
-    add(intro, 'p', p.surface > 35 ? 'The surface looks dark.' : 'The surface looks dry.')
-  }
-  const bar = add(intro, 'progress')
-  bar.max = 21
-  bar.value = p.day - 1
-  bar.setAttribute('aria-label', 'Days completed')
+    add(
+      intro,
+      'p',
+      observe(p) + (p.surface > 35 ? ' The surface looks dark.' : ' The surface looks dry.'),
+    )
+  } else add(intro, 'p', observe(p))
   const last = add(main, 'aside')
   last.id = 'last'
   last.setAttribute('aria-live', 'polite')
@@ -168,12 +164,18 @@ function render() {
         : 'The plant avoided every modeled stressor.',
     )
   } else {
-    add(last, 'p', p.today.length ? p.entry : reflection(p))
-    const grid = add(main, 'div', '', 'grid')
-    const care = add(grid, 'section'),
-      library = add(grid, 'section')
-    add(care, 'h2', 'Care · ' + p.minutes + ' min left')
-    add(library, 'h2', 'Field guides')
+    const takeaways: Record<Book, string> = {
+      waterBook: 'Limp leaves can mean dry roots or too much water. I’ll check below the surface.',
+      lightBook: 'More light by the window, but it gets hot there. Check the forecast.',
+      foodBook: 'Check the roots and read the label before adding any feed.',
+    }
+    const latest = p.today.at(-1)
+    const entry = latest ? (latest in books ? takeaways[latest as Book] : p.entry) : reflection(p)
+    add(last, 'p', entry)
+    const care = add(main, 'section', '', 'care')
+    add(care, 'h2', 'This morning · ' + p.minutes + ' min left')
+    const library = section('Field guides')
+    if (p.day < 21) add(library, 'small', 'Tomorrow · ' + weather(p.day + 1).sky)
     for (const id of choices(p)) {
       if (id === 'night') continue
       const button = add(id in books ? library : care, 'button', labels[id])
@@ -186,7 +188,8 @@ function render() {
       add(details, 'p', books[id][1])
     }
     if (care.childElementCount === 1) add(care, 'small', 'That’s everything I can do this morning.')
-    if (library.childElementCount === 1) add(library, 'small', 'I’ll have time to read tomorrow.')
+    if (!library.querySelector('button, details'))
+      add(library, 'small', 'No time for another guide today.')
     add(
       main,
       'button',
@@ -195,16 +198,25 @@ function render() {
     ).onclick = () => decide('night')
   }
   const label = add(main, 'label')
-  add(label, 'h2', 'My note · ' + (p.day === 22 ? 'handover' : 'day ' + p.day))
+  add(label, 'span', 'My note')
   const note = add(label, 'textarea')
-  note.rows = 2
+  note.rows = 1
   note.placeholder = 'What do I want to check next?'
   note.value = save.notes[p.day] ?? ''
+  function fitNote() {
+    note.style.height = 'auto'
+    note.style.height = note.scrollHeight + 'px'
+  }
+  fitNote()
+  document.fonts.ready.then(fitNote)
   note.oninput = () => {
+    fitNote()
     save.notes[p.day] = note.value
     store()
   }
-  const journal = section('Diary · ' + states.length + ' entries')
+  const journal = section(
+    'Diary · ' + states.length + (states.length === 1 ? ' entry' : ' entries'),
+  )
   for (const day of [...days].reverse()) {
     add(journal, 'h3', day.day === 22 ? 'Handover' : 'Day ' + day.day)
     for (const s of states.filter((s) => s.day === day.day)) {

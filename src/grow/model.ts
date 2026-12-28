@@ -76,8 +76,7 @@ export function begin(start: Start): Plant {
     learned: [],
     today: [],
     causes: [],
-    entry:
-      'Three weeks until I leave this little plant with Ania. I want to give her a sturdy seedling. I can spare 45 minutes each morning.',
+    entry: 'Three weeks until I give this plant to Ania. What does it need today?',
   }
 }
 export function weather(day: number) {

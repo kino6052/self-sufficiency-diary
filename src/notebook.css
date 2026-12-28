@@ -1,0 +1,507 @@
+/* Shared offline paper, ink and controls. Each simulation keeps its own illustrations. */
+:root {
+  --page: #fffcf2;
+  --ink: #253c56;
+  --pen: #214a68;
+  --faded: #59665f;
+  --rule: #7da2bd2c;
+  --pencil: #944a32;
+  --gutter: clamp(22px, 5.3vw, 58px);
+  --margin: linear-gradient(
+    to right,
+    transparent calc(var(--gutter) - 1px),
+    #d599828a var(--gutter),
+    transparent calc(var(--gutter) + 1px)
+  );
+  --script: Caveat, 'Segoe Print', cursive;
+  --lines: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px);
+}
+@media screen {
+  html:not([data-sheet='guide']) {
+    background: repeating-linear-gradient(45deg, #ffffff05 0 1px, transparent 1px 4px), #516256;
+  }
+  html:not([data-sheet='guide']) body {
+    box-sizing: border-box;
+    min-height: 100vh;
+    margin: 0 auto;
+    max-width: 800px;
+    padding: 16px clamp(18px, 5vw, 60px) 44px calc(var(--gutter) + clamp(14px, 3vw, 36px));
+    background:
+      var(--margin), linear-gradient(90deg, #5b49252b, transparent 16px), var(--lines), var(--page);
+    font: 500 24px/32px var(--script);
+    font-synthesis: none;
+    color: var(--ink);
+    box-shadow:
+      0 0 27px #21291641,
+      3px 0 #faf6e6,
+      4px 0 #cdcbbb,
+      7px 0 #f7f2df;
+  }
+  html:not([data-sheet='guide']) body > div:has(> header) {
+    padding: 0;
+    max-width: none;
+  }
+  html:not([data-sheet='guide']) header {
+    border: 0;
+    padding: 0;
+    margin: 0 0 10px;
+    font: 550 21px/1.4 var(--script);
+    color: var(--pen);
+  }
+  html:not([data-sheet='guide']) header b {
+    font: inherit;
+    letter-spacing: 0.03em;
+    text-transform: none;
+    color: inherit;
+  }
+  html:not([data-sheet='guide']) header select {
+    color: var(--faded);
+    background: transparent;
+    font: 500 20px/1.3 var(--script);
+    border: 0;
+    max-width: 61%;
+    padding: 7px 0;
+  }
+  html:not([data-sheet='guide']) h1,
+  article h1 {
+    font: 650 clamp(36px, 5vw, 52px)/1.03 var(--script);
+    letter-spacing: -0.018em;
+    color: var(--ink);
+    margin: 10px 0 16px;
+    transform: rotate(-1.15deg);
+    transform-origin: left center;
+    width: fit-content;
+    max-width: 100%;
+    position: relative;
+  }
+  html:not([data-sheet='guide']) main > aside {
+    padding: 0;
+    border: 0;
+    background: none;
+    margin: 12px 0 18px;
+    font: 500 24px/32px var(--script);
+    color: var(--ink);
+  }
+  html:not([data-sheet='guide']) main > aside p {
+    margin: 0 0 6px;
+  }
+  html:not([data-sheet='guide']) main > aside strong {
+    font: 625 26px/32px var(--script);
+    color: var(--pen);
+    display: block;
+    margin-bottom: 8px;
+  }
+  html:not([data-sheet='guide']) main > details,
+  article > details {
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: 0;
+  }
+  html:not([data-sheet='guide']) main > details > summary,
+  article > details > summary {
+    padding: 11px 0;
+    cursor: pointer;
+    color: var(--pen);
+    font: 500 21px/1.35 var(--script);
+  }
+  summary::marker {
+    color: #75887a;
+    font-size: 0.72em;
+  }
+  html:not([data-sheet='guide'])
+    :is(main > button, .care button, .grid section > button):not(.primary) {
+    font: 550 23px/1.2 var(--script);
+    padding: 7px 0;
+    background: transparent;
+    border-color: transparent;
+    min-height: 44px;
+  }
+  html:not([data-sheet='guide'])
+    :is(main > button, .care button, .grid section > button):not(:disabled, .primary) {
+    color: var(--pen);
+  }
+  html:not([data-sheet='guide']) button small {
+    font: 500 19px/1.15 var(--script);
+    font-variant-numeric: tabular-nums;
+  }
+  html:not([data-sheet='guide']) button.primary {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    border: 0;
+    border-bottom: 2px solid #8da999;
+    border-radius: 0;
+    background: transparent;
+    color: var(--pen);
+    font: 625 24px/1.3 var(--script);
+    text-align: left;
+    margin: 12px 0 20px;
+    padding: 9px 2px 5px;
+  }
+  html:not([data-sheet='guide']) button.primary small {
+    color: var(--pencil);
+    display: block;
+    max-width: none;
+  }
+  html:not([data-sheet='guide']) button.primary:hover:enabled {
+    color: #884528;
+    background: #f4efdd;
+    border-color: currentColor;
+  }
+  html:not([data-sheet='guide']) footer {
+    border-top: 1px solid var(--rule);
+    margin-top: 12px;
+    color: var(--faded);
+    font: 500 19px/1.3 var(--script);
+  }
+  html:not([data-sheet='guide']) footer button {
+    font-size: 13px;
+    color: var(--faded);
+  }
+  textarea,
+  #fieldnote {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: 500 23px/32px var(--script);
+    padding: 0 2px;
+    color: var(--pen);
+    min-height: 32px;
+  }
+  textarea::placeholder {
+    color: #6e7266;
+  }
+  :is(input, textarea, select, button, summary, a):focus-visible {
+    outline: 2px solid #ae6234;
+    outline-offset: 2px;
+  }
+  [data-sheet='grow'] .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30%;
+    gap: 0;
+    padding: 0;
+    align-items: center;
+    font: 500 24px/32px var(--script);
+  }
+  [data-sheet='grow'] .hero div {
+    grid-area: 1 / 1;
+  }
+  [data-sheet='grow'] .hero svg {
+    max-height: 175px;
+    grid-area: 1 / 2;
+    transform: rotate(3deg);
+  }
+  [data-sheet='grow'] .hero small {
+    font: 500 20px/1.4 var(--script);
+  }
+  [data-sheet='grow'] .hero p {
+    margin: 8px 0 0;
+  }
+  [data-sheet='grow'] #last {
+    color: #674932;
+    margin: 8px 0 18px;
+    font: 500 23px/32px var(--script);
+    background: transparent;
+  }
+  [data-sheet='grow'] #last p {
+    margin: 0;
+  }
+  [data-sheet='grow'] main > label {
+    display: block;
+    margin-bottom: 18px;
+  }
+  [data-sheet='grow'] main > label span,
+  [data-sheet='grow'] h2,
+  [data-sheet='grow'] .hero b {
+    font: 600 21px/1.4 var(--script);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--pencil);
+  }
+  [data-sheet='grow'] .care button::before {
+    content: '';
+    width: 13px;
+    height: 13px;
+    border: 1.6px solid currentColor;
+    border-radius: 20% 13% 20% 9%;
+    flex: none;
+    transform: rotate(-5deg);
+  }
+  [data-sheet='grow'] .care button small {
+    margin-left: auto;
+  }
+  [data-sheet='grow'] .care button {
+    justify-content: start;
+  }
+  [data-sheet='grow'] .care button:hover::before {
+    background: var(--pen);
+  }
+  [data-sheet='grow'] textarea {
+    resize: none;
+    overflow: hidden;
+  }
+  [data-sheet='guide'] body {
+    background: var(--page);
+    color: var(--ink);
+    grid-template-columns: clamp(270px, 25vw, 335px) 1fr;
+  }
+  [data-sheet='guide'] main {
+    background: var(--margin);
+    padding-left: calc(var(--gutter) + clamp(14px, 3vw, 36px));
+  }
+  [data-sheet='guide'] aside {
+    background: #efeee2;
+    color: var(--ink);
+    border-right: 1px solid #d8d8ca;
+    box-shadow: inset -6px 0 12px #79644608;
+  }
+  [data-sheet='guide'] aside :is(a, button, input, select, summary) {
+    color: var(--pen);
+  }
+  [data-sheet='guide'] header a {
+    font: 600 30px/1 var(--script);
+  }
+  [data-sheet='guide'] header svg {
+    stroke: var(--pen);
+  }
+  [data-sheet='guide'] aside :is(input, select, button) {
+    background: #faf9f0;
+    border: 1px solid #d3d6c8;
+    border-radius: 3px;
+  }
+  [data-sheet='guide'] aside input::placeholder,
+  [data-sheet='guide'] #count {
+    color: var(--faded);
+  }
+  [data-sheet='guide'] #tree details details,
+  [data-sheet='guide'] aside footer {
+    border-color: #ced1be;
+  }
+  [data-sheet='guide'] #tree a:hover,
+  [data-sheet='guide'] #tree a.active,
+  [data-sheet='guide'] aside button:hover {
+    background: #dce3d1;
+    color: var(--ink);
+  }
+  [data-sheet='guide'] aside a:hover,
+  [data-sheet='guide'] aside summary:hover {
+    color: var(--pencil);
+  }
+  [data-sheet='guide'] .card,
+  [data-sheet='guide'] .worked {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    margin: 22px 0;
+  }
+  [data-sheet='guide'] article > .card > a {
+    display: block;
+    font: 600 26px/1.25 var(--script);
+    margin: 6px 0;
+  }
+  [data-sheet='guide'] article .tools button {
+    background: none;
+    border: none;
+    color: var(--pen);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  [data-sheet='guide'] article > details > summary {
+    font-size: 23px;
+  }
+  [data-sheet='guide'] article .primary {
+    background: var(--pen);
+    border-radius: 3px;
+  }
+
+  h1::after {
+    content: '';
+    position: absolute;
+    left: 1%;
+    bottom: -0.09em;
+    width: 92%;
+    height: 0.15em;
+    border-top: 2px solid #395870bb;
+    border-radius: 50%;
+    transform: rotate(-0.5deg);
+    pointer-events: none;
+  }
+  html:not([data-sheet='guide'])
+    :is(h2, h3, b, .thought, .entry, summary, label, textarea, button, select, small, time) {
+    font-family: var(--script);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  html:not([data-sheet='guide']) :is(h2, b) {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--pencil);
+  }
+  html:not([data-sheet='guide']) main :is(p, li) {
+    font: 500 23px/32px var(--script);
+  }
+  html:not([data-sheet='guide']) :is(small, summary, footer, label, select) {
+    font: 500 20px/1.28 var(--script);
+  }
+  html:not([data-sheet='guide']) :is(button, footer button) {
+    font: 550 21px/1.24 var(--script);
+  }
+  html:not([data-sheet='guide']) main > details,
+  html:not([data-sheet='guide']) footer {
+    border: 0;
+  }
+  html:not([data-sheet='guide']) main > details > summary {
+    padding: 7px 0;
+    color: #4d6157;
+  }
+  html:not([data-sheet='guide']) main > details > summary::marker {
+    color: #60796b;
+    font-size: 0.56em;
+  }
+  html:not([data-sheet='guide']) main > aside strong {
+    color: var(--pencil);
+    transform: rotate(-0.4deg);
+  }
+  html:not([data-sheet='guide']) main > aside small {
+    color: var(--faded);
+  }
+  html:not([data-sheet='guide']) :is(.grid, main) > section button:not(.primary):enabled:hover,
+  html:not([data-sheet='guide']) main > button:enabled:hover {
+    background: #f4d88c47;
+  }
+  html:not([data-sheet='guide']) :is(.stats, .device, aside) {
+    background: none;
+    border-left: none;
+  }
+  html:not([data-sheet='guide']) textarea {
+    font: 500 22px/32px var(--script);
+  }
+  [data-sheet='grow'] .hero p {
+    margin-top: 3px;
+  }
+  [data-sheet='grow'] .hero svg {
+    max-height: 205px;
+  }
+  [data-sheet='grow'] #last {
+    margin: 4px 0 12px;
+    color: var(--ink);
+  }
+  [data-sheet='grow'] .care h2 {
+    margin: 12px 0 2px;
+  }
+  [data-sheet='grow'] .care button:nth-child(odd)::before {
+    transform: rotate(4deg);
+    border-radius: 9% 14% 11% 19%;
+  }
+  [data-sheet='grow'] .care button:nth-child(even) {
+    padding-left: 2px;
+  }
+  [data-sheet='grow'] main > label {
+    margin: 0 0 10px;
+  }
+  [data-sheet='grow'] .hero div {
+    min-width: 0;
+  }
+  [data-sheet='guide'] main {
+    background: var(--margin), var(--lines), var(--page);
+  }
+  [data-sheet='guide'] article {
+    font: 500 23px/32px var(--script);
+  }
+  [data-sheet='guide'] article :is(p, li) {
+    font: 500 23px/32px var(--script);
+  }
+  [data-sheet='guide'] article :is(h2, .eyebrow, h3) {
+    font: 600 23px/1.3 var(--script);
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--pencil);
+  }
+  [data-sheet='guide'] article :is(small, .trail, label, textarea, summary, .row, .tools, button) {
+    font: 500 21px/1.3 var(--script);
+  }
+  [data-sheet='guide'] article :is(.row, details) {
+    border: 0;
+  }
+  [data-sheet='guide'] article > details > summary {
+    padding: 8px 0;
+  }
+  [data-sheet='guide'] article a {
+    text-decoration-thickness: 1px;
+  }
+  [data-sheet='guide'] article .card h2 {
+    margin-bottom: 0;
+  }
+  [data-sheet='guide'] #tree :is(a, summary) {
+    font: 500 21px/1.25 var(--script);
+  }
+  [data-sheet='guide'] #tree summary {
+    font-weight: 600;
+  }
+  [data-sheet='guide'] aside footer {
+    font: 500 20px/1.3 var(--script);
+  }
+  [data-sheet='guide'] #browse {
+    font: 550 20px/1 var(--script);
+    background: transparent;
+    border: 0;
+  }
+
+  :where(main, article) :is(p, small, li, summary, button, h1, h2, h3, textarea, label) {
+    text-shadow:
+      1px 0 var(--page),
+      -1px 0 var(--page),
+      0 1px var(--page),
+      0 -1px var(--page);
+  }
+  :is(button.primary, .answer, button:disabled, button:hover, .stats, .device, td, th, table, pre) {
+    text-shadow: none;
+  }
+  [data-sheet='guide'] article button.primary {
+    text-shadow: none;
+  }
+  [data-sheet='guide'] .eyebrow:first-child::after {
+    content: '';
+    position: absolute;
+    right: 1%;
+    top: -22px;
+    width: clamp(62px, 12vw, 120px);
+    height: 110px;
+    pointer-events: none;
+    background: center/contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 125 115' fill='none' stroke='%23455841' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M18 108Q66 80 92 15M21 107q16-9 35-32'/%3E%3Cpath fill='%23a2ad7c' fill-opacity='.65' d='M39 93Q31 70 45 45q4 22-6 48M51 81Q68 65 106 74Q79 85 51 81M61 67Q48 40 65 24q5 21-4 43M71 50Q91 34 116 39Q94 54 71 50M80 34Q79 12 107 5Q96 27 80 34'/%3E%3Cpath d='M40 90l3-31M53 80l42-5M60 61l3-29M73 49l34-9M83 30l16-18M58 79l14-8m-5 8 13-8m-19-13-5-15m5 7-4-14M81 46l11-7m-6 7 14-8M39 82l-3-9m7 1 4-8' stroke-width='1'/%3E%3C/svg%3E");
+  }
+  [data-sheet='guide'] .eyebrow:first-child {
+    position: relative;
+  }
+  [data-sheet='guide'] .eyebrow:first-child + h1 {
+    max-width: 72%;
+  }
+  [data-sheet='grow'] .hero svg {
+    transform: rotate(5deg) scale(1.13);
+  }
+  [data-sheet='grow'] .hero p {
+    max-width: 96%;
+  }
+  [data-sheet='grow'] main > label textarea:focus {
+    outline: 0;
+    border-bottom: 1px dashed var(--pen);
+  }
+  @media (max-width: 600px) {
+    html:not([data-sheet='guide']) body {
+      padding: 10px 15px 30px calc(var(--gutter) + 13px);
+    }
+    [data-sheet='grow'] .hero {
+      font-size: 22px;
+      line-height: 32px;
+    }
+    [data-sheet='grow'] .hero svg {
+      align-self: start;
+      margin-top: 14px;
+    }
+    [data-sheet='guide'] article h1 {
+      font-size: 38px;
+    }
+  }
+}
