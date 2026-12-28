@@ -8,6 +8,19 @@ export const stages = {
 }
 export type Stage = keyof typeof stages
 const sequence = Object.keys(stages) as Stage[]
+export function orchardWindows(world: World, year: number, trees: string, delay = 0) {
+  const c = world.settings
+  const potential = Math.floor((c.yieldKg * (world.years[year - 1] ?? 0)) / 100)
+  const early = year >= c.earlyYear + delay ? potential : 0
+  const late = year >= c.lateYear + delay ? potential : 0
+  return trees === 'split'
+    ? [early, late]
+    : trees === 'early'
+      ? [2 * early, 0]
+      : trees === 'late'
+        ? [0, 2 * late]
+        : [0, 0]
+}
 export function play(world: World, start: Stage, path: string[]) {
   const c = world.settings
   validate(c)
@@ -62,14 +75,10 @@ export function play(world: World, start: Stage, path: string[]) {
     const facts: string[] = [],
       summary: string[] = []
     const year = annual.length + 1
-    const potential = Math.floor((c.yieldKg * world.years[year - 1]) / 100)
-    const early = year >= c.earlyYear + delay ? potential : 0
-    const late = year >= c.lateYear + delay ? potential : 0
-    const gross = trees === 'split' ? early + late : trees === 'early' ? early * 2 : late * 2
+    const windows = orchardWindows(world, year, trees, delay)
+    const gross = windows[0] + windows[1]
     const kept = (capacity: number) =>
-      trees === 'split'
-        ? Math.min(early, capacity) + Math.min(late, capacity)
-        : Math.min(gross, capacity)
+      Math.min(windows[0], capacity) + Math.min(windows[1], capacity)
     const title = {
       compost: 'Wait for the pile or bring in material?',
       orchard: trees ? 'Year ' + year + ' · Can I use the crop?' : 'Which two trees?',
@@ -194,6 +203,7 @@ export function play(world: World, start: Stage, path: string[]) {
         minutes,
         delay,
         annual,
+        windows,
         fruit,
         grown,
         lost,

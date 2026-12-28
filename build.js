@@ -48,7 +48,7 @@ for (const [page, entry] of [
   ['calendar', 'garden/ui'],
   ['failure', 'garden/ui'],
   ['seeds', 'garden/ui'],
-  ...['compost', 'orchard', 'access', 'glass', 'aqua', 'rota', 'bees'].map((id) => [
+  ...['compost', 'orchard', 'access', 'glass', 'aqua', 'rota', 'bees', 'kitchen'].map((id) => [
     id,
     'world/ui',
   ]),

@@ -6,6 +6,10 @@ An offline, first-person diary about learning to live on a small property in eas
 The handwritten pages use [Caveat](https://github.com/google/fonts/tree/main/ofl/caveat), bundled under the [SIL Open Font License](assets/caveat/OFL.txt). Edit `src/notebook.css` and rebuild to change the paper and ink across all offline pages.
 
 
+## Follow a harvest through the kitchen
+
+Open [Harvest Week](dist/kitchen.html) or start with [The Five-Year Orchard](dist/orchard.html) and choose the kitchen in year five. Predict how much fruit will reach winter storage, then check the Sunday ledger.
+
 ## Try an apprenticeship
 
 Open [Before the First Hive](dist/bees.html) or continue from a finished chicken rota. Fit supervised learning around garden work and prior commitments. Try calling before spending time on the trip.

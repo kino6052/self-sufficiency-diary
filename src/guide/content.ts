@@ -5,6 +5,7 @@ export const games = {
   ...worldStages,
   rota: 'A Weekend Away',
   bees: 'Before the First Hive',
+  kitchen: 'Harvest Week',
   ...stages,
   project: 'The Unnecessary Project',
   pace: 'The Exhausted Homesteader',

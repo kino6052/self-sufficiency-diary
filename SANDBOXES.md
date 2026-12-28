@@ -226,3 +226,9 @@ Try `Lublin-17` to visit the village from the compost experiment. This is a sepa
 Open `dist/bees.html` for a fresh apprenticeship, or finish a week in **A Weekend Away** and choose **Try a beekeeping course next week**. The second route keeps your village, week, diary and promise to return favours.
 
 Watch the introduction. Try travelling without calling, then replay the same seed with a call. Compare supervised lessons, wasted journeys and time left for yourself. Open **Other plans** to discuss the site, buy equipment, watch a film or postpone. The course gives no honey income or qualification.
+
+## 47 · Harvest Week
+
+Open `dist/kitchen.html` or choose **Play harvest week in the kitchen** before picking the fifth orchard crop. This branch ends with the Sunday ledger. The annual orchard choices still lead to the accessible garden.
+
+Try the same seed with two early trees and with one of each. Write a prediction before the first action. How many kilograms will reach winter storage? When the machine is unavailable, weigh the benefit of waiting against sharing fruit while a neighbour can collect it. Only the unallocated fruit in the oldest expiring batch is lost at day’s end.

@@ -59,3 +59,11 @@ The apprenticeship uses the rota’s calendar for the same village and week. The
 Garden time varies from 60% to 140% of a configurable weekly baseline on an independent random stream. It is a reservation, excluded from the study ledger. Excess work and outstanding favours take priority in following weeks. Starting from a completed rota advances the date and keeps the time ledger. The rehearsal ends there, so chicken visits do not recur during study.
 
 The course defaults to six weeks. Talking to a neighbour and attending two supervised sessions unlock a choice to continue studying. This fictional milestone does not model competence, colony biology, safety, site approval or legal requirements. Equipment records a purchase without a household cash limit.
+
+## Harvest Week
+
+Standalone play uses the fifth-year yield of one early tree and one late tree. The orchard branch takes the actual two picking windows, including any planting delay. It carries prior spending and time forward and books picking once. Both modes compress the season into a week. An early lot arrives on Monday and the seed sets a second date between Thursday and Saturday.
+
+Separate random streams determine household time demands, delivery timing and power cuts. Past road damage is a fictional proxy for infrastructure disruption. The neighbour needs a free evening and sufficient travel time on the village calendar. Meals and collections each have one daily slot. Machine loads compete for time and storage. Each load takes the same number of minutes, even when only partly filled.
+
+The annual model’s kitchen capacity becomes a single shared winter store in this exercise. Previously occupied space stays unavailable. Quantities measure incoming fruit mass. The ledger separates future arrivals, waiting fruit, stored fruit, meals, gifts and losses. Stock leaves the oldest lot first. The queue limit is an invented exercise deadline and gives no information about food safety. The Sunday ledger does not yet feed the monthly pantry.

@@ -410,7 +410,7 @@ export const fieldStudies: FieldStudy[] = [
     system: 'Household supplies',
     project: 'Plan a food year',
     pages: [188, 189, 219, 220],
-    game: 'food',
+    game: 'kitchen',
     refs: ['store'],
     requires: ['storage'],
     related: ['kitchen', 'orchard'],
@@ -433,8 +433,8 @@ export const fieldStudies: FieldStudy[] = [
     prompt:
       'Compare the preservation choices with the household inventory on the following page. Which choices depend on seasonal labor?',
     practice:
-      'Switch tomato preservation on and off in The hungry gap. Compare discarded amounts and purchases. The model uses fictional rates.',
-    future: 'Simulate a weekly processing queue with equipment outages and household commitments.',
+      'Predict the winter stock before the first batch. Compare it with the Sunday ledger and explain the difference.',
+    future: 'Carry the winter stock into the household’s monthly pantry ledger.',
   },
   {
     chapter: 13,
