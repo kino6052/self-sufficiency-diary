@@ -1,0 +1,44 @@
+import { stock, weather, type State } from './state.ts'
+
+export function lostMinutes(fatigue: number, minutes: number) {
+  return Math.min(minutes, 15 * fatigue)
+}
+
+// The valve always reserves the household water allowance before irrigation.
+export function condition(s: State) {
+  const w = weather(s),
+    c = s.cfg
+  const missed: string[] = [],
+    trouble: string[] = []
+  function need(name: string, short: number, unit: string) {
+    if (short <= 0) return
+    missed.push(name)
+    trouble.push('Need ' + short + ' ' + unit + ' ' + name)
+  }
+  need('food', c.people - stock(s), 'kg')
+  need('water', c.use * c.people - s.water, 'L')
+  need('fuel', w.heat - s.fuel, 'bundles of')
+  if (!w.grid) trouble.push('Grid off')
+  if (!w.signal) trouble.push('No signal')
+  if (w.muddy) trouble.push('Muddy road +30 min')
+  if (s.dirt > 4) trouble.push('Washing piled up')
+  if (s.lonely >= 7) trouble.push(s.lonely + ' days alone')
+  const tomorrow = Math.max(
+    0,
+    Math.min(
+      5,
+      s.fatigue +
+        (s.left < 30 ? 1 : -1) +
+        (s.dirt + c.people > 4 ? 1 : 0) +
+        (missed.length ? 1 : 0) -
+        (s.today.includes('film') ? 2 : 0),
+    ),
+  )
+  return {
+    trouble,
+    missed,
+    tomorrow,
+    lost: lostMinutes(s.fatigue, c.minutes),
+    weather: w.temp + ' °C · ' + (w.rain ? 'rain' : 'dry'),
+  }
+}

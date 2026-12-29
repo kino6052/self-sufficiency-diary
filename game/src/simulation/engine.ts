@@ -1,3 +1,4 @@
+import { statusEntry } from './status.ts'
 import { schedule, sameTask, reminder } from './plans.ts'
 import { learn } from './school.ts'
 import { choices, type Action } from './actions.ts'
@@ -30,6 +31,10 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('status:')) {
+    note(s, statusEntry(s, id.slice(7)), { kind: 'status' })
+    return
+  }
   if (id.startsWith('tomorrow:') || id === 'later' || id === 'drop') {
     schedule(s, id)
     return

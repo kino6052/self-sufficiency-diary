@@ -298,6 +298,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     seedLots: { potato: 'P1', bean: 'B1', carrot: 'C1', tomato: 'T1' },
     trust: 2,
     fatigue: 0,
+    health: 5,
+    missed: [] as string[],
     confidence: 0,
     lonely: 0,
     dirt: 0,
@@ -404,7 +406,7 @@ export function stock(s: State) {
 export type Entry = {
   day: number
   text: string
-  kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan'
+  kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan' | 'status'
   minutes?: number
   cash?: number
   wh?: number

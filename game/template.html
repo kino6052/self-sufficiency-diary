@@ -189,6 +189,73 @@
       width: 100%;
       height: calc(100% - 50px);
     }
+    body[data-game="on-the-land"] .entry.status p::first-line {
+      color: #396048;
+      font-weight: 700;
+    }
+    body[data-game="on-the-land"] main > aside {
+      padding: 0;
+      margin: 18px 0 0;
+    }
+    body[data-game="on-the-land"] .condition {
+      padding: 0;
+      border: 0;
+    }
+    body[data-game="on-the-land"] .condition summary {
+      font: 600 13px/1.5 system-ui, sans-serif;
+      padding: 6px 0;
+      color: #485e55;
+    }
+    body[data-game="on-the-land"] main > aside :is(small.trouble, .condition small) {
+      font: 13px/1.5 system-ui, sans-serif;
+      margin: 4px 0;
+    }
+    body[data-game="on-the-land"] main > aside .trouble { color: #884628; }
+    body[data-game="on-the-land"] .choices {
+      background: #f0f1e6;
+      border-top: 1px dashed #889781;
+      margin: 14px 0 0;
+      padding: 0 14px 8px;
+      box-shadow: 1px 2px 4px #463a2012;
+      color: #3e5049;
+    }
+    body[data-game="on-the-land"] .choices .choice-title {
+      margin: 0;
+      padding: 13px 0 9px;
+      font: 650 13px/1.35 system-ui, sans-serif;
+      color: #435b4c;
+    }
+    body[data-game="on-the-land"] .choices :is(button,summary,select,label) {
+      font: 14px/1.4 system-ui, sans-serif;
+      color: #354d42;
+    }
+    body[data-game="on-the-land"] .choices :is(button,details) {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      border: 0;
+      border-top: 1px solid #435b4c21;
+    }
+    body[data-game="on-the-land"] .choices :is(button,summary) {
+      min-height: 40px;
+      padding: 10px 0;
+    }
+    body[data-game="on-the-land"] .choices details > :not(summary) {
+      padding-left: 9px;
+    }
+    body[data-game="on-the-land"] .choices small {
+      font: 12px/1.45 system-ui, sans-serif;
+      color: #56655c;
+      white-space: normal;
+    }
+    body[data-game="on-the-land"] .choices button small {
+      max-width: 45%;
+      flex-shrink: 0;
+      text-align: right;
+    }
+    body[data-game="on-the-land"] .choices button:disabled { color: #73665b; }
+    body[data-game="on-the-land"] .choices button.finish { font-weight: 600; }
+    body[data-game="on-the-land"] .choices :is(button:enabled,summary):hover { color: #883f21; }
     @media (prefers-reduced-motion: no-preference) {
       body[data-game="on-the-land"] :is(header, main > :not(.entries)) {
         transition: opacity 620ms ease-in;

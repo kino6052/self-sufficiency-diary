@@ -53,3 +53,33 @@ test('a week off and a week of chores both leave entries on every date', () => {
     )
   }
 })
+
+test('status entries record the world at that moment without consuming time or altering plans', () => {
+  const s = begin('home', 'Lake', { village: 'Alder', neighbour: 'Ola', grid: false, shop: false })
+  const report = step(s, 'status:world')
+  const entry = report.log.at(-1)
+  assert.equal(entry.kind, 'status')
+  for (const fact of ['Alder', 'Ola', 'Grid off', 'No nearby shop'])
+    assert.ok(entry.text.includes(fact), entry.text)
+  assert.deepEqual({ ...report, log: s.log, last: s.last }, s)
+  const next = run(report, ['end', 'status:overview'])
+  assert.deepEqual(next.log[1], entry)
+  assert.match(next.log.at(-1).text, /water/i)
+  assert.throws(() => step(s, 'status:unknown'))
+})
+test('all reports replay from a saved path without disclosing unchecked soil or private notes', () => {
+  const save = fresh('home', 'Lake')
+  save.path = [
+    'note:my private words',
+    'status:overview',
+    'status:house',
+    'status:land',
+    'status:world',
+    'status:progress',
+  ]
+  const s = restore(save)
+  const reports = s.log.filter((x) => x.kind === 'status')
+  assert.equal(reports.length, 5)
+  for (const entry of reports) assert.doesNotMatch(entry.text, /my private words|clay|loam|sand/i)
+  assert.deepEqual(restore(JSON.parse(JSON.stringify(save))), s)
+})

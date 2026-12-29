@@ -1,3 +1,5 @@
+import { reports } from '../simulation/status.ts'
+import { condition } from '../simulation/condition.ts'
 import { period } from '../simulation/seasons.ts'
 import { sample } from '../simulation/field.ts'
 import {
@@ -268,8 +270,8 @@ export function mount({
     feed.lastElementChild?.setAttribute('aria-live', 'polite')
     return feed
   }
-  function writeNote() {
-    const diary = panel(main, 'Write a note')
+  function writeNote(parent: Element) {
+    const diary = panel(parent, 'Write a note')
     const input = add(diary, 'textarea')
     input.placeholder = 'What do I want to remember?'
     input.setAttribute('aria-label', 'My note')
@@ -498,7 +500,11 @@ export function mount({
       c = s.cfg
     heading.textContent = date(s)
     document.title = title(s.mode) + ' · ' + date(s)
-    clock.textContent = w.temp + ' °C · ' + (w.rain ? 'rain' : 'dry') + ' · ' + s.cash + ' zł'
+    clock.textContent =
+      (practice ? w.temp + ' °C · ' + (w.rain ? 'rain' : 'dry') : 'Day ' + (s.day + 1)) +
+      ' · ' +
+      s.cash +
+      ' zł'
     if (drawer.open) drawer.close()
     pages.replaceChildren()
     main.replaceChildren()
@@ -515,19 +521,49 @@ export function mount({
           (s.day >= scenario.days ? 'Review' : 'Day ' + (s.day + 1) + ' of ' + scenario.days),
       )
 
+    const today = condition(s)
+    if (!practice) {
+      const stats = panel(
+        info,
+        'Health ' + s.health + '/5   ·   Fatigue ' + s.fatigue + '/5   ·   ' + today.weather,
+      )
+      stats.className = 'condition'
+      add(
+        stats,
+        'small',
+        (s.missed.length ? 'Last night I ran short of ' + s.missed.join(' and ') + '. ' : '') +
+          'Game health falls one point per shortage. Food, water and warmth together restore one.',
+      )
+      add(
+        stats,
+        'small',
+        (today.lost ? today.lost + ' min lost to fatigue today. ' : '') +
+          'If I stop now, tomorrow’s fatigue is ' +
+          today.tomorrow +
+          '/5. Leaving 30 min free helps.',
+      )
+      add(
+        stats,
+        'small',
+        s.water +
+          ' L water · ' +
+          stock(s) +
+          ' kg food · ' +
+          s.fuel +
+          ' fuel bundles · ' +
+          s.charge +
+          ' Wh',
+      )
+    }
     const due = [
-      s.water < c.use * c.people ? 'Low water' : '',
-      stock(s) < c.people ? 'Empty pantry' : '',
+      ...today.trouble,
       s.promise === s.day ? 'Help due' : '',
       s.due >= 0 && s.due <= s.day ? 'Return drill' : '',
       w.bill ? 'Bill tonight' : '',
-      !w.grid ? 'Grid off' : '',
-      !w.signal ? 'No signal' : '',
-      s.fuel < w.heat ? 'Low fuel' : '',
       s.beds.some((b) => b.ready) ? 'Harvest ready' : '',
       s.beds.some((b) => b.covered && b.crop && !b.ready && !b.wet) ? 'Dry under cover' : '',
     ].filter(Boolean)
-    if (due.length) add(info, 'small', due.join(' · '))
+    if (due.length) add(info, 'small', due.join(' · '), 'trouble')
     if (scenario && s.day >= scenario.days) {
       const result = panel(main, 'What changed?')
       result.open = s.day === scenario.days && !s.today.length
@@ -535,7 +571,9 @@ export function mount({
       add(result, 'p', extension!.outcome(s))
       add(result, 'p', 'The experiment is over. I can keep living here.')
     }
-    const choicesTitle = add(main, 'h2', 'What next?', 'choice-title')
+    const choices = practice ? main : add(main, 'section', '', 'choices')
+    if (!practice) choices.setAttribute('aria-label', 'Next actions')
+    const choicesTitle = add(choices, 'h2', 'What next?', 'choice-title')
     add(choicesTitle, 'small', s.left + ' min left')
     const options = actions(s),
       pick = priority(s)
@@ -545,12 +583,12 @@ export function mount({
         .join(' · ')
       button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
     }
-    if (pick) action(main, pick)
+    if (pick) action(choices, pick)
     const pending = s.intent && s.intent.due <= s.day
     if (pending) {
       if (s.intent!.due < s.day || pick?.id !== s.intent!.id)
-        add(main, 'small', 'Still on my list · ' + s.intent!.label)
-      const row = add(main, 'div', '', 'plan-links')
+        add(choices, 'small', 'Still on my list · ' + s.intent!.label)
+      const row = add(choices, 'div', '', 'plan-links')
       button(row, 'Move to tomorrow', () => act('later'))
       button(row, 'Cross it off', () => act('drop'))
     }
@@ -562,15 +600,20 @@ export function mount({
       s.mode === 'home' &&
       !s.today.includes('advice')
     )
-      action(main, consult)
+      action(choices, consult)
     if (s.today.at(-1) === 'advice' && s.reference && !s.read.includes(s.reference) && s.left >= 20)
-      button(main, 'Read the suggested page', () => act('learn:' + s.reference), '20 min')
-    const all = panel(main, 'Choose another task')
+      button(choices, 'Read the suggested page', () => act('learn:' + s.reference), '20 min')
+    if (!practice) {
+      const report = panel(choices, 'Write a status entry')
+      for (const [topic, title] of Object.entries(reports))
+        button(report, title, () => act('status:' + topic))
+    }
+    const all = panel(choices, 'Choose another task')
     for (const group of new Set(options.map((a) => a.group))) {
       const section = panel(all, group)
       for (const a of options.filter((a) => a.group === group)) action(section, a)
     }
-    const planner = panel(main, s.intent ? 'Change my plan' : 'Plan one thing')
+    const planner = panel(choices, s.intent ? 'Change my plan' : 'Plan one thing')
     if (s.intent) add(planner, 'p', date(s, s.intent.due) + ' · ' + s.intent.label)
     const forecast = options.find((a) => a.id === 'forecast')
     if (forecast) action(planner, forecast)
@@ -603,9 +646,9 @@ export function mount({
     button(row, 'Focus today', () => act('focus:' + plan.value))
     button(row, 'Leave for tomorrow', () => act('tomorrow:' + plan.value))
     if (s.intent && !pending) button(planner, 'Cross it off', () => act('drop'))
-    writeNote()
-    button(main, 'Finish today →', () => act('end'), '', 'primary')
-    const skip = panel(main, 'Plan a break or repeat chores')
+    writeNote(choices)
+    button(choices, 'Finish today →', () => act('end'), '', practice ? 'primary' : 'finish')
+    const skip = panel(choices, 'Plan a break or repeat chores')
     add(
       skip,
       'small',

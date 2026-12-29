@@ -1,3 +1,4 @@
+import { condition, lostMinutes } from './condition.ts'
 import { closeSeason } from './seasons.ts'
 import { grow } from './field.ts'
 import { note, remove, stock, weather, type State } from './state.ts'
@@ -7,6 +8,7 @@ export function close(s: State) {
     w = weather(s),
     t = s.totals
   const problems: string[] = []
+  const tonight = condition(s)
   const spare = s.left
   t.unplanned += spare
   const target = s.beds.find((b) => b.crop && !b.ready && b.wet === 0)
@@ -85,17 +87,9 @@ export function close(s: State) {
     t.grid += c.capacity - s.charge
     s.charge = c.capacity
   } else s.charge = Math.min(c.capacity, s.charge + (w.rain ? 0 : c.solar))
-  s.fatigue = Math.max(
-    0,
-    Math.min(
-      5,
-      s.fatigue +
-        (spare < 30 ? 1 : -1) +
-        (s.dirt > 4 ? 1 : 0) +
-        (served < c.people || draw < use || fire < w.heat ? 1 : 0) -
-        (s.today.includes('film') ? 2 : 0),
-    ),
-  )
+  s.fatigue = tonight.tomorrow
+  s.missed = tonight.missed
+  s.health = Math.min(5, Math.max(0, s.health + (s.missed.length ? -s.missed.length : 1)))
   s.lonely = s.today.some((id) => ['visit', 'help', 'trade', 'gift'].includes(id))
     ? 0
     : s.lonely + 1
@@ -107,7 +101,7 @@ export function close(s: State) {
   if (problems.length) note(s, problems.join(' '))
   if (w.bill) closeSeason(s, w.month, w.year)
   s.day++
-  s.left = Math.max(0, c.minutes - 15 * s.fatigue)
+  s.left = c.minutes - lostMinutes(s.fatigue, c.minutes)
   const forecast = s.forecast
   s.forecast = null
   s.today = []

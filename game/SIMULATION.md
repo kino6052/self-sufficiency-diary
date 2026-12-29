@@ -11,3 +11,11 @@ Keep one decision visible at a time. Behind it, model one property over many sea
 **One bed.** Check a persistent texture and fertility state. A compost batch needs scraps and mild days. A frame needs boards and a borrowed drill. A fitted sheet increases warmth and excludes rain. Excess water drains, warm days dry soil and saturated clay can cost growth. A shortfall in usable growth reduces harvest weight. A reserved kilogram becomes a planting lot instead of a meal. Cleared beds retain their construction, previous crop and fertility. These are relative teaching rules, not agronomic parameters.
 
 **One year.** The diary summarizes each calendar season, starting with a partial spring. The review shows independent balances. Meals count kilograms rather than nutritional adequacy. Cash received from work does not reduce recorded purchases. Material and weather inputs are fictional. The AI uses authored rules and recorded evidence. No remote language model or live climate data is used.
+
+## Daily condition
+
+Health starts at 5. Each night costs one point per unmet need among food, water and heat. Meeting all three restores one point. The range is 0–5. This indicator describes recent shortages and has no separate penalty. Fatigue already reduces the next day's time by 15 minutes per point. The diary projects fatigue if the player stops now, using the same calculation as closing the day. The projection includes the washing that accumulates overnight.
+
+## Status entries
+
+Choose **Write a status entry** to record the whole property, home supplies, beds and construction, village conditions or progress toward self-sufficiency. A report uses no minutes. Replay reconstructs the report from that point in the diary. Village conditions reflect the simulated road, weather, utilities, nearby shop and neighbour. Reports do not perform soil checks, reveal hidden pump faults or predict future events.

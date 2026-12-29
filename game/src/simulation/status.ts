@@ -1,0 +1,117 @@
+import { condition } from './condition.ts'
+import { date, stock, weather, type State } from './state.ts'
+
+export const reports = {
+  overview: 'Whole property',
+  house: 'Home & supplies',
+  land: 'Beds & building',
+  world: 'Village & weather',
+  progress: 'Self-sufficiency so far',
+}
+
+export function statusEntry(s: State, topic: string) {
+  if (s.mode !== 'home' || !Object.hasOwn(reports, topic)) throw Error('Unknown report')
+  const { village, neighbour } = s.world.settings
+  const w = weather(s),
+    c = s.cfg,
+    t = s.totals,
+    now = condition(s)
+  const food = stock(s)
+  const planted = s.beds.filter((b) => b.crop)
+  const commitments = [
+    s.promise >= 0 ? 'Help ' + neighbour + ' on ' + date(s, s.promise) + '.' : '',
+    s.due >= 0 ? 'Drill due ' + date(s, s.due) + '.' : '',
+    s.intent ? 'My plan · ' + s.intent.label + ' (' + date(s, s.intent.due) + ').' : '',
+  ].filter(Boolean)
+  const issues = [
+    ...now.trouble,
+    ...(s.diagnosed ? ['Pump needs service'] : []),
+    ...(s.arrears ? [s.arrears + ' zł overdue'] : []),
+  ]
+  const balances = food + ' kg food · ' + s.water + ' L water · ' + s.fuel + ' fuel bundles'
+  const lines: string[] = []
+  switch (topic) {
+    case 'overview':
+      lines.push(
+        village + ' · ' + now.weather + ' · ' + s.cash + ' zł',
+        balances,
+        planted.length +
+          ' of ' +
+          s.beds.length +
+          ' beds planted · ' +
+          planted.filter((b) => b.ready).length +
+          ' ready to harvest',
+        issues.join(' · ') || 'No immediate problems recorded.',
+        ...commitments,
+      )
+      break
+    case 'house':
+      lines.push(
+        balances,
+        'Tonight I need ' +
+          c.people +
+          ' kg food, ' +
+          c.people * c.use +
+          ' L water and ' +
+          w.heat +
+          ' fuel bundles.',
+        (c.well ? 'Pump runs left · ' + s.pump : 'No well') +
+          ' · ' +
+          s.charge +
+          '/' +
+          c.capacity +
+          ' Wh stored',
+        'Health ' + s.health + '/5 · fatigue ' + s.fatigue + '/5 · ' + s.left + ' min left',
+        ...issues,
+      )
+      break
+    case 'land':
+      for (const [i, b] of s.beds.entries()) {
+        lines.push(
+          [
+            'Bed ' + (i + 1),
+            b.crop
+              ? b.crop + ' · ' + (b.ready ? 'ready to lift' : b.wet ? 'damp' : 'dry')
+              : b.cleared
+                ? 'cleared'
+                : 'uncleared',
+            b.covered ? 'covered' : b.framed ? 'frame up' : '',
+            b.crop && b.cause ? b.cause : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        )
+      }
+      lines.push(
+        s.compost + ' compost · ' + s.boards + ' boards · ' + s.parts + ' spares',
+        (s.shed ? 'Food store built' : 'No food store') +
+          ' · ' +
+          (s.insulated ? 'sealed house' : c.house ? 'draughty house' : 'no house'),
+      )
+      break
+    case 'world':
+      lines.push(
+        village + ' · ' + c.region + ' · ' + now.weather,
+        (w.muddy ? 'Muddy road' : 'Clear road') + ' · ' + w.trip + ' min round trip',
+        (w.grid ? 'Grid on' : 'Grid off') +
+          ' · ' +
+          (w.signal ? 'cell signal' : 'no signal') +
+          ' · ' +
+          (c.shop ? 'shop nearby' : 'No nearby shop'),
+        neighbour + (w.available ? ' is free today.' : ' is away today.'),
+        ...commitments,
+      )
+      break
+    case 'progress':
+      lines.push(
+        t.meals
+          ? 'I grew ' + t.home + ' of the ' + t.meals + ' kg we ate.'
+          : 'No meals recorded yet.',
+        t.bought + ' kg bought · ' + t.received + ' kg received · ' + t.short + ' kg short',
+        t.drawn + ' L pumped · ' + t.rain + ' L rain collected · ' + t.delivered + ' L delivered',
+        t.grid + ' Wh from the grid · ' + t.earned + ' zł earned',
+        t.spent + ' zł in purchases · ' + t.paid + ' zł in bills · ' + s.arrears + ' zł overdue',
+      )
+  }
+  return [reports[topic as keyof typeof reports], ...lines].join('\n')
+}
