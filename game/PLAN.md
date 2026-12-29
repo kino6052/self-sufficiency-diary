@@ -15,5 +15,5 @@ Start each increment with a failing scenario. End with a playable offline build 
 1. **Playable baseline** — The continuous diary already supports the three loops above, with simplified weather, growth and costs.
 2. **Independent release** — Compile from `game/src/main.ts` to `dist/index.html`. Verify an identical build with the entire practice directory absent.
 3. **Diary feedback** — Show the newest entry before revealing choices. Verify save replay, skipping, reduced motion and that practice remains instant.
-4. **Next · multi-day construction** — Start a storage project, return the borrowed drill and finish by hand on another day. Test that materials are paid once and food benefits only after completion.
-5. **Later · winter comparison** — Compare storage, spoilage and outside purchases across two runs of the same winter. Explain the difference in a diary review.
+4. **Playable · multi-day construction** — Start a storage project, return the borrowed drill and finish by hand on another day. Test that materials are paid once and food benefits only after completion.
+5. **Next · winter comparison** — Compare storage, spoilage and outside purchases across two runs of the same winter. Explain the difference in a diary review.

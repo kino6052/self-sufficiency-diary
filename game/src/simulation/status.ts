@@ -18,6 +18,11 @@ export function statusEntry(s: State, topic: string) {
     now = condition(s)
   const food = stock(s)
   const planted = s.beds.filter((b) => b.crop)
+  const store = s.storeLeft
+    ? 'Store frame up · ' + s.storeLeft + ' min left by hand'
+    : s.shed
+      ? 'Food store built'
+      : 'No food store'
   const commitments = [
     s.promise >= 0 ? 'Help ' + neighbour + ' on ' + date(s, s.promise) + '.' : '',
     s.due >= 0 ? 'Drill due ' + date(s, s.due) + '.' : '',
@@ -41,6 +46,7 @@ export function statusEntry(s: State, topic: string) {
           ' beds planted · ' +
           planted.filter((b) => b.ready).length +
           ' ready to harvest',
+        store,
         issues.join(' · ') || 'No immediate problems recorded.',
         ...commitments,
       )
@@ -84,9 +90,7 @@ export function statusEntry(s: State, topic: string) {
       }
       lines.push(
         s.compost + ' compost · ' + s.boards + ' boards · ' + s.parts + ' spares',
-        (s.shed ? 'Food store built' : 'No food store') +
-          ' · ' +
-          (s.insulated ? 'sealed house' : c.house ? 'draughty house' : 'no house'),
+        store + ' · ' + (s.insulated ? 'sealed house' : c.house ? 'draughty house' : 'no house'),
       )
       break
     case 'world':

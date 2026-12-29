@@ -24,6 +24,12 @@ export function advice(s: State) {
   } else if (s.fuel < w.heat) {
     id = 'heat'
     text = 'Tonight needs ' + w.heat + ' bundles. You have ' + s.fuel + '.'
+  } else if (s.storeLeft) {
+    id = 'storage'
+    text =
+      'The store needs ' +
+      s.storeLeft +
+      ' min by hand. Finish before putting away new roots or beans. The drill can go back.'
   } else if (!w.grid) {
     id = 'power'
     text =

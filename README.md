@@ -24,3 +24,9 @@ New entries appear word by word. Tap the diary or press Escape to finish immedia
 The game builds from `game/`, `shared/` and `scripts/`. Practice can reuse household rules. Only practice loads experiment setups. The two save formats are kept separate. Compiled modules stay in `.build/`. When upgrading from the old flat build, the first build preserves the old dist directory under `.build/previous-*/dist/`.
 
 The handwriting uses [Caveat](shared/assets/caveat/OFL.txt).
+
+## Try a project
+
+Under **Choose another task → House & tools**, order boards, receive the delivery and borrow a drill. Frame the store, return the drill and finish by hand later. Check **Write a status entry → Beds & building** for progress.
+
+Under **Notebook → Debug mode**, open a separate debug copy. Use the **Debug** button to inspect the simulation, see action costs and blockers, or edit selected resources. Edits are recorded in the copy and bypass normal accounting. The copy skips writing animations. Switch back to your original diary with the saved diaries selector.

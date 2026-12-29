@@ -1,3 +1,4 @@
+import { debugChange } from './debug.ts'
 import { statusEntry } from './status.ts'
 import { schedule, sameTask, reminder } from './plans.ts'
 import { learn } from './school.ts'
@@ -31,6 +32,7 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('debug:')) return debugChange(s, id)
   if (id.startsWith('status:')) {
     note(s, statusEntry(s, id.slice(7)), { kind: 'status' })
     return
@@ -210,6 +212,8 @@ export function priority(s: State) {
     s.diagnosed && !s.parts ? 'part' : '',
     s.today.some((id) => id.startsWith('frame:')) ? 'cover:' : '',
     s.drill && !s.shed ? 'build' : '',
+    s.drill && s.storeLeft ? 'return' : '',
+    s.drill && !s.storeLeft ? 'store:frame' : '',
     s.drill && s.shed ? 'return' : '',
     s.order >= 0 ? 'door' : '',
     s.order >= 0 ? 'collect' : '',
@@ -227,6 +231,7 @@ export function priority(s: State) {
     s.beds.some((b) => b.ready) ? 'lift:' : '',
     s.beds.some((b) => b.crop && !b.wet) ? 'irrigate' : '',
     s.fatigue > 1 ? 'film' : '',
+    s.storeLeft ? 'store:work' : '',
     w.window ? 'plant:' : '',
     w.window ? 'clear' : '',
     s.lonely > 4 ? 'visit' : '',

@@ -1,3 +1,4 @@
+import { debugFields } from '../simulation/debug.ts'
 import { reports } from '../simulation/status.ts'
 import { condition } from '../simulation/condition.ts'
 import { period } from '../simulation/seasons.ts'
@@ -286,6 +287,51 @@ export function mount({
       save()
     }
   }
+  function debugPanel() {
+    const box = panel(pages, 'Debug mode')
+    if (!s.debug) {
+      add(box, 'small', 'Try changes in a separate save. Your diary stays here.')
+      button(box, 'Open a debug copy', () => {
+        const copy = structuredClone(slot())
+        copy.path.push('debug:start')
+        load(copy)
+      })
+      return
+    }
+    box.open = true
+    add(box, 'small', 'Debug copy · Switch diaries above to leave. Edits bypass normal costs.')
+    const fields = debugFields(s)
+    const select = add(box, 'select')
+    select.setAttribute('aria-label', 'Debug field')
+    for (const [key, [label]] of Object.entries(fields)) add(select, 'option', label).value = key
+    const value = add(box, 'input')
+    value.setAttribute('aria-label', 'Debug value')
+    value.type = 'number'
+    value.min = '0'
+    value.required = true
+    function refresh() {
+      const k = select.value as keyof typeof fields
+      value.max = String(fields[k][1])
+      value.value = String(s[k])
+    }
+    select.onchange = refresh
+    refresh()
+    button(box, 'Apply change', () => {
+      if (value.reportValidity()) act('debug:' + select.value + ':' + value.valueAsNumber)
+    })
+    const states = panel(box, 'Inspect simulation')
+    const raw = add(states, 'pre')
+    const { log, last, ...snapshot } = s
+    raw.textContent = JSON.stringify({ ...snapshot, weather: weather(s) }, null, 2)
+    const tasks = panel(box, 'Action costs & blockers')
+    for (const a of actions(s)) {
+      add(
+        tasks,
+        'small',
+        [a.id, a.min + ' min', a.cost + ' zł', a.wh + ' Wh', a.block].filter(Boolean).join(' · '),
+      )
+    }
+  }
   function notebook() {
     const report = panel(pages, 'Review & export')
     for (const line of review(s)) add(report, 'p', line)
@@ -490,6 +536,7 @@ export function mount({
           i +
             1 +
             ' · ' +
+            (x.path.includes('debug:start') ? 'DEBUG · ' : '') +
             x.config.player +
             ' · ' +
             (x.mode === 'home' ? x.config.village : title(x.mode)),
@@ -498,6 +545,7 @@ export function mount({
     menu.selectedIndex = index
     const w = weather(s),
       c = s.cfg
+    document.querySelector('#contents')!.textContent = s.debug ? '☰ Debug' : '☰ Notebook'
     heading.textContent = date(s)
     document.title = title(s.mode) + ' · ' + date(s)
     clock.textContent =
@@ -560,6 +608,7 @@ export function mount({
       s.promise === s.day ? 'Help due' : '',
       s.due >= 0 && s.due <= s.day ? 'Return drill' : '',
       w.bill ? 'Bill tonight' : '',
+      s.storeLeft ? 'Food store · ' + s.storeLeft + ' min left' : '',
       s.beds.some((b) => b.ready) ? 'Harvest ready' : '',
       s.beds.some((b) => b.covered && b.crop && !b.ready && !b.wet) ? 'Dry under cover' : '',
     ].filter(Boolean)
@@ -584,6 +633,10 @@ export function mount({
       button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
     }
     if (pick) action(choices, pick)
+    if (s.storeLeft) {
+      const work = options.find((a) => a.id === 'store:work')
+      if (work && pick?.id !== work.id) action(choices, work)
+    }
     const pending = s.intent && s.intent.due <= s.day
     if (pending) {
       if (s.intent!.due < s.day || pick?.id !== s.intent!.id)
@@ -659,6 +712,7 @@ export function mount({
       button(skip, 'Work ahead until a decision', () => act('until'), 'up to 30 days')
     button(skip, 'Repeat for seven days', () => act('routine7'))
     button(skip, 'Take seven days off', () => act('week'))
+    if (!practice) debugPanel()
     balances()
     notebook()
     school()
@@ -703,7 +757,7 @@ export function mount({
     latestButton.textContent = date(s) + ' ↓'
     latestButton.onclick = jump
     jump()
-    if (written) writeEntry?.(feed.lastElementChild!)
+    if (written && !s.debug) writeEntry?.(feed.lastElementChild!)
   }
   menu.onchange = () => {
     const next = menu.selectedIndex

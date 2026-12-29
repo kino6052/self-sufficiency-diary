@@ -553,20 +553,71 @@ export function choices(s: State) {
       s.due = -1
       return 'Back in ' + n + '’s hands.'
     })
-  if (!s.shed)
+  function finishStore() {
+    s.shed = true
+    if (s.intent?.id === 'build' || s.intent?.id === 'store:frame') s.intent = null
+    return 'The store is finished. New root and bean lots keep longer. Existing lots keep their dates.'
+  }
+  if (!s.shed && !s.storeLeft) {
+    const need = !s.drill
+      ? 'Borrow a drill'
+      : s.boards < c.storeBoards
+        ? 'Need ' + c.storeBoards + ' boards'
+        : ''
     add(
       'build',
-      'Build a store · 4 boards',
-      110,
+      'Build a store · ' + c.storeBoards + ' boards',
+      c.storeFrameMin + c.storeHandMin,
       () => {
-        s.shed = true
-        s.boards -= 4
-        return 'Future root and bean lots get more storage time. Existing lots keep their dates.'
+        s.boards -= c.storeBoards
+        return finishStore()
       },
-      !s.drill ? 'Borrow a drill' : s.boards < 4 ? 'Need 4 boards' : '',
+      need,
       0,
-      50,
+      c.storeWh,
     )
+    if (s.mode === 'home')
+      add(
+        'store:frame',
+        'Frame the store · ' + c.storeBoards + ' boards',
+        c.storeFrameMin,
+        () => {
+          s.boards -= c.storeBoards
+          s.storeLeft = c.storeHandMin
+          if (s.intent?.id === 'build') {
+            const min = Math.min(c.storeSession, s.storeLeft)
+            s.intent = {
+              ...s.intent,
+              id: 'store:work',
+              label: min === s.storeLeft ? 'Finish the food store' : 'Work on the store by hand',
+              min,
+              wh: 0,
+            }
+          }
+          return (
+            'The frame stands. I can return the drill now. Still ' +
+            s.storeLeft +
+            ' min by hand before food keeps longer.'
+          )
+        },
+        need,
+        0,
+        c.storeWh,
+      )
+  } else if (s.storeLeft) {
+    const chunk = Math.min(c.storeSession, s.storeLeft)
+    add(
+      'store:work',
+      chunk === s.storeLeft ? 'Finish the food store' : 'Work on the store by hand',
+      chunk,
+      () => {
+        s.storeLeft -= chunk
+        return s.storeLeft
+          ? 'I worked on the store. ' + s.storeLeft + ' min left. Food still keeps as before.'
+          : finishStore()
+      },
+    )
+  }
   group = 'Neighbours & evenings'
   if (s.promise < 0 && !once('help'))
     add(
