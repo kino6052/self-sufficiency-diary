@@ -2,7 +2,17 @@
 
 Keep one decision visible at a time. Behind it, model one property over many seasons. A player taking a week off must return to the same world they would see after seven days of choosing rest.
 
-## What runs today
+## The continuous game
+
+`dist/on-the-land.html` runs a household in `src/home`. Decisions append dated entries. The game replays a versioned seed, resolved configuration and actions. Private writing is chronological and excluded from AI evidence. A separate practice build uses the same daily rules with twelve constrained starts. It cannot import a game save.
+
+**One day.** A seeded weather roll, availability and utility interruptions precede decisions. Actions reserve minutes, cash and energy immediately. At closing, the optional valve leaves the house allowance in the tank. Meals, water, heat, washing, commitments and bills settle before crop growth, rain collection and charging. Tomorrow’s usable time reflects fatigue. Repeated chores call the same actions. Seven days off close the same seven days without work.
+
+**One bed.** Check a persistent texture and fertility state. A compost batch needs scraps and mild days. A frame needs boards and a borrowed drill. A fitted sheet increases warmth and excludes rain. Excess water drains, warm days dry soil and saturated clay can cost growth. A shortfall in usable growth reduces harvest weight. A reserved kilogram becomes a planting lot instead of a meal. Cleared beds retain their construction, previous crop and fertility. These are relative teaching rules, not agronomic parameters.
+
+**One year.** The diary summarizes each calendar season, starting with a partial spring. The review shows independent balances. Meals count kilograms rather than nutritional adequacy. Cash received from work does not reduce recorded purchases. Material and weather inputs are fictional. The AI uses authored rules and recorded evidence. No remote language model or live climate data is used.
+
+## Separate garden practice
 
 The four garden chapters in `src/garden` share a deterministic run. Enter through soil to keep decisions through the following spring, or open a later chapter with its own initial conditions. The UI records the resolved settings, choices and private note under a versioned key per starting chapter and preset. Replay calculates outcomes. No machine clock or network service supplies game state.
 

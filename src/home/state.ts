@@ -440,8 +440,18 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     priority: '',
     today: [] as string[],
     last: first,
-    log: [{ day: 0, text: first }],
+    log: [{ day: 0, text: first, kind: 'morning' }] as Entry[],
     totals: totals(),
+    seasonStart: totals(),
+    seasons: [] as {
+      name: string
+      from: number
+      to: number
+      stats: ReturnType<typeof totals>
+      cash: number
+      stock: number
+      due: number
+    }[],
     years: [] as { day: number; stats: ReturnType<typeof totals> }[],
     answers: [] as string[],
     read: [] as string[],
@@ -506,9 +516,21 @@ export function weather(s: State) {
 export function stock(s: State) {
   return s.food.reduce((n, x) => n + x.kg, 0)
 }
-export function note(s: State, text: string) {
+export type Entry = {
+  day: number
+  text: string
+  kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season'
+  minutes?: number
+  cash?: number
+  wh?: number
+}
+export function note(
+  s: State,
+  text: string,
+  fields: Omit<Entry, 'day' | 'text'> = { kind: 'event' },
+) {
   s.last = text
-  s.log.push({ day: s.day, text })
+  s.log.push({ day: s.day, text, ...fields })
 }
 export function put(s: State, crop: Crop, kg: number, source: Food['source'], lot: string) {
   const amount = Math.min(kg, s.cfg.storage - stock(s))

@@ -7,5 +7,5 @@ export function learn(s: State, id: string) {
   s.left -= 20
   s.totals.study += 20
   s.read.push(item.id)
-  note(s, 'I read “' + item.title + '”. ' + item.steps[0])
+  note(s, 'I read “' + item.title + '”. ' + item.steps[0], { kind: 'action', minutes: 20 })
 }

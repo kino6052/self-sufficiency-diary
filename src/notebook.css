@@ -537,3 +537,131 @@
     padding: 4px 0;
   }
 }
+@media screen {
+  [data-sheet='household'] .entries {
+    margin: 0 0 6px;
+  }
+  [data-sheet='household'] .entry {
+    margin: 0 0 10px;
+    padding: 0;
+    border: none;
+    max-width: none;
+  }
+  [data-sheet='household'] .entry h2 {
+    font-size: 25px;
+    color: var(--pen);
+    margin: 14px 0 6px;
+  }
+  [data-sheet='household'] .entry p {
+    white-space: pre-wrap;
+    margin: 0;
+    line-height: 32px;
+  }
+  [data-sheet='household'] .entry small {
+    font-size: 18px;
+    color: var(--faded);
+    line-height: 22px;
+  }
+  [data-sheet='household'] .entry.private {
+    color: #396048;
+    margin-left: 12px;
+    transform: rotate(-0.35deg);
+  }
+  [data-sheet='household'] .entry.ai {
+    margin-left: 10px;
+    border-left: 2px solid #88a393;
+    padding-left: 12px;
+  }
+  [data-sheet='household'] .entry.event {
+    color: #77543c;
+  }
+  [data-sheet='household'] .choice-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 24px;
+    color: var(--pen);
+    margin: 10px 0 0;
+  }
+  [data-sheet='household'] .choice-title small {
+    color: var(--faded);
+    font-size: 19px;
+  }
+  [data-sheet='household'] .earlier {
+    color: var(--faded);
+    font-size: 19px;
+    padding: 4px 0;
+  }
+  [data-sheet='household'] button[hidden] {
+    display: none;
+  }
+  [data-sheet='household'] main > aside:empty {
+    display: none;
+  }
+}
+@media screen {
+  [data-sheet='household'] header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--page);
+    box-shadow: 0 1px var(--rule);
+  }
+  [data-sheet='household'] header button {
+    padding: 6px 0;
+    border: 0;
+    font-size: 21px;
+    color: var(--pen);
+    width: auto;
+  }
+  [data-sheet='household'] #drawer {
+    width: min(93vw, 620px);
+    height: auto;
+    max-height: 92dvh;
+    color: var(--ink);
+    background: var(--page);
+    padding: 10px 20px 18px;
+    font: 500 22px/1.35 var(--script);
+  }
+  [data-sheet='household'] #drawer::backdrop {
+    background: #26372980;
+  }
+  [data-sheet='household'] #drawer button {
+    height: auto;
+  }
+  [data-sheet='household'] #back {
+    position: sticky;
+    top: -10px;
+    background: var(--page);
+    z-index: 1;
+    color: var(--pen);
+    border: 0;
+  }
+  [data-sheet='household'] #drawer select,
+  [data-sheet='household'] #drawer input {
+    max-width: 100%;
+    font: inherit;
+  }
+  [data-sheet='household'] #drawer summary {
+    color: var(--pen);
+  }
+  [data-sheet='household'] #drawer details {
+    margin: 0;
+  }
+  [data-sheet='household'] #drawer form input {
+    max-width: 46%;
+  }
+  [data-sheet='household'] #drawer > select {
+    margin: 5px 0 16px;
+  }
+}
+@media screen {
+  [data-sheet='household'] .entry.season {
+    color: var(--pen);
+    border-block: 1px dashed #a4ad9e;
+    padding: 9px 0;
+  }
+  [data-sheet='household'] .entries article.entry h1 {
+    margin-bottom: 2px;
+  }
+}

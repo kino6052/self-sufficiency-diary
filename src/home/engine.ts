@@ -18,10 +18,22 @@ function perform(s: State, a: Action) {
   if (a.group === 'Study & AI') t.study += a.min
   else if (!['film', 'read', 'visit'].includes(a.id)) t.work += a.min
   s.today.push(a.id)
+  const prior = s.cash + a.cost
   const result = a.work()
-  note(s, result)
+  note(s, result, {
+    kind: ['ask', 'advice'].includes(a.id) ? 'ai' : 'action',
+    minutes: a.min,
+    cash: s.cash - prior,
+    wh: a.wh,
+  })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('note:')) {
+    const text = id.slice(5).trim()
+    if (!text || text.length > 4000) throw Error('Empty or oversized note')
+    note(s, text, { kind: 'private' })
+    return
+  }
   if (id.startsWith('learn:')) {
     learn(s, id)
     return
@@ -35,9 +47,20 @@ function apply(s: State, id: string) {
     return
   }
   if (id === 'routine') {
-    for (const key of ['help', 'return', 'pump', 'wash', 'irrigate', 'shop:potato', 'wood']) {
+    for (const key of [
+      'help',
+      'return',
+      'inspect',
+      'fix',
+      'pump',
+      'wash',
+      'irrigate',
+      'shop:potato',
+      'wood',
+    ]) {
       if (key === 'pump' && s.water >= s.cfg.use * s.cfg.people + s.cfg.wash + s.cfg.bedWater)
         continue
+      if (key === 'fix' && !s.diagnosed) continue
       if (key === 'wash' && s.dirt < 3) continue
       if (key === 'irrigate' && s.valve > 0) continue
       if (key === 'irrigate' && !s.beds.some((b) => b.crop && !b.ready && b.wet < 1)) continue
@@ -47,6 +70,23 @@ function apply(s: State, id: string) {
       if (a) perform(s, a)
     }
     close(s)
+    return
+  }
+  if (id === 'until') {
+    for (let days = 0; days < 30; days++) {
+      if (s.beds.some((b) => b.ready)) break
+      apply(s, 'routine')
+      if (
+        s.promise === s.day ||
+        s.due === s.day ||
+        s.arrears ||
+        s.water < s.cfg.use * s.cfg.people ||
+        stock(s) < s.cfg.people ||
+        weather(s).day === 1 ||
+        s.diagnosed
+      )
+        break
+    }
     return
   }
   if (id === 'routine7') {

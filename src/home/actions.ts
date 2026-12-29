@@ -382,17 +382,18 @@ export function choices(s: State) {
     })
   const room = c.storage - stock(s)
   for (const crop of crops) {
-    const kg = Math.min(room, 7 * c.people)
+    const price = crop === 'potato' ? c.foodPrice : foods[crop].price
+    const kg = Math.min(room, 7 * c.people, price ? Math.floor(s.cash / price) : room)
     add(
       'shop:' + crop,
-      'Buy ' + kg + ' kg · ' + crop,
+      kg ? 'Buy ' + kg + ' kg · ' + crop : 'Buy ' + crop,
       w.trip,
       () => {
         t.bought += put(s, crop, kg, 'shop', 'receipt-' + s.day)
         return kg + ' kg of ' + crop + ' went into the pantry.'
       },
-      shop || (!kg && 'No room'),
-      kg * (crop === 'potato' ? c.foodPrice : foods[crop].price),
+      shop || (!room ? 'No room' : !kg && 'Need ' + price + ' zł/kg'),
+      kg * price,
     )
   }
   if (stock(s))

@@ -1,8 +1,21 @@
 # On the land
 
-An offline, first-person diary about learning to live on a small property in eastern Poland. Start with a kitchen question. How many potatoes did I actually use?
+An offline, first-person diary about learning to live on a small property in eastern Poland.
 
-[Living design and implementation plan](SPEC.md)
+## Play one household
+
+With Node.js 24, run `npm ci` and `npm run build`. Open **`dist/on-the-land.html`**. This is the complete standalone game file. It runs offline, including the authored AI replies and 48 readings.
+
+Read the latest diary entries and choose what happens next. **Write a note** adds your own words in sequence. **Choose another task** opens all actions and their costs. Try a soil check, clear one bed, plant and see what happens after rain. **Plan a break or repeat chores** advances time. **Notebook** holds the household balances, field guide, map, reviews, saves and starting settings. Use **Review & export** to take a playable save to another device.
+
+The game starts on 17 April with one adult in a fictional village. The growing, utility and cost estimates are teaching assumptions. They are not local forecasts or care instructions.
+
+## Practice separately
+
+Open **`dist/guide.html`** for the reference guide and sandbox collection. The last twelve experiments are also available in `dist/experiments.html`. Their saves and supplies stay separate from the continuous game. Earlier standalone pages described below are practice tools.
+
+[Playable increments](PLAN.md) · [Living design](SPEC.md) · [Simulation rules](SIMULATION.md)
+
 The handwritten pages use [Caveat](https://github.com/google/fonts/tree/main/ofl/caveat), bundled under the [SIL Open Font License](assets/caveat/OFL.txt). Edit `src/notebook.css` and rebuild to change the paper and ink across all offline pages.
 
 
@@ -46,7 +59,7 @@ Check a receipt, weigh the contents of the cupboard, take time off, then choose 
 
 Write a failing example for a decision first. Run `node --test --test-name-pattern=receipt tests/diary.test.js` for a focused check. Use `npm run build` for a typed browser build. Before pushing, run `npm run check` for all regressions and the build, then smoke-test the offline file including reload.
 
-The public simulation functions are in [src/diary.ts](src/diary.ts). Try them without a browser from the project directory.
+The household uses [state](src/home/state.ts) and [actions](src/home/engine.ts). The original receipt exercise uses [src/diary.ts](src/diary.ts). Try them without a browser from the project directory.
 
 ```sh
 node --input-type=module -e "import {start,choose} from './src/diary.ts'; console.log(['cupboard','receipt','estimate'].reduce(choose,start()))"

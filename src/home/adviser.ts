@@ -47,5 +47,5 @@ export function advice(s: State) {
       ' May.'
   }
   const l = lessons.find((l) => l.id === id)!
-  return { id, text: text + ' See “' + l.title + '” · p. ' + l.pages[0] + '.' }
+  return { id, text: text + ' Guide · p. ' + l.pages[0] + '.' }
 }

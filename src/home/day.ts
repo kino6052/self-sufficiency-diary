@@ -1,3 +1,4 @@
+import { closeSeason } from './seasons.ts'
 import { grow } from './field.ts'
 import { note, remove, stock, weather, type State } from './state.ts'
 
@@ -102,8 +103,9 @@ export function close(s: State) {
     s.desk.model = 'maintenance'
     problems.push('The local model failed its monthly check.')
   }
-  if (!s.today.length) note(s, 'I left the day open.')
+  if (spare === c.minutes) note(s, 'I left the day open.')
   if (problems.length) note(s, problems.join(' '))
+  if (w.bill) closeSeason(s, w.month, w.year)
   s.day++
   s.left = Math.max(0, c.minutes - 15 * s.fatigue)
   s.today = []
@@ -115,13 +117,34 @@ export function close(s: State) {
   t.spoiled += spoiled
   if (spoiled) note(s, spoiled + ' kg left the pantry as waste.')
   if (s.day % 365 === 0) s.years.push({ day: s.day, stats: { ...t } })
-  s.last =
-    [...problems, spoiled ? spoiled + ' kg spoiled.' : ''].filter(Boolean).slice(0, 2).join(' ') ||
-    (s.fatigue >= 3
-      ? 'I’m moving slowly. Can I leave this afternoon free?'
-      : s.lonely >= 5
-        ? 'It’s been ' + s.lonely + ' days since I spent time with someone.'
-        : spare >= 60
-          ? 'I had a little room to breathe yesterday.'
-          : 'Another morning. I want to choose one thing.')
+  const next = weather(s)
+  const dry = s.beds.find((b) => b.crop && !b.ready && !b.wet)
+  const message =
+    s.promise === s.day
+      ? 'I promised ' + s.world.settings.neighbour + ' some time today.'
+      : s.due === s.day
+        ? 'I still have the drill. It’s due back today.'
+        : s.water < c.people * c.use
+          ? 'Just ' + s.water + ' L left. I need ' + c.people * c.use + ' L tonight.'
+          : stock(s) < c.people
+            ? 'There isn’t enough in the pantry for today.'
+            : s.beds.some((b) => b.ready)
+              ? 'I have a crop waiting. Is there room in the pantry?'
+              : dry
+                ? 'The ' +
+                  dry.crop +
+                  ' bed has dried out.' +
+                  (dry.covered ? ' Rain can’t get through the cover.' : '')
+                : s.fatigue >= 3
+                  ? 'I’m moving slowly. Can I leave this afternoon free?'
+                  : s.lonely >= 5
+                    ? 'It’s been ' + s.lonely + ' days since I spent time with someone.'
+                    : next.bill
+                      ? 'The ' + c.bill + ' zł bill is due tonight.'
+                      : next.rain
+                        ? 'Rain on the roof. I’ll check what the tank can hold.'
+                        : next.heat
+                          ? 'I’ll need ' + next.heat + ' bundles tonight. I have ' + s.fuel + '.'
+                          : 'A quiet morning. ' + stock(s) + ' kg in the pantry.'
+  note(s, message, { kind: 'morning' })
 }

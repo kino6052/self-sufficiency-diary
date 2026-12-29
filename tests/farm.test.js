@@ -85,3 +85,51 @@ test('kitchen scraps only improve the soil after time in the compost pile', () =
   assert.ok(can(q, 'amend:0'))
   assert.equal(q.compost, 1)
 })
+test('a household plants from its saved lot after winter and can recover from an overdue bill', () => {
+  const cfg = {
+    bill: 30,
+    cash: 0,
+    pay: 500,
+    signalLoss: 0,
+    minutes: 550,
+    cropDays: 10,
+    wear: 4,
+    foodPrice: 1,
+    parts: 10,
+  }
+  const s = setup(cfg)
+  const fall = run(s, [
+    ...plant,
+    ...Array(10).fill('routine'),
+    'keep:0',
+    ...Array(4).fill('routine'),
+  ])
+  assert.equal(fall.arrears, 30)
+  assert.ok(fall.totals.harvest)
+  const lot = fall.seedLots.potato
+  const paid = run(fall, ['work', 'end'])
+  assert.equal(paid.arrears, 0)
+  const winter = run(paid, Array(35).fill('routine7'))
+  const spring = run(winter, Array(15).fill('routine7'))
+  const second = run(spring, ['clear', 'plant:potato'])
+  assert.equal(second.beds[0].lot, lot)
+  assert.equal(second.beds[0].previous, 'potato')
+  assert.equal(second.day, 365)
+  assert.equal(second.seasons.length, 4)
+  assert.ok(second.totals.repairs > 0)
+  assert.ok(second.totals.drawn > cfg.wear * s.cfg.pumpL)
+})
+test('working ahead stops for a ripe bed and never discards the decision', () => {
+  const s = run(setup({ cropDays: 3 }), plant)
+  const advanced = step(s, 'until')
+  assert.equal(advanced.day, 3)
+  assert.ok(can(advanced, 'lift:0'))
+  assert.deepEqual(advanced, run(s, ['routine', 'routine', 'routine']))
+})
+test('a tight budget still buys an affordable part of the basket', () => {
+  const s = setup({ cash: 16, groceries: 0, foodPrice: 3 })
+  const p = step(s, 'shop:potato')
+  assert.equal(stock(p), 5)
+  assert.equal(p.cash, 1)
+  assert.ok(!can(p, 'shop:potato'))
+})

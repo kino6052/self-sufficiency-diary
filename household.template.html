@@ -191,7 +191,13 @@
     }
   </style>
   <body data-game="STUDY_GAME">
-    <header>On the land<select aria-label="Saved diaries"></select></header>
+    <header><button id="contents">☰ Notebook</button><button id="latest">Today ↓</button></header>
+    <dialog id="drawer">
+      <button id="back">← Back to diary</button>
+      <select aria-label="Saved diaries"></select>
+      <div id="pages"></div>
+      <footer><span id="status"></span><button id="reset">Fresh copy</button></footer>
+    </dialog>
     <div class="line">
       <div>
         <h1>My diary</h1>
@@ -220,7 +226,6 @@
       </svg>
     </div>
     <main></main>
-    <footer><span id="status"></span><button id="reset">Fresh copy</button></footer>
     <script type="module">
       /* app */
     </script>

@@ -1,3 +1,4 @@
+import { period } from './seasons.ts'
 import { sample } from './field.ts'
 import {
   date,
@@ -17,8 +18,14 @@ import { lessons } from './school.ts'
 import { fresh, restore, type Save } from './saves.ts'
 import { landscape } from '../world/map.ts'
 const main = document.querySelector('main')!
+const drawer = document.querySelector('dialog')!
+const pages = document.querySelector('#pages')!
+document.querySelector<HTMLButtonElement>('#contents')!.onclick = () => drawer.showModal()
+document.querySelector<HTMLButtonElement>('#back')!.onclick = () => drawer.close()
 const menu = document.querySelector('select')!
 const heading = document.querySelector('h1')!
+const todayHeader = heading.closest('.line')!
+const clock = document.querySelector('#time')!
 const status = document.querySelector('#status')!
 const practice = document.body.dataset.game === 'experiments'
 const family = practice ? 'practice' : 'game'
@@ -71,8 +78,12 @@ function load(save: Save) {
   render()
 }
 function act(id: string) {
-  s = step(s, id)
-  slot().path.push(id)
+  const text = slot().notes[s.day]?.trim()
+  const ids = text && !id.startsWith('note:') ? ['note:' + text, id] : [id]
+  const day = s.day
+  s = ids.reduce(step, s)
+  delete slot().notes[day]
+  slot().path.push(...ids)
   render()
 }
 function download(name: string, text: string) {
@@ -86,7 +97,7 @@ function history() {
   const lines = new Map<number, string[]>()
   for (const item of s.log) {
     if (!lines.has(item.day)) lines.set(item.day, [])
-    lines.get(item.day)!.push(item.text)
+    lines.get(item.day)!.push((item.kind === 'private' ? 'My note · ' : '') + item.text)
   }
   for (const [k, v] of Object.entries(slot().notes))
     if (v) {
@@ -97,7 +108,7 @@ function history() {
   return [...lines].sort(([a], [b]) => b - a)
 }
 function setup() {
-  const box = panel(main, practice ? 'Choose an experiment' : 'New household')
+  const box = panel(pages, practice ? 'Choose an experiment' : 'New household')
   const label = add(box, 'label', 'Start with ')
   const mode = add(label, 'select')
   if (practice) {
@@ -188,33 +199,83 @@ function setup() {
     }
   })
 }
-function notebook() {
-  const diary = panel(main, 'Diary & private notes')
+function entryFeed() {
+  const feed = add(main, 'section', '', 'entries')
+  feed.setAttribute('role', 'feed')
+  feed.setAttribute('aria-label', 'Diary entries')
+  let first = Math.max(0, s.log.length - 10)
+  const older = button(
+    feed,
+    '↑ Earlier entries',
+    () => {
+      const anchor = older.nextElementSibling!
+      const y = anchor.getBoundingClientRect().top
+      const from = Math.max(0, first - 20)
+      insert(from, first)
+      first = from
+      older.hidden = !first
+      scrollBy(0, anchor.getBoundingClientRect().top - y)
+    },
+    '',
+    'earlier',
+  )
+  older.hidden = !first
+  function insert(from: number, to: number) {
+    const fragment = document.createDocumentFragment()
+    for (let i = from; i < to; i++) {
+      const entry = s.log[i]
+      const article = document.createElement('article')
+      article.className = 'entry ' + entry.kind
+      article.setAttribute('aria-label', date(s, entry.day) + ' · ' + (i + 1))
+      if (i === from || s.log[i - 1].day !== entry.day) {
+        if (entry.day === s.day) article.append(todayHeader)
+        else add(article, 'h2', date(s, entry.day))
+      }
+      const text = add(article, 'p')
+      if (entry.kind === 'private') add(text, 'em', 'My note · ')
+      text.append(entry.text)
+      const costs = [
+        entry.minutes ? entry.minutes + ' min' : '',
+        entry.cash ? (entry.cash > 0 ? '+' : '') + entry.cash + ' zł' : '',
+        entry.wh ? entry.wh + ' Wh' : '',
+      ].filter(Boolean)
+      if (costs.length) add(article, 'small', costs.join(' · '))
+      fragment.append(article)
+    }
+    const next = older.nextElementSibling
+    if (next && from < to && s.log[to - 1].day === s.log[to]?.day) {
+      next.querySelector('h2')?.remove()
+    }
+    older.after(fragment)
+  }
+  insert(first, s.log.length)
+  feed.lastElementChild?.setAttribute('aria-live', 'polite')
+  return feed
+}
+function writeNote() {
+  const diary = panel(main, 'Write a note')
   const input = add(diary, 'textarea')
-  input.placeholder = 'One thing for tomorrow…'
+  input.placeholder = 'What do I want to remember?'
   input.setAttribute('aria-label', 'My note')
+  input.maxLength = 4000
   input.value = slot().notes[s.day] ?? ''
+  diary.open = !!input.value
+  const submit = button(diary, 'Add to diary', () => act('note:' + input.value.trim()))
+  submit.disabled = !input.value.trim()
   input.oninput = () => {
     slot().notes[s.day] = input.value
+    submit.disabled = !input.value.trim()
     save()
   }
-  const entries = history()
-  const older = add(diary, 'div')
-  let count = 0
-  function more() {
-    for (const [day, texts] of entries.slice(count, count + 10)) {
-      const page = panel(older, date(s, day))
-      page.open = day === s.day
-      for (const line of texts)
-        if (day !== s.day || !line.startsWith('My note ·')) add(page, 'p', line)
-    }
-    count += 10
-    prev.hidden = count >= entries.length
-  }
-  const prev = button(diary, 'Older entries', more)
-  more()
-  const report = panel(main, 'Review & export')
+}
+function notebook() {
+  const report = panel(pages, 'Review & export')
   for (const line of review(s)) add(report, 'p', line)
+  for (const season of [...s.seasons].reverse()) {
+    const [when, ...lines] = period(s, season)
+    const d = panel(report, when)
+    for (const text of lines) add(d, 'p', text)
+  }
   for (const y of s.years)
     add(
       report,
@@ -233,6 +294,7 @@ function notebook() {
       [
         '# ' + s.world.settings.village + ' · ' + date(s),
         ...review(s),
+        ...s.seasons.flatMap((x) => period(s, x)),
         '## My assumptions',
         'Seed ' + s.world.seed,
         ...Object.entries(s.cfg).map(([k, v]) => labels[k as keyof Config] + ' · ' + v),
@@ -257,7 +319,7 @@ function notebook() {
   }
 }
 function school() {
-  const box = panel(main, 'Field guide · ' + s.read.length + ' read')
+  const box = panel(pages, 'Field guide · ' + s.read.length + ' read')
   const search = add(box, 'input')
   search.placeholder = 'Search 48 lessons'
   search.setAttribute('aria-label', 'Search lessons')
@@ -291,7 +353,7 @@ function school() {
   }
 }
 function balances() {
-  const b = panel(main, 'House, pantry & beds')
+  const b = panel(pages, 'House, pantry & beds')
   const w = weather(s),
     c = s.cfg
   for (const line of [
@@ -410,9 +472,11 @@ function render() {
     c = s.cfg
   heading.textContent = date(s)
   document.title = title(s.mode) + ' · ' + date(s)
-  document.querySelector('#time')!.textContent =
-    w.temp + ' °C · ' + (w.rain ? 'rain' : 'dry') + ' · ' + s.left + ' min · ' + s.cash + ' zł'
+  clock.textContent = w.temp + ' °C · ' + (w.rain ? 'rain' : 'dry') + ' · ' + s.cash + ' zł'
+  if (drawer.open) drawer.close()
+  pages.replaceChildren()
   main.replaceChildren()
+  const feed = entryFeed()
   const info = add(main, 'aside')
   info.setAttribute('aria-live', 'polite')
   const scenario = s.mode === 'home' ? null : scenarios[s.mode]
@@ -424,7 +488,7 @@ function render() {
         ' · ' +
         (s.day >= scenario.days ? 'Review' : 'Day ' + (s.day + 1) + ' of ' + scenario.days),
     )
-  add(info, 'p', s.last)
+
   const due = [
     s.water < c.use * c.people ? 'Low water' : '',
     stock(s) < c.people ? 'Empty pantry' : '',
@@ -445,6 +509,8 @@ function render() {
     add(result, 'p', outcome(s))
     add(result, 'p', 'The experiment is over. I can keep living here.')
   }
+  const choicesTitle = add(main, 'h2', 'What next?', 'choice-title')
+  add(choicesTitle, 'small', s.left + ' min left')
   const options = actions(s),
     pick = priority(s)
   function action(p: Element, a: (typeof options)[number]) {
@@ -471,21 +537,24 @@ function render() {
     const section = panel(all, group)
     for (const a of options.filter((a) => a.group === group)) action(section, a)
   }
+  writeNote()
   button(main, 'Finish today →', () => act('end'), '', 'primary')
   const skip = panel(main, 'Plan a break or repeat chores')
   add(
     skip,
     'small',
-    'Daily chores keep promises, return tools, run the pump, wash, water dry beds, buy potatoes if short and gather fuel when possible. Check the ledger afterwards.',
+    'Chores keep promises, return tools, service the pump with available spares, refill water, wash, irrigate, buy potatoes if short and gather fuel. Work ahead pauses at month end, low supplies or a harvest.',
   )
   button(skip, 'Chores and sleep', () => act('routine'))
+  if (!s.beds.some((b) => b.ready))
+    button(skip, 'Work ahead until a decision', () => act('until'), 'up to 30 days')
   button(skip, 'Repeat for seven days', () => act('routine7'))
   button(skip, 'Take seven days off', () => act('week'))
   balances()
   notebook()
   school()
 
-  const map = panel(main, s.world.settings.village + ' · map and history')
+  const map = panel(pages, s.world.settings.village + ' · map and history')
   map.append(landscape(s.world))
   add(map, 'p', c.region + ' · ' + s.world.seed + ' · River ' + s.world.settings.river)
   add(
@@ -498,7 +567,7 @@ function render() {
   )
   for (const h of s.world.history) add(map, 'small', -h.year + ' years ago · ' + h.event)
   setup()
-  const model = panel(main, 'What this model assumes')
+  const model = panel(pages, 'What this model assumes')
   add(
     model,
     'p',
@@ -515,7 +584,16 @@ function render() {
     'Soil and crop growth are game estimates. Compost increases moisture capacity. A cover adds 4 °C and blocks rain. Heat, cold, drought and saturated clay can each cost a day of growth.',
   )
   save()
-  scrollTo(0, 0)
+  function jump() {
+    const bottom = choicesTitle.getBoundingClientRect().top + scrollY
+    const latest = feed.lastElementChild!.getBoundingClientRect().top + scrollY
+    const y = Math.min(latest - 62, bottom - innerHeight * 0.52)
+    scrollTo(0, y < 120 ? 0 : y)
+  }
+  const latestButton = document.querySelector<HTMLButtonElement>('#latest')!
+  latestButton.textContent = date(s) + ' ↓'
+  latestButton.onclick = jump
+  jump()
 }
 menu.onchange = () => {
   const next = menu.selectedIndex

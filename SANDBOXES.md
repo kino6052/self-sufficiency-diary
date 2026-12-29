@@ -238,3 +238,22 @@ Try the same seed with two early trees and with one of each. Write a prediction 
 Open `dist/pantry.html` or choose **Open the October pantry** after Sunday in **Harvest Week**. Direct play starts with 16 kg. A linked run opens with the actual stored amount, even if it is zero.
 
 On seed `Lublin-17`, try two winters. First use your own fruit and leave the store alone during storms. Then repeat, moving the remaining stock during a warning. Compare the February ledger. Can you cover the last gap by helping a neighbour? How much time did that cost compared with shopping?
+
+## 49–60 · Household experiments
+
+Use **Household experiments** in the guide or open `dist/experiments.html`. In **Notebook → Choose an experiment**, select a starting condition. Each has an independent review and can continue past it. These starts never change the main game.
+
+| No. | Exercise | Decision |
+|---|---|---|
+| 49 | Rain for the beds | Leave water for the house or irrigate now |
+| 50 | One charge left | Split the battery between pumping and study |
+| 51 | Beyond the bridge | Carry boards or wait for the road |
+| 52 | Due back tomorrow | Build and return a borrowed tool |
+| 53 | A draught by the door | Spend materials on insulation or replace fuel |
+| 54 | The last planting window | Clear and plant before time runs out |
+| 55 | Who ate the harvest? | Separate meals from gifts and losses |
+| 56 | The bill on the table | Balance earnings against recurring obligations |
+| 57 | The washday backlog | Catch up without draining the tank |
+| 58 | A promise at the gate | Keep a commitment during planting |
+| 59 | Offline by morning | Cache lessons or install and test the model |
+| 60 | The silent pump again | Inspect the fault before using a spare |
