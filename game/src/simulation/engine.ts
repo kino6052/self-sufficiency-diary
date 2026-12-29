@@ -1,3 +1,4 @@
+import { winter } from './winter.ts'
 import { debugChange } from './debug.ts'
 import { statusEntry } from './status.ts'
 import { schedule, sameTask, reminder } from './plans.ts'
@@ -32,6 +33,7 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('winter:')) return winter(s, id, apply)
   if (id.startsWith('debug:')) return debugChange(s, id)
   if (id.startsWith('status:')) {
     note(s, statusEntry(s, id.slice(7)), { kind: 'status' })

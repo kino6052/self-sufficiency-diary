@@ -30,3 +30,7 @@ The handwriting uses [Caveat](shared/assets/caveat/OFL.txt).
 Under **Choose another task → House & tools**, order boards, receive the delivery and borrow a drill. Frame the store, return the drill and finish by hand later. Check **Write a status entry → Beds & building** for progress.
 
 Under **Notebook → Debug mode**, open a separate debug copy. Use the **Debug** button to inspect the simulation, see action costs and blockers, or edit selected resources. Edits are recorded in the copy and bypass normal accounting. The copy skips writing animations. Switch back to your original diary with the saved diaries selector.
+
+## Rehearse winter
+
+Choose **Write a status entry → Rehearse winter → Compare both winters**. Read the results without spending the day. Immediately below the comparison, choose either March outcome to play it in a new save. Switch back through **Notebook** to try the other outcome.

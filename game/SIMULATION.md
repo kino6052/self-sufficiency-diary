@@ -19,3 +19,11 @@ Health starts at 5. Each night costs one point per unmet need among food, water 
 ## Status entries
 
 Choose **Write a status entry** to record the whole property, home supplies, beds and construction, village conditions or progress toward self-sufficiency. A report uses no minutes. Replay reconstructs the report from that point in the diary. Village conditions reflect the simulated road, weather, utilities, nearby shop and neighbour. Reports do not perform soil checks, reveal hidden pump faults or predict future events.
+
+## Winter rehearsal
+
+Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.
+
+Food and heat figures cover the morning of 1 December through the start of 1 March. Starting during winter compares only the remaining days. The work and purchase differences include preparation from today onward. Purchases exclude bills. Comparing two combined strategies cannot isolate the effect of any single intervention.
+
+The comparison adds one diary entry. Continuing a strategy replays it in its own saved diary. The original stays at the current decision. This deterministic rehearsal can reveal future weather and outcomes.

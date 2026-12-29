@@ -537,6 +537,11 @@ export function mount({
             1 +
             ' · ' +
             (x.path.includes('debug:start') ? 'DEBUG · ' : '') +
+            ([...x.path]
+              .reverse()
+              .find((id) => id === 'winter:basic' || id === 'winter:prepare')
+              ?.replace('winter:basic', 'Routine · ')
+              .replace('winter:prepare', 'Prepared · ') ?? '') +
             x.config.player +
             ' · ' +
             (x.mode === 'home' ? x.config.village : title(x.mode)),
@@ -632,6 +637,19 @@ export function mount({
         .join(' · ')
       button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
     }
+    if (!practice && slot().path.at(-1) === 'winter:compare') {
+      add(choices, 'small', 'Continue in March in a new diary. Today stays saved.')
+      for (const [strategy, label] of [
+        ['basic', 'Continue routine only'],
+        ['prepare', 'Continue with preparation'],
+      ]) {
+        button(choices, label, () => {
+          const branch = structuredClone(slot())
+          branch.path[branch.path.length - 1] = 'winter:' + strategy
+          load(branch)
+        })
+      }
+    }
     if (pick) action(choices, pick)
     if (s.storeLeft) {
       const work = options.find((a) => a.id === 'store:work')
@@ -660,6 +678,13 @@ export function mount({
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
         button(report, title, () => act('status:' + topic))
+      const winter = panel(report, 'Rehearse winter')
+      add(
+        winter,
+        'small',
+        'Two copies run to 1 March with the same weather, chores, harvesting and paid work when cash runs low. Neither plants new crops. One also tries to seal the house and build a store.',
+      )
+      button(winter, 'Compare both winters', () => act('winter:compare'), 'No time used')
     }
     const all = panel(choices, 'Choose another task')
     for (const group of new Set(options.map((a) => a.group))) {
