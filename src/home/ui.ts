@@ -1,3 +1,4 @@
+import { sample } from './field.ts'
 import {
   date,
   begin,
@@ -331,7 +332,16 @@ function balances() {
         ' · through ' +
         date(s, x.expires - 1),
     )
-  for (const [i, x] of s.beds.entries())
+  add(
+    b,
+    'p',
+    s.compost +
+      ' compost ready · ' +
+      s.scraps +
+      ' scrap portions' +
+      (s.batch ? ' · ' + s.batch + ' mild days left' : ''),
+  )
+  for (const [i, x] of s.beds.entries()) {
     add(
       b,
       'p',
@@ -339,18 +349,31 @@ function balances() {
         (i + 1) +
         ' · ' +
         (x.crop
-          ? x.crop +
-            ' · ' +
-            x.lot +
-            ' · ' +
-            (x.ready ? 'ready' : x.wet ? 'damp' : 'dry') +
-            ' · ' +
-            x.stress +
-            ' stress days'
+          ? x.crop + ' · ' + x.lot + ' · ' + (x.ready ? 'ready' : x.wet ? 'damp' : 'dry')
           : x.cleared
             ? 'clear'
             : 'needs clearing'),
     )
+    add(
+      b,
+      'small',
+      (x.checked ? sample(x) : 'Soil unchecked') +
+        (x.covered ? ' · covered' : x.framed ? ' · framed' : '') +
+        (x.previous ? ' · last crop ' + x.previous : ''),
+    )
+    if (x.crop)
+      add(
+        b,
+        'small',
+        (x.ready
+          ? 'Lift by ' + date(s, x.planted + x.days + 14)
+          : 'Due ' + date(s, x.planted + x.days)) +
+          ' · ' +
+          x.stress +
+          ' stress days' +
+          (x.cause ? ' · ' + x.cause : ''),
+      )
+  }
   for (const [k, v] of Object.entries(s.seeds))
     if (v) add(b, 'small', k + ' · ' + s.seedLots[k as keyof typeof s.seeds])
   const notes = panel(b, 'AI & indexed evidence')
@@ -412,6 +435,7 @@ function render() {
     !w.signal ? 'No signal' : '',
     s.fuel < w.heat ? 'Low fuel' : '',
     s.beds.some((b) => b.ready) ? 'Harvest ready' : '',
+    s.beds.some((b) => b.covered && b.crop && !b.ready && !b.wet) ? 'Dry under cover' : '',
   ].filter(Boolean)
   if (due.length) add(info, 'small', due.join(' · '))
   if (scenario && s.day >= scenario.days) {
@@ -484,6 +508,11 @@ function render() {
     model,
     'p',
     'Study and AI are simulated locally. Planning uses visible balances. Heating estimates use verified notes in the index. Personal notes stay private. A routine skips tasks it cannot afford.',
+  )
+  add(
+    model,
+    'p',
+    'Soil and crop growth are game estimates. Compost increases moisture capacity. A cover adds 4 °C and blocks rain. Heat, cold, drought and saturated clay can each cost a day of growth.',
   )
   save()
   scrollTo(0, 0)

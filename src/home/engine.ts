@@ -154,6 +154,7 @@ export function priority(s: State) {
     s.mode === 'home' && s.day === 0 && !s.today.length ? 'think' : '',
     s.diagnosed ? 'fix' : '',
     s.diagnosed && !s.parts ? 'part' : '',
+    s.today.some((id) => id.startsWith('frame:')) ? 'cover:' : '',
     s.drill && !s.shed ? 'build' : '',
     s.drill && s.shed ? 'return' : '',
     s.order >= 0 ? 'door' : '',

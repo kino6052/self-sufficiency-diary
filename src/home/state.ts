@@ -1,3 +1,4 @@
+import { ground } from './field.ts'
 import { generate, configure, stream } from '../world/generate.ts'
 import { emptyDesk } from '../learning/desk.ts'
 import { foods, type Crop } from '../food/model.ts'
@@ -137,6 +138,11 @@ export const defaults = {
   parts: 1,
   wear: 25,
   bedCount: 2,
+  soil: 0,
+  compost: 1,
+  compostDays: 21,
+  frameBoards: 2,
+  coverPrice: 15,
   clearMin: 100,
   plantingEnd: 31,
   cropDays: 90,
@@ -192,6 +198,11 @@ export const labels: Record<keyof Config, string> = {
   parts: 'Spares',
   wear: 'Runs between faults',
   bedCount: 'Beds',
+  soil: 'Soil · 0 varied, 1 sand, 2 loam, 3 clay',
+  compost: 'Finished compost batches',
+  compostDays: 'Warm days per batch',
+  frameBoards: 'Boards per frame',
+  coverPrice: 'Cover sheet · zł',
   clearMin: 'Minutes to clear',
   plantingEnd: 'Last planting day in May',
   cropDays: 'Potato growing days',
@@ -209,6 +220,7 @@ export function limits(k: keyof Config) {
     people: 10,
     minutes: 900,
     bedCount: 12,
+    soil: 3,
     plantingEnd: 31,
     outage: 100,
     signalLoss: 100,
@@ -229,6 +241,8 @@ export function limits(k: keyof Config) {
       'valveRuns',
       'wear',
       'bedCount',
+      'frameBoards',
+      'compostDays',
       'plantingEnd',
       'cropDays',
       'bedWater',
@@ -280,6 +294,7 @@ export type Food = {
 }
 export function totals() {
   return {
+    fieldLoss: 0,
     planted: 0,
     irrigated: 0,
     cleaned: 0,
@@ -358,7 +373,10 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
   const start = Date.parse(
     '2026-' + (mode === 'home' ? '04-17' : scenarios[mode].start) + 'T00:00:00Z',
   )
-  const beds = Array.from({ length: cfg.bedCount }, blank)
+  const beds = Array.from({ length: cfg.bedCount }, (_, i) => ({
+    ...blank(),
+    ...ground(world.seed, cfg, i),
+  }))
   if (mode === 'barrel')
     Object.assign(beds[0], {
       crop: 'potato',
@@ -396,9 +414,13 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     arrears: 0,
     fuel: cfg.fuel,
     boards: cfg.boards,
+    compost: cfg.compost,
+    scraps: 0,
+    batch: 0,
     parts: cfg.parts,
     food,
     beds,
+    selected: 0,
     seeds: { potato: 1, bean: 1, carrot: 1, tomato: 1 },
     seedLots: { potato: 'P1', bean: 'B1', carrot: 'C1', tomato: 'T1' },
     trust: 2,
@@ -455,7 +477,9 @@ export function weather(s: State) {
     month = d.getUTCMonth(),
     year = d.getUTCFullYear()
   const rng = stream(s.world.seed, 'house/weather/' + d.toISOString())
-  const rain = rng(100) < s.cfg.rainChance ? 1 + rng(4) : 0
+  const roll = rng(100),
+    amount = 1 + rng(4)
+  const rain = roll < s.cfg.rainChance ? amount : 0
   const temp = [-3, -1, 4, 10, 15, 19, 21, 20, 15, 9, 4, 0][month] + rng(11) - 5
   const grid = rng(100) >= s.cfg.outage && s.cfg.grid && !(s.mode === 'battery' && s.day < 2)
   const signal =

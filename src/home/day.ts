@@ -1,4 +1,5 @@
-import { blank, note, remove, stock, weather, type State } from './state.ts'
+import { grow } from './field.ts'
+import { note, remove, stock, weather, type State } from './state.ts'
 
 export function close(s: State) {
   const c = s.cfg,
@@ -29,6 +30,7 @@ export function close(s: State) {
   }
   const served = Math.min(c.people, stock(s))
   t.home += remove(s, served)
+  s.scraps += served
   t.meals += served
   t.short += c.people - served
   if (served < c.people) problems.push('Food short by ' + (c.people - served) + ' kg.')
@@ -73,24 +75,7 @@ export function close(s: State) {
     if (pay || w.bill)
       problems.push('Bills paid · ' + pay + ' zł. Still due · ' + s.arrears + ' zł.')
   }
-  for (const bed of s.beds) {
-    if (!bed.crop) continue
-    if (bed.ready) {
-      if (s.day - bed.planted >= bed.days + 14) {
-        problems.push('I left the ' + bed.crop + ' too long. The bed needs clearing.')
-        Object.assign(bed, blank())
-      }
-      continue
-    }
-    const wet = bed.wet + w.rain
-    if (wet > 0 && w.temp >= 4) bed.growth++
-    else bed.stress++
-    bed.wet = Math.max(0, Math.min(5, wet) - (w.temp >= 23 ? 2 : 1))
-    if (s.day + 1 - bed.planted >= bed.days) {
-      bed.ready = true
-      problems.push('Time to lift the ' + bed.crop + '.')
-    }
-  }
+  grow(s, w, problems)
   const collected = w.rain * 4
   t.rain += collected
   t.overflow += Math.max(0, s.water + collected - c.tank)
@@ -126,6 +111,7 @@ export function close(s: State) {
   const before = stock(s)
   s.food = s.food.filter((f) => f.expires > s.day)
   const spoiled = before - stock(s)
+  s.scraps += spoiled
   t.spoiled += spoiled
   if (spoiled) note(s, spoiled + ' kg left the pantry as waste.')
   if (s.day % 365 === 0) s.years.push({ day: s.day, stats: { ...t } })

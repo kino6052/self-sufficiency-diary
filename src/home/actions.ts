@@ -1,8 +1,9 @@
+import { sample, finishCrop, yieldKg } from './field.ts'
 import { advice } from './adviser.ts'
 import { crops, foods } from '../food/model.ts'
 import { course, record, study, studyChoices, channel } from '../learning/desk.ts'
 import { stream } from '../world/generate.ts'
-import { blank, date, note, put, remove, stock, weather, type State } from './state.ts'
+import { date, note, put, remove, stock, weather, type State } from './state.ts'
 
 export type Action = {
   id: string
@@ -179,19 +180,104 @@ export function choices(s: State) {
       },
       !s.parts && 'Need a spare',
     )
+  group = 'Soil & construction'
+  if (!s.batch)
+    add(
+      'compost',
+      'Start a compost batch',
+      30,
+      () => {
+        s.scraps -= 7
+        s.batch = c.compostDays
+        return (
+          'I set aside seven portions of scraps. The batch needs ' + c.compostDays + ' mild days.'
+        )
+      },
+      s.scraps < 7 && 'Need 7 portions of scraps',
+    )
+  for (const [i, b] of s.beds.entries()) {
+    const label = 'Bed ' + (i + 1) + ' · '
+    if (i !== s.selected && !b.crop)
+      add('select:' + i, label + 'work here next', 0, () => {
+        s.selected = i
+        return label + 'selected for clearing or planting.'
+      })
+    if (!b.checked)
+      add('soil:' + i, label + 'check the soil', 20, () => {
+        b.checked = true
+        return label + sample(b)
+      })
+    if (!b.crop && b.organic < 2)
+      add(
+        'amend:' + i,
+        label + 'add compost',
+        30,
+        () => {
+          s.compost--
+          b.organic++
+          b.fertility = Math.min(100, b.fertility + 20)
+          return label + 'more room for water. ' + s.compost + ' batches left.'
+        },
+        !s.compost && 'Need finished compost',
+      )
+    if (!b.framed)
+      add(
+        'frame:' + i,
+        label + 'build a frame',
+        60,
+        () => {
+          s.boards -= c.frameBoards
+          b.framed = true
+          return 'The frame stands. A sheet would warm the bed but keep rain out.'
+        },
+        !s.drill
+          ? 'Borrow a drill'
+          : s.boards < c.frameBoards
+            ? 'Need ' + c.frameBoards + ' boards'
+            : '',
+        0,
+        40,
+      )
+    else if (!b.covered)
+      add(
+        'cover:' + i,
+        label + 'fit a rain cover',
+        30,
+        () => {
+          b.covered = true
+          return label + 'covered. Watch for dry soil and heat.'
+        },
+        !s.drill ? 'Borrow a drill' : !b.sheet && shop,
+        b.sheet ? 0 : c.coverPrice,
+        20,
+      )
+    else
+      add('open:' + i, label + 'lift the cover', 10, () => {
+        b.covered = false
+        b.sheet = true
+        return label + 'rain can reach the bed again. I kept the sheet.'
+      })
+  }
   group = 'Beds & harvest'
-  const free = s.beds.find((b) => !b.crop && !b.cleared)
+  const plots = [s.beds[s.selected], ...s.beds.filter((_, i) => i !== s.selected)]
+  const free = plots.find((b) => !b.crop && !b.cleared)
   if (free)
-    add('clear', 'Clear one bed', c.clearMin + 15 * s.fatigue, () => {
-      free.cleared = true
-      return 'I cleared one bed. My planting window ends on ' + c.plantingEnd + ' May.'
-    })
-  const ready = s.beds.find((b) => !b.crop && b.cleared)
+    add(
+      'clear',
+      'Clear one bed · ' + (s.beds.indexOf(free) + 1),
+      c.clearMin + 15 * s.fatigue,
+      () => {
+        s.selected = s.beds.indexOf(free)
+        free.cleared = true
+        return 'I cleared one bed. My planting window ends on ' + c.plantingEnd + ' May.'
+      },
+    )
+  const ready = plots.find((b) => !b.crop && b.cleared)
   if (ready)
     for (const crop of crops) {
       add(
         'plant:' + crop,
-        'Plant ' + crop,
+        'Plant ' + crop + ' · bed ' + (s.beds.indexOf(ready) + 1),
         40,
         () => {
           t.planted++
@@ -201,7 +287,7 @@ export function choices(s: State) {
             crop,
             lot,
             planted: s.day,
-            wet: 1,
+            wet: Math.max(ready.wet, 1),
             days: Math.max(1, c.cropDays + { potato: 0, bean: -12, carrot: 5, tomato: 15 }[crop]),
           })
           return 'Planted ' + crop + ' from lot ' + lot + '. I’ll check moisture tomorrow.'
@@ -240,7 +326,7 @@ export function choices(s: State) {
   s.beds.forEach((b, i) => {
     if (!b.crop || !b.ready) return
     const crop = b.crop
-    const kg = Math.floor((foods[crop].yield * b.growth) / b.days)
+    const kg = yieldKg(b)
     for (const save of [false, true]) {
       if (save && (!kg || s.seeds[crop])) continue
       add(
@@ -258,7 +344,7 @@ export function choices(s: State) {
           t.harvest += kg
           t.spoiled += kg - Number(save) - stored
           s.confidence++
-          Object.assign(b, blank())
+          finishCrop(b)
           return (
             stored +
             ' kg stored · ' +
