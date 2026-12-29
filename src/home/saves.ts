@@ -1,0 +1,36 @@
+import { begin, type Mode, type Settings } from './state.ts'
+import { run } from './engine.ts'
+export type Save = {
+  version: 1
+  mode: Mode
+  seed: string
+  config: Settings
+  path: string[]
+  notes: Record<string, string>
+}
+export function fresh(mode: Mode, seed: string, config: Settings = {}): Save {
+  const s = begin(mode, seed, config)
+  const { neighbour, grower, village, river } = s.world.settings
+  return {
+    version: 1,
+    mode,
+    seed: s.world.seed,
+    config: { ...s.cfg, neighbour, grower, village, river },
+    path: [],
+    notes: {},
+  }
+}
+export function restore(save: Save, family?: 'game' | 'practice') {
+  if (family && (save.mode === 'home') !== (family === 'game')) throw Error('Wrong diary type')
+  if (
+    save.version !== 1 ||
+    typeof save.seed !== 'string' ||
+    !Array.isArray(save.path) ||
+    !save.path.every((id) => typeof id === 'string') ||
+    !save.config ||
+    !save.notes ||
+    Object.entries(save.notes).some(([k, v]) => !/^\d+$/.test(k) || typeof v !== 'string')
+  )
+    throw Error('Unreadable diary')
+  return run(begin(save.mode, save.seed, save.config), save.path)
+}

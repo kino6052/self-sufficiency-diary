@@ -1,0 +1,566 @@
+import { advice } from './adviser.ts'
+import { crops, foods } from '../food/model.ts'
+import { course, record, study, studyChoices, channel } from '../learning/desk.ts'
+import { stream } from '../world/generate.ts'
+import { blank, date, note, put, remove, stock, weather, type State } from './state.ts'
+
+export type Action = {
+  id: string
+  group: string
+  label: string
+  min: number
+  cost: number
+  wh: number
+  block: string
+  work: () => string
+}
+export function choices(s: State) {
+  const c = s.cfg,
+    w = weather(s),
+    n = s.world.settings.neighbour,
+    t = s.totals
+  const list: Action[] = []
+  let group = 'Water & power'
+  function add(
+    id: string,
+    label: string,
+    min: number,
+    work: () => string,
+    why: string | false = '',
+    cost = 0,
+    wh = 0,
+  ) {
+    const block =
+      why ||
+      (min > s.left
+        ? min - s.left + ' min short'
+        : cost > s.cash
+          ? cost - s.cash + ' zł short'
+          : !w.grid && wh > s.charge
+            ? 'Need ' + wh + ' Wh'
+            : '')
+    list.push({ id, label, group, min, cost, wh, block, work })
+  }
+  const once = (id: string) => s.today.includes(id)
+  if (!once('think'))
+    add('think', 'Sit down and plan one thing', 15, () => {
+      t.plans++
+      const foodDays = Math.floor(stock(s) / c.people),
+        waterDays = Math.floor(s.water / (c.people * c.use))
+      return (
+        'I have food for ' +
+        foodDays +
+        ' days and water for ' +
+        waterDays +
+        ' before washing. ' +
+        (s.promise === s.day
+          ? 'I promised to help today.'
+          : w.window
+            ? 'I can try one bed by ' + c.plantingEnd + ' May. The rest can wait.'
+            : w.bill
+              ? 'The bill comes tonight.'
+              : 'I can leave the afternoon free.')
+      )
+    })
+  const shop = !c.shop && 'No shop nearby'
+  const fill = Math.min(c.pumpL, c.tank - s.water)
+  add(
+    'pump',
+    'Pump ' + fill + ' L',
+    10,
+    () => {
+      s.water += fill
+      t.drawn += fill
+      s.pump--
+      return fill + ' L from the well.' + (s.pump === 0 ? ' The next run needs attention.' : '')
+    },
+    !c.well ? 'No well' : !s.pump ? 'Check the pump' : !fill ? 'Tank full' : '',
+    0,
+    c.pumpWh,
+  )
+  add(
+    'carry',
+    'Carry water from the village',
+    w.trip,
+    () => {
+      const l = Math.min(c.tank - s.water, 20)
+      s.water += l
+      t.delivered += l
+      return 'I carried ' + l + ' L home.'
+    },
+    s.water === c.tank && 'Tank full',
+  )
+  add(
+    'water',
+    'Order water',
+    15,
+    () => {
+      t.delivered += c.tank - s.water
+      s.water = c.tank
+      return 'The tank is full. I needed a delivery.'
+    },
+    !w.signal ? 'No signal' : s.water === c.tank ? 'Tank full' : '',
+    c.waterPrice,
+  )
+  add(
+    'wash',
+    'Catch up on washing',
+    30,
+    () => {
+      s.water -= c.wash
+      t.water += c.wash
+      t.cleaned++
+      s.dirt = Math.max(0, s.dirt - 5)
+      return 'I used ' + c.wash + ' L for washing.'
+    },
+    !s.dirt ? 'Nothing waiting' : s.water < c.wash ? 'Need ' + c.wash + ' L' : '',
+  )
+  if (c.well && !s.pump) {
+    const worn = stream(s.world.seed, 'fault/' + t.repairs)(2) === 0
+    if (!s.diagnosed)
+      add('inspect', 'Check the fault record', 20, () => {
+        s.diagnosed = true
+        return worn
+          ? 'The record points to a worn part.'
+          : 'The recorded fault needs a service, no new part.'
+      })
+    add(
+      'fix',
+      s.diagnosed ? 'Book the indicated service' : 'Try replacing the part',
+      s.diagnosed ? 40 : 65,
+      () => {
+        const needs = !s.diagnosed || worn
+        if (needs) s.parts--
+        if (!s.diagnosed && !worn) {
+          s.diagnosed = true
+          return 'Wrong guess. One spare gone. The record calls for a service.'
+        }
+        s.pump = c.wear
+        s.diagnosed = false
+        t.repairs++
+        return 'Service complete. The pump is available again.'
+      },
+      (!s.diagnosed || worn) && !s.parts && 'No spare',
+    )
+  }
+  add(
+    'part',
+    'Buy a spare',
+    w.trip,
+    () => {
+      s.parts++
+      return 'One more spare on the shelf.'
+    },
+    shop,
+    c.partPrice,
+  )
+  if (s.valve === -1)
+    add(
+      'install',
+      'Fit an automatic valve',
+      60,
+      () => {
+        s.valve = c.valveRuns
+        return 'It checks one dry bed each evening. It leaves the house allowance in the tank.'
+      },
+      shop,
+      c.valvePrice,
+    )
+  if (s.valve === 0)
+    add(
+      'service',
+      'Service the valve',
+      35,
+      () => {
+        s.parts--
+        s.valve = c.valveRuns
+        t.repairs++
+        return 'One spare went into the valve.'
+      },
+      !s.parts && 'Need a spare',
+    )
+  group = 'Beds & harvest'
+  const free = s.beds.find((b) => !b.crop && !b.cleared)
+  if (free)
+    add('clear', 'Clear one bed', c.clearMin + 15 * s.fatigue, () => {
+      free.cleared = true
+      return 'I cleared one bed. My planting window ends on ' + c.plantingEnd + ' May.'
+    })
+  const ready = s.beds.find((b) => !b.crop && b.cleared)
+  if (ready)
+    for (const crop of crops) {
+      add(
+        'plant:' + crop,
+        'Plant ' + crop,
+        40,
+        () => {
+          t.planted++
+          const lot = s.seedLots[crop]
+          s.seeds[crop]--
+          Object.assign(ready, {
+            crop,
+            lot,
+            planted: s.day,
+            wet: 1,
+            days: Math.max(1, c.cropDays + { potato: 0, bean: -12, carrot: 5, tomato: 15 }[crop]),
+          })
+          return 'Planted ' + crop + ' from lot ' + lot + '. I’ll check moisture tomorrow.'
+        },
+        !w.window ? '17 Apr – ' + c.plantingEnd + ' May' : !s.seeds[crop] ? 'No seed lot' : '',
+      )
+      if (!s.seeds[crop])
+        add(
+          'seed:' + crop,
+          'Buy ' + crop + ' stock',
+          w.trip,
+          () => {
+            s.seeds[crop]++
+            s.seedLots[crop] = crop + '-shop-' + s.day
+            return 'New planting stock. I kept the label.'
+          },
+          shop,
+          foods[crop].price * 2,
+        )
+    }
+  const dry = s.beds.filter((b) => b.crop && !b.ready && b.wet < 3).sort((a, b) => a.wet - b.wet)[0]
+  if (dry)
+    add(
+      'irrigate',
+      'Water the driest bed',
+      20,
+      () => {
+        s.water -= c.bedWater
+        t.water += c.bedWater
+        t.irrigated += c.bedWater
+        dry.wet += 3
+        return c.bedWater + ' L went to the ' + dry.crop + '. ' + s.water + ' L left for the house.'
+      },
+      s.water < c.bedWater && 'Need ' + c.bedWater + ' L',
+    )
+  s.beds.forEach((b, i) => {
+    if (!b.crop || !b.ready) return
+    const crop = b.crop
+    const kg = Math.floor((foods[crop].yield * b.growth) / b.days)
+    for (const save of [false, true]) {
+      if (save && (!kg || s.seeds[crop])) continue
+      add(
+        (save ? 'keep:' : 'lift:') + i,
+        'Lift ' + crop + ' · ' + kg + ' kg' + (save ? ' · reserve 1 for seed' : ''),
+        45,
+        () => {
+          const lot = b.lot + '-' + s.day + '-' + i
+          if (save) {
+            s.seeds[crop]++
+            s.seedLots[crop] = lot
+            t.seed++
+          }
+          const stored = put(s, crop, kg - Number(save), 'home', lot)
+          t.harvest += kg
+          t.spoiled += kg - Number(save) - stored
+          s.confidence++
+          Object.assign(b, blank())
+          return (
+            stored +
+            ' kg stored · ' +
+            (kg - stored - Number(save)) +
+            ' kg beyond capacity.' +
+            (save ? ' Seed lot ' + lot + ' set aside.' : '')
+          )
+        },
+      )
+    }
+  })
+  group = 'Pantry & work'
+  if (s.estimate && s.estimate.eaten === undefined)
+    add('reconcile', 'Check gifts and waste against that count', 15, () => {
+      const x = s.estimate!
+      x.eaten = x.missing - x.gifts - x.waste
+      return (
+        date(s, x.day) +
+        ' · ' +
+        x.missing +
+        ' kg missing, ' +
+        x.gifts +
+        ' given, ' +
+        x.waste +
+        ' lost. I ate ' +
+        x.eaten +
+        ' kg by that date.'
+      )
+    })
+  else if (s.day > 0 && s.estimate?.day !== s.day)
+    add('estimate', 'Compare food in and food left', 5, () => {
+      const missing = t.meals + t.gifts + t.spoiled
+      s.estimate = { day: s.day, missing, gifts: t.gifts, waste: t.spoiled }
+      return missing + ' kg gone. Did I really eat it all?'
+    })
+  const room = c.storage - stock(s)
+  for (const crop of crops) {
+    const kg = Math.min(room, 7 * c.people)
+    add(
+      'shop:' + crop,
+      'Buy ' + kg + ' kg · ' + crop,
+      w.trip,
+      () => {
+        t.bought += put(s, crop, kg, 'shop', 'receipt-' + s.day)
+        return kg + ' kg of ' + crop + ' went into the pantry.'
+      },
+      shop || (!kg && 'No room'),
+      kg * (crop === 'potato' ? c.foodPrice : foods[crop].price),
+    )
+  }
+  if (stock(s))
+    add(
+      'gift',
+      'Give ' + n + ' one kg',
+      15,
+      () => {
+        remove(s, 1)
+        t.gifts++
+        s.trust++
+        return 'I wrote down the gift. It wasn’t a meal.'
+      },
+      once('gift') && 'Already visited',
+    )
+  if (!once('trade'))
+    add(
+      'trade',
+      'Help ' + n + ' for food',
+      c.help,
+      () => {
+        const kg = put(s, 'bean', Math.min(4, room), 'gift', 'exchange-' + s.day)
+        t.received += kg
+        t.help += c.help
+        s.trust++
+        return 'I earned ' + kg + ' kg of beans with my time.'
+      },
+      !room ? 'No room' : !w.available ? 'Nobody free today' : '',
+    )
+  if (!once('work'))
+    add(
+      'work',
+      'Take a paid editing job',
+      120,
+      () => {
+        s.cash += c.pay
+        t.earned += c.pay
+        return 'I earned ' + c.pay + ' zł. The bills still count.'
+      },
+      !w.signal && 'No signal',
+      0,
+      c.laptopWh,
+    )
+  if (!once('count'))
+    add('count', 'Count the fuel bundles', 20, () => {
+      s.desk = record(s.desk, 'stock', s.fuel)
+      return s.fuel + ' bundles counted. My search index needs updating.'
+    })
+  group = 'House & tools'
+  if (!s.insulated)
+    add(
+      'seal',
+      'Close the draught',
+      75,
+      () => {
+        s.insulated = true
+        s.boards--
+        return 'One board used. On cold nights I’ll need one fewer bundle.'
+      },
+      !s.boards && 'No boards',
+    )
+  add(
+    'fuel',
+    'Buy ten fuel bundles',
+    w.trip,
+    () => {
+      s.fuel += 10
+      return 'Ten bundles delivered to the shed.'
+    },
+    shop,
+    c.fuelPrice,
+  )
+  if (!once('wood'))
+    add('wood', 'Collect two bundles', 90, () => {
+      s.fuel += 2
+      return 'Two bundles from my woodlot.'
+    })
+  if (s.order < 0)
+    add(
+      'order',
+      'Order ' + c.load + ' boards',
+      10,
+      () => {
+        s.order = s.day + 1
+        return 'Delivery due tomorrow. Can the van get through?'
+      },
+      !w.signal && 'No signal',
+      c.load * 4,
+    )
+  else
+    for (const depot of [false, true])
+      add(
+        depot ? 'collect' : 'door',
+        depot ? 'Collect boards at the bridge' : 'Meet the van at home',
+        depot ? w.trip : 15,
+        () => {
+          s.order = -1
+          s.boards += c.load
+          return c.load + ' boards stacked at home.'
+        },
+        s.order > s.day ? 'Due tomorrow' : !depot && w.muddy ? 'Muddy access' : '',
+      )
+  if (!s.drill)
+    add(
+      'borrow',
+      'Borrow a drill from ' + n,
+      25,
+      () => {
+        s.drill = true
+        s.due = s.day + 1
+        return 'I promised it back by ' + date(s, s.due) + '.'
+      },
+      !w.available ? 'Away today' : !s.trust ? 'Rebuild trust first' : '',
+    )
+  else
+    add('return', 'Return the borrowed drill', 25, () => {
+      s.drill = false
+      s.due = -1
+      return 'Back in ' + n + '’s hands.'
+    })
+  if (!s.shed)
+    add(
+      'build',
+      'Build a store · 4 boards',
+      110,
+      () => {
+        s.shed = true
+        s.boards -= 4
+        return 'Future root and bean lots get more storage time. Existing lots keep their dates.'
+      },
+      !s.drill ? 'Borrow a drill' : s.boards < 4 ? 'Need 4 boards' : '',
+      0,
+      50,
+    )
+  group = 'Neighbours & evenings'
+  if (s.promise < 0 && !once('help'))
+    add(
+      'promise',
+      'Promise to help ' + n + ' tomorrow',
+      10,
+      () => {
+        s.promise = s.day + 1
+        return 'I promised ' + c.help + ' minutes tomorrow.'
+      },
+      !w.available && 'Away today',
+    )
+  if (s.promise === s.day)
+    add('help', 'Keep my promise', c.help, () => {
+      s.promise = -1
+      t.help += c.help
+      s.trust++
+      return 'I showed up. ' + n + ' knows I’ll keep my word.'
+    })
+  if (!once('visit'))
+    add(
+      'visit',
+      'Have tea with ' + n,
+      45,
+      () => {
+        s.trust++
+        t.company += 45
+        return 'We talked for a while. I needed that.'
+      },
+      !w.available && 'Away today',
+    )
+  if (!once('film'))
+    add(
+      'film',
+      'Watch a film',
+      c.rest,
+      () => {
+        t.leisure += c.rest
+        return 'A film and a quiet evening. I feel less wound up.'
+      },
+      false,
+      0,
+      c.laptopWh,
+    )
+  if (!once('read'))
+    add('read', 'Read a novel', 40, () => {
+      t.leisure += 40
+      return 'I let the work wait for a chapter.'
+    })
+  group = 'Study & AI'
+  const access = { network: w.signal, power: w.grid || s.charge >= c.laptopWh }
+  if (!once('advice'))
+    add(
+      'advice',
+      'Ask AI what I may have missed',
+      10,
+      () => {
+        const reply = advice(s)
+        const text =
+          (channel(s.desk, access) === 'local' ? 'Local AI' : 'Online AI') + ' · ' + reply.text
+        s.reference = reply.id
+        s.answers.push(date(s) + ' · ' + text)
+        return text
+      },
+      channel(s.desk, access) === 'unavailable' && 'Need power and a connection or tested model',
+      0,
+      c.laptopWh,
+    )
+  for (const id of studyChoices(s.desk, { ...access, power: true })) {
+    const [name, min] = course[id]
+    add(
+      'study:' + id,
+      name,
+      min,
+      () => {
+        const [next, msg] = study(s.desk, id)
+        s.desk = next
+        return msg
+      },
+      false,
+      0,
+      c.laptopWh,
+    )
+  }
+  if (!once('heatCheck'))
+    add('heatCheck', 'Read the old heating log', 20, () => {
+      s.desk = record(s.desk, 'heat', w.heat)
+      return 'For weather like today the record says ' + w.heat + ' bundles.'
+    })
+  if (!once('ask'))
+    add(
+      'ask',
+      'Ask AI about the heating plan',
+      10,
+      () => {
+        const value = (topic: string) =>
+          s.desk.notes.find(
+            (n) => n.topic === topic && n.verified && s.desk.index.some((x) => x === topic),
+          )?.value
+        const fuel = value('stock'),
+          heat = value('heat')
+        const answer =
+          (channel(s.desk, access) === 'local' ? 'Local' : 'Online') +
+          ' · ' +
+          (fuel === undefined
+            ? 'No verified stock. Count and index the bundles.'
+            : fuel +
+              ' bundles recorded. ' +
+              (heat === undefined
+                ? 'Check an old heating record.'
+                : heat
+                  ? Math.floor(fuel / heat) + ' similar nights. Check withdrawals since the count.'
+                  : 'That mild day cannot predict winter.'))
+        s.answers.push(date(s) + ' · ' + answer)
+        return answer
+      },
+      channel(s.desk, access) === 'unavailable' &&
+        'Need power and a connection or tested local model',
+      0,
+      c.laptopWh,
+    )
+  return list
+}

@@ -303,7 +303,18 @@ function calculator(parent: Element, k: Tool) {
     note.focus()
   })
 }
+function openExperiments() {
+  frame.onload = null
+  frame.srcdoc = practice.experiments.replace(
+    '/* shared paper */',
+    () => document.querySelector('#paper')!.textContent!,
+  )
+  dialog.querySelector('span')!.textContent = 'Household experiments'
+  document.querySelector('#close')!.textContent = 'Field guide'
+  dialog.showModal()
+}
 function practiceGame(l: Lesson) {
+  document.querySelector('#close')!.textContent = 'Back to lesson'
   const lab: Record<string, string> = { usage: 'pantry', potato: 'plot', storage: 'harvest' }
   const experiment = fieldStudies.find((study) => study.id === l.id)?.lab ?? lab[l.id]
   frame.onload = () => {
@@ -475,6 +486,7 @@ function read(l: Lesson) {
 function home() {
   add(article, 'div', 'Eastern Poland', 'eyebrow')
   add(article, 'h1', 'My field guide')
+  button(article, 'Household experiments · 49–60', openExperiments, 'primary')
   const first = lessons.find((l) => !passed(l))
   const panel = add(article, 'div', '', 'card')
   add(panel, 'h2', first ? 'Up next' : 'All questions checked')

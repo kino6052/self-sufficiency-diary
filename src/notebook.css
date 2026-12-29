@@ -505,3 +505,35 @@
     }
   }
 }
+@media screen {
+  [data-sheet='guide'] dialog nav,
+  [data-sheet='guide'] dialog nav button {
+    font: 550 20px/1.25 var(--script);
+    color: var(--pen);
+    background: var(--page);
+  }
+  [data-sheet='guide'] dialog nav {
+    border-bottom: 1px solid var(--rule);
+  }
+  [data-sheet='household'] form input,
+  [data-sheet='household'] main input {
+    font: 500 21px/1.25 var(--script);
+    color: var(--ink);
+  }
+  [data-sheet='household'] main select {
+    display: block;
+    width: 100%;
+  }
+  [data-sheet='household'] main input[type='file'] {
+    font-size: 16px;
+  }
+  [data-sheet='household'] label {
+    display: block;
+  }
+  [data-sheet='household'] main > details > details {
+    padding-left: 10px;
+  }
+  [data-sheet='household'] main > details > details > summary {
+    padding: 4px 0;
+  }
+}

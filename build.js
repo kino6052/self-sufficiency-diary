@@ -19,6 +19,8 @@ function notebook(html, page) {
     .replace('</style>', () => '</style>\n<style id="paper">' + handwriting + paper + '</style>')
 }
 for (const [page, entry] of [
+  ['on-the-land', 'home/ui'],
+  ['experiments', 'home/ui'],
   ['index', 'ui'],
   ['sandboxes', 'sandboxes'],
   ['grow', 'grow/ui'],
@@ -53,12 +55,16 @@ for (const [page, entry] of [
   ),
 ]) {
   const template = readFileSync(
-    (['study/ui', 'garden/ui', 'world/ui'].includes(entry) ? 'study' : page) + '.template.html',
+    (entry === 'home/ui'
+      ? 'household'
+      : ['study/ui', 'garden/ui', 'world/ui'].includes(entry)
+        ? 'study'
+        : page) + '.template.html',
     'utf8',
   )
   writeFileSync(
     'dist/' + page + '.html',
-    notebook(template, page)
+    notebook(template, entry === 'home/ui' ? 'household' : page)
       .replace('STUDY_GAME', page)
       .replace('/* app */', () => inline('dist/' + entry + '.js')),
   )
@@ -69,7 +75,7 @@ const { games } = await import('./src/guide/content.ts')
 const { validate } = await import('./src/guide/model.ts')
 validate()
 const practice = Object.fromEntries(
-  Object.keys(games).map((name) => [
+  ['experiments', ...Object.keys(games)].map((name) => [
     name,
     readFileSync('dist/' + name + '.html', 'utf8').replace(
       handwriting + paper,

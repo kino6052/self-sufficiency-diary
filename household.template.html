@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Study desk · On the land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f8f5eb;
+      color: #323c30;
+      margin: auto;
+      max-width: 660px;
+      padding: 16px;
+      font:
+        17px/1.4 Georgia,
+        serif;
+    }
+    header,
+    footer,
+    .line,
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header,
+    footer,
+    button,
+    select,
+    small,
+    summary,
+    label,
+    textarea,
+    h2 {
+      font:
+        14px/1.4 system-ui,
+        sans-serif;
+      color: inherit;
+    }
+    header,
+    footer {
+      color: #685c45;
+      padding: 8px 0;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: normal;
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+    h2 {
+      font-weight: 650;
+      margin: 16px 0 4px;
+    }
+    p {
+      margin: 7px 0;
+    }
+    aside {
+      background: #eee8d6;
+      border-left: 3px solid #a86c42;
+      padding: 12px 15px;
+      margin: 8px 0;
+    }
+    button,
+    summary,
+    select {
+      cursor: pointer;
+    }
+    button,
+    details {
+      width: 100%;
+      padding: 11px 0;
+      background: none;
+      border: 0;
+      border-top: 1px solid #d8d4bf;
+      text-align: left;
+    }
+    button small {
+      white-space: nowrap;
+      color: #695333;
+    }
+    button:hover:enabled,
+    summary:hover {
+      color: #923d1b;
+    }
+    button:disabled,
+    button:disabled small {
+      cursor: default;
+      color: #835238;
+    }
+    select,
+    textarea {
+      background: #fffdf7;
+      border: 1px solid #c6c9b9;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 6px 0;
+      resize: vertical;
+    }
+    .primary,
+    .primary:hover:enabled {
+      display: block;
+      background: #385941;
+      color: white;
+      text-align: center;
+      border-radius: 4px;
+      padding: 12px;
+    }
+    .primary:hover:enabled {
+      background: #263f2d;
+    }
+    footer button {
+      width: auto;
+      border: none;
+    }
+    small {
+      display: block;
+      color: #65563f;
+    }
+    details {
+      margin-top: 8px;
+    }
+
+    input,
+    select {
+      max-width: 100%;
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid #958065;
+    }
+    input[type='checkbox'] {
+      width: 20px;
+      height: 20px;
+    }
+    form label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    form input {
+      max-width: 47%;
+    }
+    canvas {
+      width: 100%;
+      max-width: 510px;
+    }
+    svg {
+      width: 85px;
+      flex: none;
+      transform: rotate(-4deg);
+    }
+    details details {
+      margin-left: 10px;
+      width: auto;
+      padding: 3px;
+    }
+    li,
+    small,
+    button {
+      overflow-wrap: anywhere;
+    }
+    #time {
+      display: block;
+    }
+    dialog {
+      width: min(100%, 820px);
+      max-width: 100%;
+      height: 95dvh;
+      border: none;
+      background: #fffcf2;
+      padding: 6px;
+    }
+    dialog button {
+      height: 48px;
+      margin: 0;
+    }
+    iframe {
+      border: 0;
+      width: 100%;
+      height: calc(100% - 50px);
+    }
+  </style>
+  <body data-game="STUDY_GAME">
+    <header>On the land<select aria-label="Saved diaries"></select></header>
+    <div class="line">
+      <div>
+        <h1>My diary</h1>
+        <small id="time"></small>
+      </div>
+      <svg
+        viewBox="0 0 120 100"
+        fill="none"
+        stroke="#494e42"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-label="My cottage"
+        role="img"
+      >
+        <path
+          d="M5 77Q49 68 116 78M12 81L99 82M22 86L70 86M63 73L84 93M52 74L65 95"
+          stroke="#9b9d78"
+        />
+        <path d="M21 47L49 17L75 45L73 76L22 72Z" fill="#f2e5c8" />
+        <path d="M75 45L105 43L103 71L73 76Z" fill="#d6c4a8" />
+        <path d="M17 49L48 15L85 18L110 45L71 47L48 20Z" fill="#b37a5f" />
+        <path
+          d="M54 19L76 44M62 21L81 45M72 23L89 43M80 23L98 44M41 73L42 50L54 50L55 74M28 52L36 52L36 61L28 61ZM83 54L94 53L94 62L83 63ZM87 54L88 62M84 58L94 58M21 69L10 53M18 73L6 66M106 72L114 56M109 73L119 67"
+        />
+      </svg>
+    </div>
+    <main></main>
+    <footer><span id="status"></span><button id="reset">Fresh copy</button></footer>
+    <script type="module">
+      /* app */
+    </script>
+  </body>
+</html>
