@@ -1,1 +1,11 @@
-{"compilerOptions":{"strict":true,"outDir":"dist","rewriteRelativeImportExtensions":true,"target":"ES2022","module":"ESNext","allowImportingTsExtensions":true},"include":["src"]}
+{
+  "compilerOptions": {
+    "strict": true,
+    "rewriteRelativeImportExtensions": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "allowImportingTsExtensions": true,
+    "rootDir": "."
+  },
+  "files": []
+}

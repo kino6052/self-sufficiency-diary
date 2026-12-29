@@ -1,0 +1,687 @@
+import { period } from '../simulation/seasons.ts'
+import { sample } from '../simulation/field.ts'
+import {
+  date,
+  begin as household,
+  limits,
+  labels,
+  weather,
+  stock,
+  type Mode,
+  type Config,
+  type Settings,
+  type State,
+} from '../simulation/state.ts'
+import { actions, step, priority, review } from '../simulation/engine.ts'
+import { lessons } from '../simulation/school.ts'
+import { fresh as createSave, restore as replay, type Save } from '../simulation/saves.ts'
+import { landscape } from '../../../shared/world/map.ts'
+type Collection = {
+  begin: typeof household
+  scenarios: Record<string, { title: string; days: number; question: string; lesson: string }>
+  outcome: (s: State) => string
+}
+export function mount({
+  extension,
+  writeEntry,
+}: {
+  extension?: Collection
+  writeEntry?: (article: Element) => void
+}) {
+  const begin = extension?.begin ?? household
+  const scenarios = extension?.scenarios ?? {}
+  const fresh = (mode: string, seed: string, settings?: Settings) =>
+    createSave(mode, seed, settings, begin)
+  const restore = (save: Save, kind: 'game' | 'practice') => replay(save, kind, begin)
+  const main = document.querySelector('main')!
+  const drawer = document.querySelector('dialog')!
+  const pages = document.querySelector('#pages')!
+  document.querySelector<HTMLButtonElement>('#contents')!.onclick = () => drawer.showModal()
+  document.querySelector<HTMLButtonElement>('#back')!.onclick = () => drawer.close()
+  const menu = document.querySelector('select')!
+  const heading = document.querySelector('h1')!
+  const todayHeader = heading.closest('.line')!
+  const clock = document.querySelector('#time')!
+  const status = document.querySelector('#status')!
+  const practice = !!extension
+  const family = practice ? 'practice' : 'game'
+  const key = 'on-the-land-' + family + '-v1'
+  const title = (mode: Mode) => (mode === 'home' ? 'On the land' : scenarios[mode].title)
+  const names = ['home', ...Object.keys(scenarios)] as Mode[]
+  const option = (m: Mode) =>
+    m === 'home' ? 'My household' : 48 + names.indexOf(m) + ' · ' + title(m)
+  function add<K extends keyof HTMLElementTagNameMap>(p: Element, tag: K, text = '', cls = '') {
+    const e = document.createElement(tag)
+    e.textContent = text
+    e.className = cls
+    p.append(e)
+    return e
+  }
+  function panel(p: Element, label: string) {
+    const d = add(p, 'details')
+    add(d, 'summary', label)
+    return d
+  }
+  function button(p: Element, label: string, fn: () => void, small = '', cls = '') {
+    const b = add(p, 'button', label, cls)
+    b.type = 'button'
+    b.onclick = fn
+    if (small) add(b, 'small', small)
+    return b
+  }
+  let slots: Save[] = [],
+    index = 0,
+    s: State
+  const slot = () => slots[index]
+  let readError = false
+  function save() {
+    if (readError) {
+      status.textContent = 'Session only · unreadable saves preserved. Export to keep changes.'
+      return
+    }
+    try {
+      localStorage.setItem(key, JSON.stringify({ slots, index }))
+      status.textContent = 'Saved on this device'
+    } catch {
+      status.textContent = 'Session only · export to keep changes'
+    }
+  }
+  function load(save: Save) {
+    const next = restore(save, family)
+    slots.push(save)
+    index = slots.length - 1
+    s = next
+    render(save.path.length === 0)
+  }
+  function act(id: string) {
+    const text = slot().notes[s.day]?.trim()
+    const ids = text && !id.startsWith('note:') ? ['note:' + text, id] : [id]
+    const day = s.day
+    s = ids.reduce(step, s)
+    delete slot().notes[day]
+    slot().path.push(...ids)
+    render(true)
+  }
+  function download(name: string, text: string) {
+    const a = document.createElement('a')
+    a.download = name
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+  function history() {
+    const lines = new Map<number, string[]>()
+    for (const item of s.log) {
+      if (!lines.has(item.day)) lines.set(item.day, [])
+      lines.get(item.day)!.push((item.kind === 'private' ? 'My note · ' : '') + item.text)
+    }
+    for (const [k, v] of Object.entries(slot().notes))
+      if (v) {
+        const d = Number(k)
+        if (!lines.has(d)) lines.set(d, [])
+        lines.get(d)!.push('My note · ' + v)
+      }
+    return [...lines].sort(([a], [b]) => b - a)
+  }
+  function setup() {
+    const box = panel(pages, practice ? 'Choose an experiment' : 'New household')
+    const label = add(box, 'label', 'Start with ')
+    const mode = add(label, 'select')
+    if (practice) {
+      for (const m of names.slice(1)) add(mode, 'option', option(m)).value = m
+    } else {
+      add(mode, 'option', 'My household').value = 'home'
+      label.remove()
+    }
+    mode.value = s.mode
+    const prompt = add(box, 'p')
+    const seed = add(add(box, 'label', 'Village seed '), 'input')
+    seed.value = s.world.seed
+    seed.maxLength = 80
+    const advanced = panel(box, 'People, property and rules')
+    const form = add(advanced, 'form')
+    form.onsubmit = (e) => e.preventDefault()
+    let edits: Settings = {}
+    function refresh() {
+      const m = mode.value as Mode
+      prompt.textContent =
+        m === 'home'
+          ? 'A daily diary with no end date.'
+          : scenarios[m].question + ' Review after ' + scenarios[m].days + ' days.'
+      edits = {}
+      form.replaceChildren()
+      const base = begin(m, seed.value.trim() || 'Lublin-17')
+      const people = panel(form, 'Village names')
+      for (const k of ['neighbour', 'grower', 'village', 'river'] as const) {
+        const input = add(add(people, 'label', k), 'input')
+        input.maxLength = 48
+        input.value = base.world.settings[k]
+        input.oninput = () => (edits[k] = input.value.trim())
+      }
+      const headings: Partial<Record<keyof Config, string>> = {
+        player: 'Household',
+        cash: 'Income and prices',
+        tank: 'Water and electricity',
+        fuel: 'House and beds',
+        groceries: 'Pantry and time',
+        rainChance: 'Weather and outages',
+      }
+      let group = people
+      for (const k of Object.keys(labels) as (keyof Config)[]) {
+        if (headings[k]) group = panel(form, headings[k]!)
+        const v = base.cfg[k]
+        const input = add(add(group, 'label', labels[k]), 'input')
+        if (typeof v === 'boolean') {
+          input.type = 'checkbox'
+          input.checked = v
+        } else {
+          input.value = String(v)
+          input.maxLength = 48
+          if (typeof v === 'number') {
+            const [lo, hi] = limits(k)
+            input.type = 'number'
+            input.min = String(lo)
+            input.max = String(hi)
+          }
+        }
+        input.oninput = () =>
+          Object.assign(edits, {
+            [k]:
+              typeof v === 'boolean'
+                ? input.checked
+                : typeof v === 'number'
+                  ? input.valueAsNumber
+                  : input.value.trim(),
+          })
+      }
+    }
+    mode.onchange = refresh
+    seed.onchange = () => {
+      if (seed.value.trim()) {
+        const gen = begin(mode.value as Mode, seed.value)
+        const inputs = form.querySelectorAll('input')
+        ;(['neighbour', 'grower', 'village', 'river'] as const).forEach((k, i) => {
+          if (!edits[k]) inputs[i].value = gen.world.settings[k]
+        })
+      }
+    }
+    refresh()
+    const err = add(box, 'p')
+    button(box, 'Start in a new slot', () => {
+      try {
+        load(fresh(mode.value as Mode, seed.value, edits))
+      } catch (e) {
+        err.textContent = (e as Error).message
+      }
+    })
+  }
+  function entryFeed() {
+    const feed = add(main, 'section', '', 'entries')
+    feed.setAttribute('role', 'feed')
+    feed.setAttribute('aria-label', 'Diary entries')
+    let first = Math.max(0, s.log.length - 10)
+    const older = button(
+      feed,
+      '↑ Earlier entries',
+      () => {
+        const anchor = older.nextElementSibling!
+        const y = anchor.getBoundingClientRect().top
+        const from = Math.max(0, first - 20)
+        insert(from, first)
+        first = from
+        older.hidden = !first
+        scrollBy(0, anchor.getBoundingClientRect().top - y)
+      },
+      '',
+      'earlier',
+    )
+    older.hidden = !first
+    function insert(from: number, to: number) {
+      const fragment = document.createDocumentFragment()
+      for (let i = from; i < to; i++) {
+        const entry = s.log[i]
+        const article = document.createElement('article')
+        article.className = 'entry ' + entry.kind
+        article.setAttribute('aria-label', date(s, entry.day) + ' · ' + (i + 1))
+        if (i === from || s.log[i - 1].day !== entry.day) {
+          if (entry.day === s.day) article.append(todayHeader)
+          else add(article, 'h2', date(s, entry.day))
+        }
+        const text = add(article, 'p')
+        if (entry.kind === 'private') add(text, 'em', 'My note · ')
+        text.append(entry.text)
+        const costs = [
+          entry.minutes ? entry.minutes + ' min' : '',
+          entry.cash ? (entry.cash > 0 ? '+' : '') + entry.cash + ' zł' : '',
+          entry.wh ? entry.wh + ' Wh' : '',
+        ].filter(Boolean)
+        if (costs.length) add(article, 'small', costs.join(' · '))
+        fragment.append(article)
+      }
+      const next = older.nextElementSibling
+      if (next && from < to && s.log[to - 1].day === s.log[to]?.day) {
+        next.querySelector('h2')?.remove()
+      }
+      older.after(fragment)
+    }
+    insert(first, s.log.length)
+    feed.lastElementChild?.setAttribute('aria-live', 'polite')
+    return feed
+  }
+  function writeNote() {
+    const diary = panel(main, 'Write a note')
+    const input = add(diary, 'textarea')
+    input.placeholder = 'What do I want to remember?'
+    input.setAttribute('aria-label', 'My note')
+    input.maxLength = 4000
+    input.value = slot().notes[s.day] ?? ''
+    diary.open = !!input.value
+    const submit = button(diary, 'Add to diary', () => act('note:' + input.value.trim()))
+    submit.disabled = !input.value.trim()
+    input.oninput = () => {
+      slot().notes[s.day] = input.value
+      submit.disabled = !input.value.trim()
+      save()
+    }
+  }
+  function notebook() {
+    const report = panel(pages, 'Review & export')
+    for (const line of review(s)) add(report, 'p', line)
+    for (const season of [...s.seasons].reverse()) {
+      const [when, ...lines] = period(s, season)
+      const d = panel(report, when)
+      for (const text of lines) add(d, 'p', text)
+    }
+    for (const y of s.years)
+      add(
+        report,
+        'small',
+        'Through ' +
+          date(s, y.day - 1) +
+          ' · ' +
+          y.stats.home +
+          ' kg from home · ' +
+          y.stats.spent +
+          ' zł purchased to date',
+      )
+    button(report, 'Export diary and balances', () =>
+      download(
+        'on-the-land.md',
+        [
+          '# ' + s.world.settings.village + ' · ' + date(s),
+          ...review(s),
+          ...s.seasons.flatMap((x) => period(s, x)),
+          '## My assumptions',
+          'Seed ' + s.world.seed,
+          ...Object.entries(s.cfg).map(([k, v]) => labels[k as keyof Config] + ' · ' + v),
+          ...history()
+            .reverse()
+            .flatMap(([d, lines]) => ['## ' + date(s, d), ...lines]),
+        ].join('\n\n'),
+      ),
+    )
+    button(report, 'Export playable save', () =>
+      download('on-the-land.json', JSON.stringify(slot())),
+    )
+    const file = add(add(report, 'label', 'Open a saved copy '), 'input')
+    file.type = 'file'
+    file.accept = '.json'
+    const error = add(report, 'p')
+    file.onchange = async () => {
+      try {
+        const f = file.files?.[0]
+        if (f) load(JSON.parse(await f.text()))
+      } catch {
+        error.textContent = 'Could not replay this save. Your current diary is unchanged.'
+      }
+    }
+  }
+  function school() {
+    const box = panel(pages, 'Field guide · ' + s.read.length + ' read')
+    const search = add(box, 'input')
+    search.placeholder = 'Search 48 lessons'
+    search.setAttribute('aria-label', 'Search lessons')
+    const list = add(box, 'div')
+    const preferred = s.reference || (s.mode === 'home' ? 'priority' : scenarios[s.mode].lesson)
+    function show() {
+      list.replaceChildren()
+      const items = lessons.filter((l) =>
+        [l.title, l.need, l.system, l.intro, ...l.steps]
+          .join(' ')
+          .toLowerCase()
+          .includes(search.value.toLowerCase()),
+      )
+      items.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred))
+      if (!items.length) add(list, 'p', 'No matching notes.')
+      for (const l of items) {
+        const read = s.read.includes(l.id)
+        const page = panel(list, (read ? '✓ ' : '') + l.title)
+        add(page, 'p', l.intro)
+        const ol = add(page, 'ol')
+        for (const line of l.steps) add(ol, 'li', line)
+        add(page, 'small', 'The Self-Sufficient Backyard · pp. ' + l.pages.join(', '))
+        if (!read)
+          button(page, 'Study this lesson', () => act('learn:' + l.id), '20 min').disabled =
+            s.left < 20
+      }
+    }
+    search.oninput = show
+    box.ontoggle = () => {
+      if (box.open) show()
+    }
+  }
+  function balances() {
+    const b = panel(pages, 'House, pantry & beds')
+    const w = weather(s),
+      c = s.cfg
+    for (const line of [
+      s.valve < 0 ? 'Manual irrigation' : s.valve + ' automatic runs until service',
+      s.water +
+        ' / ' +
+        c.tank +
+        ' L · ' +
+        c.people * c.use +
+        ' L needed tonight · ' +
+        s.dirt +
+        ' wash units',
+      s.charge +
+        ' / ' +
+        c.capacity +
+        ' Wh · ' +
+        (w.grid ? 'grid on' : 'grid off') +
+        ' · ' +
+        (w.signal ? 'signal' : 'offline'),
+      s.fuel +
+        ' bundles · ' +
+        w.heat +
+        ' needed tonight · ' +
+        (s.insulated ? 'sealed' : 'draughty'),
+      s.boards + ' boards · ' + s.parts + ' spares · ' + s.pump + ' pump runs left',
+      s.arrears + ' zł due · ' + c.bill + ' zł at month end',
+      'Trust ' + s.trust + ' · fatigue ' + s.fatigue + '/5 · ' + s.lonely + ' days since company',
+      stock(s) + ' / ' + c.storage + ' kg · ' + c.people + ' kg needed today',
+    ])
+      add(b, 'p', line)
+    for (const x of s.food)
+      add(
+        b,
+        'small',
+        x.crop +
+          ' · ' +
+          x.kg +
+          ' kg · ' +
+          x.source +
+          ' · ' +
+          x.lot +
+          ' · through ' +
+          date(s, x.expires - 1),
+      )
+    add(
+      b,
+      'p',
+      s.compost +
+        ' compost ready · ' +
+        s.scraps +
+        ' scrap portions' +
+        (s.batch ? ' · ' + s.batch + ' mild days left' : ''),
+    )
+    for (const [i, x] of s.beds.entries()) {
+      add(
+        b,
+        'p',
+        'Bed ' +
+          (i + 1) +
+          ' · ' +
+          (x.crop
+            ? x.crop + ' · ' + x.lot + ' · ' + (x.ready ? 'ready' : x.wet ? 'damp' : 'dry')
+            : x.cleared
+              ? 'clear'
+              : 'needs clearing'),
+      )
+      add(
+        b,
+        'small',
+        (x.checked ? sample(x) : 'Soil unchecked') +
+          (x.covered ? ' · covered' : x.framed ? ' · framed' : '') +
+          (x.previous ? ' · last crop ' + x.previous : ''),
+      )
+      if (x.crop)
+        add(
+          b,
+          'small',
+          (x.ready
+            ? 'Lift by ' + date(s, x.planted + x.days + 14)
+            : 'Due ' + date(s, x.planted + x.days)) +
+            ' · ' +
+            x.stress +
+            ' stress days' +
+            (x.cause ? ' · ' + x.cause : ''),
+        )
+    }
+    for (const [k, v] of Object.entries(s.seeds))
+      if (v) add(b, 'small', k + ' · ' + s.seedLots[k as keyof typeof s.seeds])
+    const notes = panel(b, 'AI & indexed evidence')
+    add(notes, 'p', 'Model · ' + s.desk.model + ' · ' + s.desk.watched.length + ' videos watched')
+    for (const item of s.desk.notes)
+      add(
+        notes,
+        'small',
+        item.topic +
+          ' · ' +
+          item.value +
+          ' · ' +
+          (s.desk.index.includes(item.topic)
+            ? 'indexed'
+            : item.verified
+              ? 'verified'
+              : 'unchecked'),
+      )
+    for (const line of s.answers) add(notes, 'p', line)
+  }
+  function render(written = false) {
+    menu.replaceChildren()
+    slots.forEach(
+      (x, i) =>
+        (add(
+          menu,
+          'option',
+          i +
+            1 +
+            ' · ' +
+            x.config.player +
+            ' · ' +
+            (x.mode === 'home' ? x.config.village : title(x.mode)),
+        ).value = String(i)),
+    )
+    menu.selectedIndex = index
+    const w = weather(s),
+      c = s.cfg
+    heading.textContent = date(s)
+    document.title = title(s.mode) + ' · ' + date(s)
+    clock.textContent = w.temp + ' °C · ' + (w.rain ? 'rain' : 'dry') + ' · ' + s.cash + ' zł'
+    if (drawer.open) drawer.close()
+    pages.replaceChildren()
+    main.replaceChildren()
+    const feed = entryFeed()
+    const info = add(main, 'aside')
+    info.setAttribute('aria-live', 'polite')
+    const scenario = s.mode === 'home' ? null : scenarios[s.mode]
+    if (scenario)
+      add(
+        info,
+        'strong',
+        scenario.title +
+          ' · ' +
+          (s.day >= scenario.days ? 'Review' : 'Day ' + (s.day + 1) + ' of ' + scenario.days),
+      )
+
+    const due = [
+      s.water < c.use * c.people ? 'Low water' : '',
+      stock(s) < c.people ? 'Empty pantry' : '',
+      s.promise === s.day ? 'Help due' : '',
+      s.due >= 0 && s.due <= s.day ? 'Return drill' : '',
+      w.bill ? 'Bill tonight' : '',
+      !w.grid ? 'Grid off' : '',
+      !w.signal ? 'No signal' : '',
+      s.fuel < w.heat ? 'Low fuel' : '',
+      s.beds.some((b) => b.ready) ? 'Harvest ready' : '',
+      s.beds.some((b) => b.covered && b.crop && !b.ready && !b.wet) ? 'Dry under cover' : '',
+    ].filter(Boolean)
+    if (due.length) add(info, 'small', due.join(' · '))
+    if (scenario && s.day >= scenario.days) {
+      const result = panel(main, 'What changed?')
+      result.open = s.day === scenario.days && !s.today.length
+      add(result, 'p', scenario.question)
+      add(result, 'p', extension!.outcome(s))
+      add(result, 'p', 'The experiment is over. I can keep living here.')
+    }
+    const choicesTitle = add(main, 'h2', 'What next?', 'choice-title')
+    add(choicesTitle, 'small', s.left + ' min left')
+    const options = actions(s),
+      pick = priority(s)
+    function action(p: Element, a: (typeof options)[number]) {
+      const cost = [a.min + ' min', a.cost ? a.cost + ' zł' : '', a.wh ? a.wh + ' Wh' : '']
+        .filter(Boolean)
+        .join(' · ')
+      button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
+    }
+    if (pick) action(main, pick)
+    const pending = s.intent && s.intent.due <= s.day
+    if (pending) {
+      if (s.intent!.due < s.day || pick?.id !== s.intent!.id)
+        add(main, 'small', 'Still on my list · ' + s.intent!.label)
+      const row = add(main, 'div', '', 'plan-links')
+      button(row, 'Move to tomorrow', () => act('later'))
+      button(row, 'Cross it off', () => act('drop'))
+    }
+    const consult = options.find((a) => a.id === 'advice')
+    if (
+      pick?.id !== 'advice' &&
+      consult &&
+      !consult.block &&
+      s.mode === 'home' &&
+      !s.today.includes('advice')
+    )
+      action(main, consult)
+    if (s.today.at(-1) === 'advice' && s.reference && !s.read.includes(s.reference) && s.left >= 20)
+      button(main, 'Read the suggested page', () => act('learn:' + s.reference), '20 min')
+    const all = panel(main, 'Choose another task')
+    for (const group of new Set(options.map((a) => a.group))) {
+      const section = panel(all, group)
+      for (const a of options.filter((a) => a.group === group)) action(section, a)
+    }
+    const planner = panel(main, s.intent ? 'Change my plan' : 'Plan one thing')
+    if (s.intent) add(planner, 'p', date(s, s.intent.due) + ' · ' + s.intent.label)
+    const forecast = options.find((a) => a.id === 'forecast')
+    if (forecast) action(planner, forecast)
+    const plan = add(planner, 'select')
+    plan.setAttribute('aria-label', 'Choose one priority')
+    for (const group of new Set(options.map((a) => a.group))) {
+      const g = add(plan, 'optgroup')
+      g.label = group
+      for (const a of options.filter((a) => a.group === group))
+        add(g, 'option', a.label).value = a.id
+    }
+    plan.value = options.some((a) => a.id === s.intent?.id)
+      ? s.intent!.id
+      : (pick?.id ?? options[0].id)
+    const cost = add(planner, 'small')
+    function describe() {
+      const a = options.find((a) => a.id === plan.value)!
+      cost.textContent = [
+        a.min + ' min',
+        a.cost ? a.cost + ' zł' : '',
+        a.wh ? a.wh + ' Wh' : '',
+        a.block ? 'Today · ' + a.block : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    }
+    plan.onchange = describe
+    describe()
+    const row = add(planner, 'div', '', 'plan-links')
+    button(row, 'Focus today', () => act('focus:' + plan.value))
+    button(row, 'Leave for tomorrow', () => act('tomorrow:' + plan.value))
+    if (s.intent && !pending) button(planner, 'Cross it off', () => act('drop'))
+    writeNote()
+    button(main, 'Finish today →', () => act('end'), '', 'primary')
+    const skip = panel(main, 'Plan a break or repeat chores')
+    add(
+      skip,
+      'small',
+      'Chores keep promises, return tools, service the pump with available spares, refill water, wash, irrigate, buy potatoes if short and gather fuel. Work ahead pauses for plans, month end, low supplies or a harvest.',
+    )
+    button(skip, 'Chores and sleep', () => act('routine'))
+    if (!pending && !s.beds.some((b) => b.ready))
+      button(skip, 'Work ahead until a decision', () => act('until'), 'up to 30 days')
+    button(skip, 'Repeat for seven days', () => act('routine7'))
+    button(skip, 'Take seven days off', () => act('week'))
+    balances()
+    notebook()
+    school()
+
+    const map = panel(pages, s.world.settings.village + ' · map and history')
+    map.append(landscape(s.world))
+    add(map, 'p', c.region + ' · ' + s.world.seed + ' · River ' + s.world.settings.river)
+    add(
+      map,
+      'small',
+      '1 Home · 2 Orchard · 3 Greenhouse · 4 Shop · 5 ' +
+        s.world.settings.grower +
+        ' · 6 ' +
+        s.world.settings.neighbour,
+    )
+    for (const h of s.world.history) add(map, 'small', -h.year + ' years ago · ' + h.event)
+    setup()
+    const model = panel(pages, 'What this model assumes')
+    add(
+      model,
+      'p',
+      'Fictional weather, costs and deadlines. A kilogram represents a food allowance, not a complete diet. All figures are for comparing plans. A day closes with meals, water, warmth and bills before rain and grid charging.',
+    )
+    add(
+      model,
+      'p',
+      'Study and AI are simulated locally. Planning uses visible balances. Heating estimates use verified notes in the index. Personal notes stay private. A routine skips tasks it cannot afford. Tomorrow’s forecast can miss rain or differ by up to 2 °C.',
+    )
+    add(
+      model,
+      'p',
+      'Soil and crop growth are game estimates. Compost increases moisture capacity. A cover adds 4 °C and blocks rain. Heat, cold, drought and saturated clay can each cost a day of growth.',
+    )
+    save()
+    function jump() {
+      const bottom = choicesTitle.getBoundingClientRect().top + scrollY
+      const latest = feed.lastElementChild!.getBoundingClientRect().top + scrollY
+      const y = Math.min(latest - 62, bottom - innerHeight * 0.52)
+      scrollTo(0, y < 120 ? 0 : y)
+    }
+    const latestButton = document.querySelector<HTMLButtonElement>('#latest')!
+    latestButton.textContent = date(s) + ' ↓'
+    latestButton.onclick = jump
+    jump()
+    if (written) writeEntry?.(feed.lastElementChild!)
+  }
+  menu.onchange = () => {
+    const next = menu.selectedIndex
+    s = restore(slots[next], family)
+    index = next
+    render()
+  }
+  document.querySelector<HTMLButtonElement>('#reset')!.onclick = () =>
+    load(fresh(s.mode, s.world.seed, slot().config))
+  try {
+    const data = JSON.parse(localStorage.getItem(key) ?? 'null')
+    if (data) {
+      if (data.slots.some((x: Save) => (x.mode === 'home') === practice))
+        throw Error('Wrong save type')
+      s = restore(data.slots[data.index], family)
+      slots = data.slots
+      index = data.index
+      render()
+    } else load(fresh(practice ? names[1] : 'home', practice ? 'Lublin-17' : 'Lublin-18'))
+  } catch {
+    readError = true
+    load(fresh(practice ? names[1] : 'home', practice ? 'Lublin-17' : 'Lublin-18'))
+  }
+}

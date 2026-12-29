@@ -1,0 +1,48 @@
+export const crops = ['potato', 'bean', 'carrot', 'tomato'] as const
+export type Crop = (typeof crops)[number]
+export const foods = {
+  potato: {
+    name: 'Potatoes',
+    month: 6,
+    yield: 28,
+    life: 9,
+    capacity: 80,
+    kcal: 770,
+    protein: 20,
+    price: 3,
+    basket: [2, 8, 2, 1, 1],
+  },
+  bean: {
+    name: 'Dry beans',
+    month: 6,
+    yield: 3,
+    life: 15,
+    capacity: 24,
+    kcal: 3300,
+    protein: 230,
+    price: 14,
+    basket: [1, 1, 1, 0, 0],
+  },
+  carrot: {
+    name: 'Carrots',
+    month: 7,
+    yield: 24,
+    life: 6,
+    capacity: 36,
+    kcal: 410,
+    protein: 9,
+    price: 4,
+    basket: [1, 4, 1, 0, 1],
+  },
+  tomato: {
+    name: 'Tomatoes',
+    month: 5,
+    yield: 20,
+    life: 1,
+    capacity: 16,
+    kcal: 180,
+    protein: 9,
+    price: 9,
+    basket: [0, 3, 0, 1, 0],
+  },
+}

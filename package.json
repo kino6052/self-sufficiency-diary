@@ -1,12 +1,24 @@
 {
-  "name":"self-sufficiency-diary",
-  "private":true,
-  "type":"module",
-  "engines":{"node":">=24"},
-  "scripts":{
-    "build":"tsc && node build.js",
-    "test":"node --test tests/*.test.js",
-    "check":"npm test && npm run build"
+  "name": "self-sufficiency-diary",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
   },
-  "devDependencies":{"typescript":"5.9.3"}
+  "scripts": {
+    "test:game": "node --test game/tests/*.test.js scripts/tests/*.test.js",
+    "build:game": "tsc -p game && node game/build.js",
+    "check:game": "npm run test:game && npm run build:game",
+    "test:sandboxes": "node --test sandboxes/tests/*.test.js",
+    "build:sandboxes": "tsc -p sandboxes && node sandboxes/build.js",
+    "check:sandboxes": "npm run test:sandboxes && npm run build:sandboxes",
+    "test": "npm run test:game && npm run test:sandboxes",
+    "build": "npm run build:game",
+    "build:all": "npm run build:game && npm run build:sandboxes",
+    "check": "npm run check:game && npm run check:sandboxes",
+    "chapters": "node sandboxes/chapters.js"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }
