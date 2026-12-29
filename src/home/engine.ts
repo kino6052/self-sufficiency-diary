@@ -1,3 +1,4 @@
+import { schedule, sameTask, reminder } from './plans.ts'
 import { learn } from './school.ts'
 import { choices, type Action } from './actions.ts'
 import { close } from './day.ts'
@@ -19,6 +20,7 @@ function perform(s: State, a: Action) {
   else if (!['film', 'read', 'visit'].includes(a.id)) t.work += a.min
   s.today.push(a.id)
   const prior = s.cash + a.cost
+  if (sameTask(s, a)) s.intent = null
   const result = a.work()
   note(s, result, {
     kind: ['ask', 'advice'].includes(a.id) ? 'ai' : 'action',
@@ -28,6 +30,10 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('tomorrow:') || id === 'later' || id === 'drop') {
+    schedule(s, id)
+    return
+  }
   if (id.startsWith('note:')) {
     const text = id.slice(5).trim()
     if (!text || text.length > 4000) throw Error('Empty or oversized note')
@@ -40,10 +46,11 @@ function apply(s: State, id: string) {
   }
   if (id === 'end') {
     close(s)
+    reminder(s)
     return
   }
   if (id === 'week') {
-    for (let i = 0; i < 7; i++) close(s)
+    for (let i = 0; i < 7; i++) apply(s, 'end')
     return
   }
   if (id === 'routine') {
@@ -58,6 +65,7 @@ function apply(s: State, id: string) {
       'shop:potato',
       'wood',
     ]) {
+      if (s.intent?.id === key) continue
       if (key === 'pump' && s.water >= s.cfg.use * s.cfg.people + s.cfg.wash + s.cfg.bedWater)
         continue
       if (key === 'fix' && !s.diagnosed) continue
@@ -70,13 +78,15 @@ function apply(s: State, id: string) {
       if (a) perform(s, a)
     }
     close(s)
+    reminder(s)
     return
   }
   if (id === 'until') {
     for (let days = 0; days < 30; days++) {
-      if (s.beds.some((b) => b.ready)) break
+      if (s.beds.some((b) => b.ready) || (s.intent && s.intent.due <= s.day)) break
       apply(s, 'routine')
       if (
+        (s.intent && s.intent.due <= s.day) ||
         s.promise === s.day ||
         s.due === s.day ||
         s.arrears ||
@@ -222,13 +232,19 @@ export function priority(s: State) {
     'read',
   ]
   const options = actions(s)
+  const pending = s.intent && s.intent.due <= s.day
+  if (pending && !s.priority) {
+    const planned = options.find((a) => sameTask(s, a))
+    if (planned) return planned
+  }
   for (const key of keys) {
     const a =
       key &&
       options.find(
         (x) =>
           (x.id === key || (key.endsWith(':') && x.id.startsWith(key))) &&
-          (!x.block || key === s.priority),
+          (!x.block || key === s.priority) &&
+          (!s.intent || x.id !== s.intent.id || key === s.priority),
       )
     if (a) return a
   }

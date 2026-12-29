@@ -520,33 +520,72 @@ function render() {
     button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
   }
   if (pick) action(main, pick)
+  const pending = s.intent && s.intent.due <= s.day
+  if (pending) {
+    if (s.intent!.due < s.day || pick?.id !== s.intent!.id)
+      add(main, 'small', 'Still on my list · ' + s.intent!.label)
+    const row = add(main, 'div', '', 'plan-links')
+    button(row, 'Move to tomorrow', () => act('later'))
+    button(row, 'Cross it off', () => act('drop'))
+  }
   const consult = options.find((a) => a.id === 'advice')
-  if (consult && !consult.block && s.mode === 'home' && !s.today.includes('advice'))
+  if (
+    pick?.id !== 'advice' &&
+    consult &&
+    !consult.block &&
+    s.mode === 'home' &&
+    !s.today.includes('advice')
+  )
     action(main, consult)
   if (s.today.at(-1) === 'advice' && s.reference && !s.read.includes(s.reference) && s.left >= 20)
     button(main, 'Read the suggested page', () => act('learn:' + s.reference), '20 min')
   const all = panel(main, 'Choose another task')
-  const plan = add(all, 'select')
-  plan.setAttribute('aria-label', 'Choose one priority')
-  add(plan, 'option', 'What matters today?').value = ''
-  for (const a of options) add(plan, 'option', a.label).value = a.id
-  plan.onchange = () => {
-    if (plan.value) act('focus:' + plan.value)
-  }
   for (const group of new Set(options.map((a) => a.group))) {
     const section = panel(all, group)
     for (const a of options.filter((a) => a.group === group)) action(section, a)
   }
+  const planner = panel(main, s.intent ? 'Change my plan' : 'Plan one thing')
+  if (s.intent) add(planner, 'p', date(s, s.intent.due) + ' · ' + s.intent.label)
+  const forecast = options.find((a) => a.id === 'forecast')
+  if (forecast) action(planner, forecast)
+  const plan = add(planner, 'select')
+  plan.setAttribute('aria-label', 'Choose one priority')
+  for (const group of new Set(options.map((a) => a.group))) {
+    const g = add(plan, 'optgroup')
+    g.label = group
+    for (const a of options.filter((a) => a.group === group)) add(g, 'option', a.label).value = a.id
+  }
+  plan.value = options.some((a) => a.id === s.intent?.id)
+    ? s.intent!.id
+    : (pick?.id ?? options[0].id)
+  const cost = add(planner, 'small')
+  function describe() {
+    const a = options.find((a) => a.id === plan.value)!
+    cost.textContent = [
+      a.min + ' min',
+      a.cost ? a.cost + ' zł' : '',
+      a.wh ? a.wh + ' Wh' : '',
+      a.block ? 'Today · ' + a.block : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  plan.onchange = describe
+  describe()
+  const row = add(planner, 'div', '', 'plan-links')
+  button(row, 'Focus today', () => act('focus:' + plan.value))
+  button(row, 'Leave for tomorrow', () => act('tomorrow:' + plan.value))
+  if (s.intent && !pending) button(planner, 'Cross it off', () => act('drop'))
   writeNote()
   button(main, 'Finish today →', () => act('end'), '', 'primary')
   const skip = panel(main, 'Plan a break or repeat chores')
   add(
     skip,
     'small',
-    'Chores keep promises, return tools, service the pump with available spares, refill water, wash, irrigate, buy potatoes if short and gather fuel. Work ahead pauses at month end, low supplies or a harvest.',
+    'Chores keep promises, return tools, service the pump with available spares, refill water, wash, irrigate, buy potatoes if short and gather fuel. Work ahead pauses for plans, month end, low supplies or a harvest.',
   )
   button(skip, 'Chores and sleep', () => act('routine'))
-  if (!s.beds.some((b) => b.ready))
+  if (!pending && !s.beds.some((b) => b.ready))
     button(skip, 'Work ahead until a decision', () => act('until'), 'up to 30 days')
   button(skip, 'Repeat for seven days', () => act('routine7'))
   button(skip, 'Take seven days off', () => act('week'))
@@ -576,7 +615,7 @@ function render() {
   add(
     model,
     'p',
-    'Study and AI are simulated locally. Planning uses visible balances. Heating estimates use verified notes in the index. Personal notes stay private. A routine skips tasks it cannot afford.',
+    'Study and AI are simulated locally. Planning uses visible balances. Heating estimates use verified notes in the index. Personal notes stay private. A routine skips tasks it cannot afford. Tomorrow’s forecast can miss rain or differ by up to 2 °C.',
   )
   add(
     model,

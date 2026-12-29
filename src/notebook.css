@@ -665,3 +665,21 @@
     margin-bottom: 2px;
   }
 }
+@media screen {
+  [data-sheet='household'] .entry.plan {
+    color: #794734;
+    font-weight: 580;
+  }
+  [data-sheet='household'] .plan-links {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  [data-sheet='household'] .plan-links button {
+    width: auto;
+    border: 0;
+    text-decoration: underline;
+    text-decoration-color: #90a491;
+    text-underline-offset: 4px;
+  }
+}

@@ -1,3 +1,4 @@
+import { offlineModules } from './offline.js'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
@@ -62,11 +63,18 @@ for (const [page, entry] of [
         : page) + '.template.html',
     'utf8',
   )
+  const file = 'dist/' + entry + '.js'
+  const bundle = entry === 'home/ui' ? offlineModules(file) : null
   writeFileSync(
     'dist/' + page + '.html',
     notebook(template, entry === 'home/ui' ? 'household' : page)
       .replace('STUDY_GAME', page)
-      .replace('/* app */', () => inline('dist/' + entry + '.js')),
+      .replace('<!-- modules -->', () =>
+        bundle
+          ? '<script type="importmap">' + JSON.stringify({ imports: bundle.imports }) + '</script>'
+          : '',
+      )
+      .replace('/* app */', () => (bundle ? 'import "' + bundle.entry + '"' : inline(file))),
   )
 }
 

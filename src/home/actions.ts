@@ -12,6 +12,7 @@ export type Action = {
   min: number
   cost: number
   wh: number
+  bed?: number
   block: string
   work: () => string
 }
@@ -30,6 +31,7 @@ export function choices(s: State) {
     why: string | false = '',
     cost = 0,
     wh = 0,
+    bed?: number,
   ) {
     const block =
       why ||
@@ -40,7 +42,7 @@ export function choices(s: State) {
           : !w.grid && wh > s.charge
             ? 'Need ' + wh + ' Wh'
             : '')
-    list.push({ id, label, group, min, cost, wh, block, work })
+    list.push({ id, label, group, min, cost, wh, bed, block, work })
   }
   const once = (id: string) => s.today.includes(id)
   if (!once('think'))
@@ -63,6 +65,33 @@ export function choices(s: State) {
               : 'I can leave the afternoon free.')
       )
     })
+  if (!once('forecast'))
+    add(
+      'forecast',
+      'Check tomorrow’s weather',
+      5,
+      () => {
+        const tomorrow = weather({ ...s, day: s.day + 1 })
+        const error = stream(s.world.seed, 'forecast/' + date(s))
+        const showers = error(5) === 0 ? !tomorrow.rain : !!tomorrow.rain
+        const temp = tomorrow.temp + error(5) - 2
+        s.forecast = { temp, showers }
+        return (
+          'Tomorrow’s forecast · about ' +
+          temp +
+          ' °C, ' +
+          (showers ? 'rain likely.' : 'probably dry.') +
+          (showers && s.order >= 0
+            ? ' The van may stop at the bridge.'
+            : showers && s.beds.some((b) => b.covered)
+              ? ' My covered bed will still need checking.'
+              : '')
+        )
+      },
+      !w.signal && 'No signal',
+      0,
+      c.laptopWh,
+    )
   const shop = !c.shop && 'No shop nearby'
   const fill = Math.min(c.pumpL, c.tank - s.water)
   add(
@@ -264,13 +293,17 @@ export function choices(s: State) {
   if (free)
     add(
       'clear',
-      'Clear one bed · ' + (s.beds.indexOf(free) + 1),
+      'Clear bed ' + (s.beds.indexOf(free) + 1),
       c.clearMin + 15 * s.fatigue,
       () => {
         s.selected = s.beds.indexOf(free)
         free.cleared = true
         return 'I cleared one bed. My planting window ends on ' + c.plantingEnd + ' May.'
       },
+      '',
+      0,
+      0,
+      s.beds.indexOf(free),
     )
   const ready = plots.find((b) => !b.crop && b.cleared)
   if (ready)
@@ -293,6 +326,9 @@ export function choices(s: State) {
           return 'Planted ' + crop + ' from lot ' + lot + '. I’ll check moisture tomorrow.'
         },
         !w.window ? '17 Apr – ' + c.plantingEnd + ' May' : !s.seeds[crop] ? 'No seed lot' : '',
+        0,
+        0,
+        s.beds.indexOf(ready),
       )
       if (!s.seeds[crop])
         add(
@@ -312,7 +348,7 @@ export function choices(s: State) {
   if (dry)
     add(
       'irrigate',
-      'Water the driest bed',
+      'Water the driest bed · ' + (s.beds.indexOf(dry) + 1),
       20,
       () => {
         s.water -= c.bedWater
@@ -322,6 +358,9 @@ export function choices(s: State) {
         return c.bedWater + ' L went to the ' + dry.crop + '. ' + s.water + ' L left for the house.'
       },
       s.water < c.bedWater && 'Need ' + c.bedWater + ' L',
+      0,
+      0,
+      s.beds.indexOf(dry),
     )
   s.beds.forEach((b, i) => {
     if (!b.crop || !b.ready) return

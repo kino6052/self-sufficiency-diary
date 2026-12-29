@@ -8,6 +8,10 @@ With Node.js 24, run `npm ci` and `npm run build`. Open **`dist/on-the-land.html
 
 Read the latest diary entries and choose what happens next. **Write a note** adds your own words in sequence. **Choose another task** opens all actions and their costs. Try a soil check, clear one bed, plant and see what happens after rain. **Plan a break or repeat chores** advances time. **Notebook** holds the household balances, field guide, map, reviews, saves and starting settings. Use **Review & export** to take a playable save to another device.
 
+**Plan one thing** lets you check the forecast and leave a specific job for tomorrow. The next entry compares the weather with the prediction. Your job stays on the page until you do it, move it or cross it off. Planning never spends the task’s materials. **Work ahead** pauses for the reminder.
+
+Use a modern browser with import map support. The HTML file contains its own code, font and readings.
+
 The game starts on 17 April with one adult in a fictional village. The growing, utility and cost estimates are teaching assumptions. They are not local forecasts or care instructions.
 
 ## Practice separately

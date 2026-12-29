@@ -437,6 +437,16 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     order: mode === 'road' ? 0 : -1,
     promise: -1,
     desk: emptyDesk(),
+    forecast: null as { temp: number; showers: boolean } | null,
+    intent: null as null | {
+      id: string
+      label: string
+      bed?: number
+      due: number
+      min: number
+      cost: number
+      wh: number
+    },
     priority: '',
     today: [] as string[],
     last: first,
@@ -450,6 +460,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
       stats: ReturnType<typeof totals>
       cash: number
       stock: number
+      bed?: number
       due: number
     }[],
     years: [] as { day: number; stats: ReturnType<typeof totals> }[],
@@ -519,7 +530,7 @@ export function stock(s: State) {
 export type Entry = {
   day: number
   text: string
-  kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season'
+  kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan'
   minutes?: number
   cash?: number
   wh?: number

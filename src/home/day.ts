@@ -108,6 +108,8 @@ export function close(s: State) {
   if (w.bill) closeSeason(s, w.month, w.year)
   s.day++
   s.left = Math.max(0, c.minutes - 15 * s.fatigue)
+  const forecast = s.forecast
+  s.forecast = null
   s.today = []
   s.priority = ''
   const before = stock(s)
@@ -146,5 +148,14 @@ export function close(s: State) {
                         : next.heat
                           ? 'I’ll need ' + next.heat + ' bundles tonight. I have ' + s.fuel + '.'
                           : 'A quiet morning. ' + stock(s) + ' kg in the pantry.'
-  note(s, message, { kind: 'morning' })
+  let correction = ''
+  if (forecast) {
+    const diff = next.temp - forecast.temp
+    if (forecast.showers !== !!next.rain)
+      correction = next.rain ? 'Unexpected rain. ' : 'The rain never came. '
+    if (diff)
+      correction += Math.abs(diff) + ' °C ' + (diff > 0 ? 'warmer' : 'cooler') + ' than forecast. '
+    if (!correction) correction = 'The forecast held. '
+  }
+  note(s, correction + message, { kind: 'morning' })
 }
