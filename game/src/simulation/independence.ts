@@ -1,0 +1,160 @@
+import type { State } from './state.ts'
+
+type Day = {
+  food: number
+  water: number
+  heat: number
+  neededHeat: number
+  power: number
+  usedPower: number
+  cash: number
+}
+
+export function ledger() {
+  return {
+    local: { water: 0, fuel: 0, charge: 0 },
+    used: 0,
+    solarUsed: 0,
+    cashToDate: 0,
+    days: [] as Day[],
+  }
+}
+
+// Mixed stores are drawn proportionally. Opening supplies and purchases
+// increase inventory without creating any locally sourced credit.
+export function withdraw(s: State, key: 'water' | 'fuel' | 'charge', amount: number) {
+  const pool = s.coverage.local
+  const available = Math.min(pool[key], s[key])
+  const local = s[key] ? (amount * available) / s[key] : 0
+  pool[key] = Math.max(0, available - local)
+  s[key] -= amount
+  return local
+}
+function sunlight(s: State, rain: number) {
+  return rain ? 0 : s.cfg.solar + (s.panel ? s.cfg.panelWh : 0)
+}
+export function power(s: State, amount: number, w: { grid: boolean; rain: number }) {
+  if (!amount) return
+  const m = s.coverage
+  if (w.grid) {
+    const direct = Math.min(amount, Math.max(0, sunlight(s, w.rain) - m.solarUsed))
+    m.solarUsed += direct
+    s.totals.grid += amount - direct
+  } else {
+    m.solarUsed += withdraw(s, 'charge', amount)
+    s.totals.battery += amount
+  }
+  m.used += amount
+}
+export function recharge(s: State, w: { grid: boolean; rain: number }) {
+  const room = s.cfg.capacity - s.charge
+  const solar = Math.min(
+    room,
+    Math.max(0, sunlight(s, w.rain) - (w.grid ? s.coverage.solarUsed : 0)),
+  )
+  s.coverage.local.charge += solar
+  if (w.grid) s.totals.grid += room - solar
+  s.charge += w.grid ? room : solar
+}
+export function finishCoverage(
+  s: State,
+  food: number,
+  water: number,
+  heat: number,
+  neededHeat: number,
+) {
+  const m = s.coverage
+  const cash = s.totals.spent + s.totals.billed
+  m.days.push({
+    food,
+    water,
+    heat,
+    neededHeat,
+    power: m.solarUsed,
+    usedPower: m.used,
+    cash: cash - m.cashToDate,
+  })
+  if (m.days.length > 365) m.days.shift()
+  m.cashToDate = cash
+  m.used = 0
+  m.solarUsed = 0
+}
+export const categories = ['food', 'water', 'heat', 'power'] as const
+export type Category = (typeof categories)[number]
+export function independence(s: State) {
+  const history = s.coverage.days
+  const days = history.length
+  const total = (field: keyof Day) => history.reduce((sum, d) => sum + d[field], 0)
+  const peopleDays = days * s.cfg.people
+  const needs = {
+    food: peopleDays,
+    water: peopleDays * s.cfg.use,
+    heat: total('neededHeat'),
+    power: total('usedPower'),
+  }
+  const shares = { food: null, water: null, heat: null, power: null } as Record<
+    Category,
+    number | null
+  >
+  let sum = 0,
+    count = 0
+  for (const key of categories) {
+    if (!needs[key]) continue
+    const share = Math.min(1, total(key) / needs[key])
+    shares[key] = share
+    sum += share
+    count++
+  }
+  // Do not round partial coverage up to a perfect index.
+  const score = count
+    ? Math.min(sum < count - 1e-9 ? 99 : 100, Math.round((100 * sum) / count))
+    : null
+  return { score, days, shares, cash: total('cash') }
+}
+export function indexLines(s: State) {
+  const { days, score, shares, cash } = independence(s)
+  if (score === null) return ['Self-sufficiency · first score tomorrow']
+  const percentage = (k: Category) =>
+    shares[k] === null
+      ? '—'
+      : Math.min(shares[k] < 1 - 1e-9 ? 99 : 100, Math.round(100 * shares[k])) + '%'
+  return [
+    'Self-sufficiency · ' + score + '/100 · ' + days + (days === 1 ? ' day' : ' days'),
+    'Food ' + percentage('food') + ' · Water ' + percentage('water'),
+    'Heat ' + percentage('heat') + ' · Power ' + percentage('power'),
+    'Purchases and bills · ' + cash + ' zł',
+  ]
+}
+
+// Rank feasible improvements by the uncovered share of each need. The
+// caller applies the ordinary action checks again before spending anything.
+export function improvements(s: State, windowOpen: boolean) {
+  const { shares } = independence(s)
+  const c = s.cfg
+  const candidates: { id: string; why: string; gap: number }[] = []
+  function offer(key: Category, id: string, why: string) {
+    const share = shares[key]
+    if (share === null || share >= 1 - 1e-9) return
+    candidates.push({ id, why, gap: 1 - share })
+  }
+  const reserve = c.bill + s.arrears + 7 * c.people * c.foodPrice
+  if (c.shop && !s.panel && c.panelWh > 0 && s.cash >= reserve + c.panelPrice && c.rainChance < 100)
+    offer(
+      'power',
+      'solarKit',
+      'I checked the electricity column. I can afford a solar kit and still cover the next bill and groceries.',
+    )
+  if (
+    windowOpen &&
+    s.beds.every((b) => b.crop) &&
+    s.beds.length < Math.min(c.plotLimit, c.bedCount + 2 * (s.years.length + 1)) &&
+    (Object.values(s.seeds).some(Boolean) || (c.shop && s.cash > reserve))
+  )
+    offer('food', 'expand', 'My beds still cover too few meals. There’s time to plant another.')
+  if (!s.insulated && c.house && s.boards)
+    offer('heat', 'seal', 'A board in the draughty wall can save fuel every cold night.')
+  if (s.fuel < 6) offer('heat', 'wood', 'I can set aside wood from here for the next cold night.')
+  if (c.well && s.pump && s.water < c.people * c.use * 2)
+    offer('water', 'pump', 'I can fill the tank here instead of bringing water in.')
+  return candidates.sort((a, b) => b.gap - a.gap)
+}

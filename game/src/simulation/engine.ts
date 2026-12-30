@@ -1,3 +1,5 @@
+import { indexLines } from './independence.ts'
+import { power } from './independence.ts'
 import { readDay, readPage } from './book.ts'
 import { supplyTrial } from './supplyTrial.ts'
 import { serviceDue, pumpTrial } from './maintenance.ts'
@@ -18,11 +20,7 @@ function perform(s: State, a: Action) {
   s.left -= a.min
   s.cash -= a.cost
   t.spent += a.cost
-  if (weather(s).grid) t.grid += a.wh
-  else {
-    s.charge -= a.wh
-    t.battery += a.wh
-  }
+  power(s, a.wh, weather(s))
   if (a.group === 'Study & AI') t.study += a.min
   else if (!['film', 'read', 'visit'].includes(a.id)) t.work += a.min
   s.today.push(a.id)
@@ -37,6 +35,8 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id === 'book:goal') return readPage(s, apply, true)
+  if (id === 'book:goalDay') return readDay(s, apply, true)
   if (id === 'book:page') return readPage(s, apply)
   if (id === 'book:day') return readDay(s, apply)
   if (id.startsWith('supply:')) return supplyTrial(s, id, apply)
@@ -145,6 +145,7 @@ export const step = (s: State, id: string) => run(s, [id])
 export function review(s: State) {
   const t = s.totals
   return [
+    ...(s.mode === 'home' ? indexLines(s) : []),
     'Food · ' + t.home + ' of ' + t.meals + ' kg eaten came from home. ' + t.short + ' kg unmet.',
     'Pantry · ' +
       stock(s) +

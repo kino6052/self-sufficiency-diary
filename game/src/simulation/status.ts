@@ -1,3 +1,4 @@
+import { indexLines } from './independence.ts'
 import { neighbourReport } from './neighbour.ts'
 import { shipment } from './supplies.ts'
 import { condition } from './condition.ts'
@@ -74,6 +75,8 @@ export function statusEntry(s: State, topic: string) {
       )
       break
     case 'equipment':
+      if (s.panel || c.solar)
+        lines.push('Solar · ' + (c.solar + (s.panel ? c.panelWh : 0)) + ' Wh per dry day')
       if (s.spareDue >= 0) lines.push(shipment(s))
       lines.push(
         !c.well
@@ -134,6 +137,7 @@ export function statusEntry(s: State, topic: string) {
       break
     case 'progress':
       lines.push(
+        ...indexLines(s),
         'Days fed entirely from my beds · ' + s.homeDays + ' in a row, best ' + s.bestHomeDays,
         t.meals
           ? 'I grew ' + t.home + ' of the ' + t.meals + ' kg we ate.'

@@ -1,3 +1,4 @@
+import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
 import { ground, sample, finishCrop, yieldKg } from './field.ts'
 import { advice } from './adviser.ts'
@@ -100,6 +101,7 @@ export function choices(s: State) {
     'Pump ' + fill + ' L',
     10,
     () => {
+      s.coverage.local.water += fill
       s.water += fill
       t.drawn += fill
       s.pump--
@@ -145,7 +147,7 @@ export function choices(s: State) {
     'Catch up on washing',
     30,
     () => {
-      s.water -= c.wash
+      withdraw(s, 'water', c.wash)
       t.water += c.wash
       t.cleaned++
       s.dirt = Math.max(0, s.dirt - 5)
@@ -235,6 +237,22 @@ export function choices(s: State) {
         s.day < s.spareDue && 'Still in transit',
       )
   }
+  if (s.mode === 'home' && !s.panel && c.panelWh > 0)
+    add(
+      'solarKit',
+      'Buy and set up a solar kit',
+      c.panelMin,
+      () => {
+        s.panel = true
+        return (
+          'On dry days the kit supplies up to ' +
+          c.panelWh +
+          ' Wh. I’ll check how much I actually use.'
+        )
+      },
+      shop,
+      c.panelPrice,
+    )
   if (s.valve === -1)
     add(
       'install',
@@ -409,7 +427,7 @@ export function choices(s: State) {
       'Water the driest bed · ' + (s.beds.indexOf(dry) + 1),
       20,
       () => {
-        s.water -= c.bedWater
+        withdraw(s, 'water', c.bedWater)
         t.water += c.bedWater
         t.irrigated += c.bedWater
         dry.wet += 3
@@ -565,6 +583,7 @@ export function choices(s: State) {
   )
   if (!once('wood'))
     add('wood', 'Collect two bundles', 90, () => {
+      s.coverage.local.fuel += 2
       s.fuel += 2
       return 'Two bundles from my woodlot.'
     })

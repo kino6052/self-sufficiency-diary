@@ -1,3 +1,4 @@
+import { ledger } from './independence.ts'
 import { ground } from './field.ts'
 import { generate, configure, stream } from '../../../shared/world/generate.ts'
 import { emptyDesk } from '../../../shared/learning/desk.ts'
@@ -33,6 +34,9 @@ export const defaults = {
   charge: 220,
   laptopWh: 30,
   solar: 0,
+  panelWh: 150,
+  panelPrice: 180,
+  panelMin: 90,
   valvePrice: 90,
   valveWh: 20,
   valveRuns: 14,
@@ -109,6 +113,9 @@ export const labels: Record<keyof Config, string> = {
   charge: 'Charge · Wh',
   laptopWh: 'Laptop session · Wh',
   solar: 'Solar · Wh on dry days',
+  panelWh: 'Solar kit · Wh on dry days',
+  panelPrice: 'Solar kit · zł',
+  panelMin: 'Solar kit · minutes',
   valvePrice: 'Valve kit · zł',
   valveWh: 'Valve run · Wh',
   valveRuns: 'Runs per valve service',
@@ -176,6 +183,7 @@ export function limits(k: keyof Config) {
       'valveWh',
       'valveRuns',
       'wear',
+      'panelMin',
       'neighbourWear',
       'neighbourDays',
       'exchangeMin',
@@ -340,6 +348,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     left: cfg.minutes,
     water: cfg.water,
     charge: cfg.charge,
+    coverage: ledger(),
+    panel: false,
     cash: cfg.cash,
     arrears: 0,
     fuel: cfg.fuel,

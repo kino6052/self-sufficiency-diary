@@ -1,3 +1,4 @@
+import { power, withdraw, recharge, finishCoverage } from './independence.ts'
 import { neighbourDay } from './neighbour.ts'
 import { deliverSpare } from './supplies.ts'
 import { condition, lostMinutes } from './condition.ts'
@@ -20,12 +21,8 @@ export function close(s: State) {
     s.water >= c.bedWater + c.people * c.use &&
     (w.grid || s.charge >= c.valveWh)
   ) {
-    if (w.grid) t.grid += c.valveWh
-    else {
-      s.charge -= c.valveWh
-      t.battery += c.valveWh
-    }
-    s.water -= c.bedWater
+    power(s, c.valveWh, w)
+    withdraw(s, 'water', c.bedWater)
     t.water += c.bedWater
     t.irrigated += c.bedWater
     target.wet += 3
@@ -47,12 +44,12 @@ export function close(s: State) {
   if (served < c.people) problems.push('Food short by ' + (c.people - served) + ' kg.')
   const use = c.people * c.use
   const draw = Math.min(use, s.water)
-  s.water -= draw
+  const localWater = withdraw(s, 'water', draw)
   t.water += draw
   t.thirst += use - draw
   if (draw < use) problems.push('I ran ' + (use - draw) + ' L short.')
   const fire = Math.min(w.heat, s.fuel)
-  s.fuel -= fire
+  const localFire = withdraw(s, 'fuel', fire)
   t.heat += fire
   if (fire < w.heat) {
     t.cold++
@@ -91,11 +88,10 @@ export function close(s: State) {
   const collected = w.rain * 4
   t.rain += collected
   t.overflow += Math.max(0, s.water + collected - c.tank)
+  s.coverage.local.water += Math.min(c.tank - s.water, collected)
   s.water = Math.min(c.tank, s.water + collected)
-  if (w.grid) {
-    t.grid += c.capacity - s.charge
-    s.charge = c.capacity
-  } else s.charge = Math.min(c.capacity, s.charge + (w.rain ? 0 : c.solar))
+  recharge(s, w)
+  finishCoverage(s, fromGarden, localWater, localFire, w.heat)
   s.fatigue = tonight.tomorrow
   s.missed = tonight.missed
   s.health = Math.min(5, Math.max(0, s.health + (s.missed.length ? -s.missed.length : 1)))

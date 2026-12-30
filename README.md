@@ -4,6 +4,10 @@
 
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
+## Goal
+
+Maximize the **self-sufficiency index**. Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).
+
 ## Read or play
 
 New diaries open in **autopilot**. Pick a reading speed or use **Next page**. The first fortnight advances one day at a time. Later pages can cover up to seven quiet days. Expand **Daily record** for actual actions, costs and events. Reading pauses when you open the notebook or inspect an entry. Reloaded diaries wait for **Read on**.

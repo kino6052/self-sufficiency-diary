@@ -1,10 +1,11 @@
+import { improvements, indexLines } from './independence.ts'
 import { choices } from './actions.ts'
 import { sameTask } from './plans.ts'
 import { date, note, stock, weather, type State } from './state.ts'
 
 // A reading turn uses ordinary actions, then folds their receipts into the next
 // morning's entry. No timer, browser API or extra source of randomness here.
-export function readDay(s: State, apply: (s: State, id: string) => void) {
+export function readDay(s: State, apply: (s: State, id: string) => void, maximize = false) {
   if (s.mode !== 'home') throw Error('Reading is only available in the continuous diary')
   const c = s.cfg,
     w = weather(s),
@@ -131,6 +132,23 @@ export function readDay(s: State, apply: (s: State, id: string) => void) {
       'expand',
       'I checked how little of my food came from here. I can try a little more ground next spring.',
     )
+  if (
+    maximize &&
+    day > 0 &&
+    s.fatigue < 2 &&
+    !s.missed.length &&
+    stock(s) >= c.people &&
+    s.water >= use &&
+    s.fuel >= w.heat
+  ) {
+    for (const project of improvements(s, w.window)) {
+      const a = choices(s).find((x) => x.id === project.id)
+      if (a && a.min + 30 <= s.left && attempt(a.id, project.why)) {
+        milestoneAction = stories.at(-1)
+        break
+      }
+    }
+  }
   if (s.day % 7 === 1 || s.day === 0)
     doFirst(
       [
@@ -240,6 +258,7 @@ function annualEntry(s: State) {
       ' kg we ate.' +
       comparison,
     other.join(' · '),
+    indexLines(s)[0],
     amount('short') ? 'We fell ' + amount('short') + ' kg short.' : '',
     amount('exchangeMeals') > own ? 'I still rely more on exchanges than on my harvest.' : '',
     'Paid work · ' +
@@ -258,18 +277,19 @@ function annualEntry(s: State) {
 
 // After the initial fortnight, routine days can share a page. Stop at an
 // actual change in the household, keeping each day's receipts available.
-export function readPage(s: State, apply: (s: State, id: string) => void) {
+export function readPage(s: State, apply: (s: State, id: string) => void, maximize = false) {
   const from = s.day,
     start = s.log.length,
     before = { ...s.totals },
     beds = s.beds.length,
     seasons = s.seasons.length
   const best = s.bestHomeDays
+  const panel = s.panel
   const store = s.shed,
     near = s.near.waiting
   let pivot = false
   for (let i = 0; i < (from < 14 ? 1 : 7); i++) {
-    readDay(s, apply)
+    readDay(s, apply, maximize)
     const t = s.totals
     pivot = !!(
       s.day % 365 === 0 ||
@@ -277,6 +297,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void) {
       s.seasons.length !== seasons ||
       beds !== s.beds.length ||
       s.shed !== store ||
+      s.panel !== panel ||
       t.harvest !== before.harvest ||
       t.planted !== before.planted ||
       t.breakdowns !== before.breakdowns ||

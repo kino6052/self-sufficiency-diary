@@ -33,5 +33,7 @@ export function debugChange(s: State, id: string) {
     s.diagnosed = false
     s.needsPart = false
   }
+  if ((key === 'water' || key === 'fuel' || key === 'charge') && value < s[key])
+    s.coverage.local[key] *= value / s[key]
   s[key] = value
 }

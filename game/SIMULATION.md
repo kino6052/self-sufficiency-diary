@@ -49,3 +49,20 @@ The reader tries to harvest before shopping, buys when less than three days of f
 Annual food figures count what was eaten from each source. Purchases, gifts, spoilage and remaining stock are accounted for separately. A day fed from the garden requires the full household allowance from homegrown food. Even a long run of those days says nothing about nutritional completeness, grid use or unavoidable bills.
 
 The neighbour runs a separate pump with a seeded initial condition and configurable repair interval. Its spare inventory, loan deadline and replacement delivery persist. A stop consumes a spare if one is available. Otherwise the neighbour waits for repayment, help or a delivery. The delivery uses the same road conditions. The neighbour's finances and the supply of food available in exchange are still simplified.
+
+## Self-sufficiency index
+
+The household aims for 100. Its score is the arithmetic mean of the following percentages over the last 365 completed days, using the available history for new diaries. Each percentage is a ratio of totals over the window. A category with zero demand is omitted. The first night establishes the first score. Only full coverage earns 100.
+
+| Need | Supplied on the property | Denominator |
+|---|---|---|
+| Food | Homegrown kilograms actually eaten | Household food allowance, including missing meals |
+| Water | Well and rain litres used for the household allowance | Required household litres, including shortages |
+| Heat | Bundles gathered here and burned | Bundles needed given the weather and insulation |
+| Electricity | Solar Wh used directly or drawn from the battery | Wh used by simulated devices |
+
+Opening stock, purchases, borrowed resources and exchanges earn no local credit. Water, fuel and battery inventories mix proportionally. Garden watering and washing draw from the mixed tank but do not increase the household water allowance. On grid days solar first serves devices and then recharges the battery. During outages the battery supplies devices and solar recharges it at day end. The battery earns no credit until its energy is consumed.
+
+Cash dependence is reported alongside the index as purchases plus bills incurred in the same window. Earnings never offset it. A high score can coexist with compulsory expenses and a limited diet. Unused devices and unmodelled needs are outside the score.
+
+After immediate needs and existing plans, autopilot ranks eligible improvements by the fraction of a need still met externally or missing. Options include a solar kit, another growing bed, insulation, gathering fuel and pumping water. The kit requires enough money left for arrears, the next bill and a week of potatoes. This is a decision heuristic. It cannot guarantee the best possible outcome over future years.

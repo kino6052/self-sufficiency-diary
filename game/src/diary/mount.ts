@@ -1,3 +1,4 @@
+import { indexLines, improvements } from '../simulation/independence.ts'
 import { reader } from './reader.ts'
 import { shipment } from '../simulation/supplies.ts'
 import { debugFields } from '../simulation/debug.ts'
@@ -81,7 +82,7 @@ export function mount({
     index = 0,
     s: State
   const slot = () => slots[index]
-  const book = practice ? null : reader(() => act('book:page'))
+  const book = practice ? null : reader(() => act('book:goal'))
   let readError = false
   function save() {
     if (readError) {
@@ -618,6 +619,29 @@ export function mount({
 
     const today = condition(s)
     if (!practice) {
+      const [score, ...detail] = indexLines(s)
+      const progress = panel(info, score)
+      progress.className = 'condition'
+      for (const line of detail) add(progress, 'small', line)
+      const suggestion = improvements(s, w.window).find((item) =>
+        actions(s).some((a) => a.id === item.id && !a.block),
+      )
+      if (suggestion) add(progress, 'small', suggestion.why)
+      add(
+        progress,
+        'small',
+        'Goal · 100. Average the unrounded percentages supplied here over the last 365 completed days, or since arrival.',
+      )
+      add(
+        progress,
+        'small',
+        'Meals, household water and heat include shortages. Power counts electricity used. A dash means no demand and leaves that need out.',
+      )
+      add(
+        progress,
+        'small',
+        'Starting supplies, purchases and exchanges earn no credit. Cash costs stay visible separately.',
+      )
       const stats = panel(
         info,
         'Health ' + s.health + '/5   ·   Fatigue ' + s.fatigue + '/5   ·   ' + today.weather,
