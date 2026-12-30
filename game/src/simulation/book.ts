@@ -1,3 +1,4 @@
+import { mealLine } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
 import { cashReserve, variety } from './variety.ts'
 import { improvements, indexLines } from './independence.ts'
@@ -118,11 +119,13 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     else {
       const eaten = s.varied ? variety(s).eaten : null
       const planted = (crop: string) => s.beds.filter((b) => b.crop === crop).length
-      const crops = (Object.keys(s.seeds) as (keyof typeof s.seeds)[]).sort(
-        (a, b) =>
-          Number(a === bed.previous) - Number(b === bed.previous) ||
-          (eaten ? planted(a) - planted(b) || eaten[a] - eaten[b] : 0),
-      )
+      const crops = (Object.keys(s.seeds) as (keyof typeof s.seeds)[])
+        .filter((c) => s.useWeeklyBasket || c !== 'sunflower' || s.seeds.sunflower)
+        .sort(
+          (a, b) =>
+            Number(a === bed.previous) - Number(b === bed.previous) ||
+            (eaten ? planted(a) - planted(b) || eaten[a] - eaten[b] : 0),
+        )
       if (
         !doFirst(
           crops.map((x) => 'plant:' + x),
@@ -290,6 +293,7 @@ function annualEntry(s: State) {
       ? amount('preserved') + ' kg put up · ' + amount('fromJars') + ' kg eaten from jars'
       : '',
     indexLines(s)[0],
+    mealLine(s),
     variety(s).line,
     amount('short') ? 'We fell ' + amount('short') + ' kg short.' : '',
     amount('exchangeMeals') > own ? 'I still rely more on exchanges than on my harvest.' : '',

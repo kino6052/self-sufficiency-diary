@@ -1,9 +1,12 @@
+import { nutrition, nutrients, percent, nutritionSummary } from './nutrition.ts'
 import { variety, cashReserve } from './variety.ts'
-import type { Crop } from '../../../shared/food.ts'
+import type { Crop } from './crops.ts'
 import type { State } from './state.ts'
 
 type Day = {
   eaten: Record<Crop, number>
+  localNutrition: ReturnType<typeof nutrients>
+  totalNutrition: ReturnType<typeof nutrients>
   food: number
   water: number
   heat: number
@@ -66,11 +69,14 @@ export function finishCoverage(
   heat: number,
   neededHeat: number,
   eaten: Day['eaten'],
+  grown: Day['eaten'],
 ) {
   const m = s.coverage
   const cash = s.totals.spent + s.totals.billed
   m.days.push({
     eaten,
+    localNutrition: nutrients(grown),
+    totalNutrition: nutrients(eaten),
     food,
     water,
     heat,
@@ -89,7 +95,7 @@ export type Category = (typeof categories)[number]
 export function independence(s: State) {
   const history = s.coverage.days
   const days = history.length
-  const total = (field: Exclude<keyof Day, 'eaten'>) =>
+  const total = (field: Exclude<keyof Day, 'eaten' | 'localNutrition' | 'totalNutrition'>) =>
     history.reduce((sum, d) => sum + d[field], 0)
   const peopleDays = days * s.cfg.people
   const needs = {
@@ -106,7 +112,7 @@ export function independence(s: State) {
     count = 0
   for (const key of categories) {
     if (!needs[key]) continue
-    const share = Math.min(1, total(key) / needs[key])
+    const share = key === 'food' ? nutrition(s).home : Math.min(1, total(key) / needs[key])
     shares[key] = share
     sum += share
     count++
@@ -120,14 +126,12 @@ export function independence(s: State) {
 export function indexLines(s: State) {
   const { days, score, shares, cash } = independence(s)
   if (score === null) return ['Self-sufficiency · first score tomorrow']
-  const percentage = (k: Category) =>
-    shares[k] === null
-      ? '—'
-      : Math.min(shares[k] < 1 - 1e-9 ? 99 : 100, Math.round(100 * shares[k])) + '%'
+  const percentage = (k: Category) => (shares[k] === null ? '—' : percent(shares[k]))
   return [
     'Self-sufficiency · ' + score + '/100 · ' + days + (days === 1 ? ' day' : ' days'),
     'Food ' + percentage('food') + ' · Water ' + percentage('water'),
     'Heat ' + percentage('heat') + ' · Power ' + percentage('power'),
+    'Homegrown · ' + nutritionSummary(s),
     variety(s).line,
     'Purchases and bills · ' + cash + ' zł',
   ]
@@ -137,6 +141,10 @@ export function indexLines(s: State) {
 // caller applies the ordinary action checks again before spending anything.
 export function improvements(s: State, windowOpen: boolean) {
   const { shares } = independence(s)
+  // Keep the old priority order while replaying older diaries.
+  if (!s.useWeeklyBasket && s.coverage.days.length)
+    shares.food =
+      s.coverage.days.reduce((n, d) => n + d.food, 0) / (s.coverage.days.length * s.cfg.people)
   const c = s.cfg
   const candidates: { id: string; why: string; gap: number }[] = []
   function offer(key: Category, id: string, why: string) {

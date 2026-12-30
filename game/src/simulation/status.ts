@@ -1,6 +1,7 @@
+import { nutritionLines } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
 import { variety } from './variety.ts'
-import { crops, foods } from '../../../shared/food.ts'
+import { crops, foods } from './crops.ts'
 import { indexLines } from './independence.ts'
 import { neighbourReport } from './neighbour.ts'
 import { shipment } from './supplies.ts'
@@ -150,9 +151,11 @@ export function statusEntry(s: State, topic: string) {
       else
         lines.push(
           'Last ' + days + (days === 1 ? ' day' : ' days'),
-          ...crops.map((crop) => foods[crop].name + ' · ' + eaten[crop] + ' kg'),
+          ...crops
+            .filter((crop) => eaten[crop])
+            .map((crop) => foods[crop].name + ' · ' + eaten[crop] + ' kg'),
           line,
-          'Each week counts once if we ate at least three crops. Weight alone can’t tell me if we ate well.',
+          ...nutritionLines(s),
         )
       break
     }

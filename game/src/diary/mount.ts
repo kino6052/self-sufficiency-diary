@@ -650,7 +650,7 @@ export function mount({
       add(
         progress,
         'small',
-        'Meals, household water and heat include shortages. Power counts electricity used. A dash means no demand and leaves that need out.',
+        'Food averages four weekly targets. See What I ate for gaps. Power counts electricity used. A dash means no demand.',
       )
       add(
         progress,
@@ -666,7 +666,7 @@ export function mount({
         stats,
         'small',
         (s.missed.length ? 'Last night I ran short of ' + s.missed.join(' and ') + '. ' : '') +
-          'Game health falls one point per shortage. Food, water and warmth together restore one.',
+          'Health tracks immediate shortages of food, water and heat. Check What I ate for nutrition.',
       )
       add(
         stats,
@@ -784,8 +784,10 @@ export function mount({
       add(
         food,
         'small',
-        'Same weather. Count weeks with at least three crops eaten. Variety earns no extra points.',
+        'Same weather. Compare how much of each week’s food needs we covered at home and overall.',
       )
+      if (!s.useWeeklyBasket)
+        button(food, 'Use the new weekly basket', () => act('foodYear:weekly'), 'From today')
       button(food, 'Compare food plans', () => act('foodYear:compare'), 'No time used')
       button(
         food,

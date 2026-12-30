@@ -31,7 +31,7 @@ export function close(s: State) {
     if (!s.valve) problems.push('The valve needs a spare.')
   }
   const served = Math.min(c.people, stock(s))
-  const { home: fromGarden, gift, shop, opening, opened, eaten } = remove(s, served)
+  const { home: fromGarden, gift, shop, opening, opened, eaten, grown } = remove(s, served)
   s.jars += opened
   t.fromJars += opened
   if (opened) note(s, 'I opened ' + opened + ' kg of tomatoes from my own harvest.')
@@ -94,7 +94,7 @@ export function close(s: State) {
   s.coverage.local.water += Math.min(c.tank - s.water, collected)
   s.water = Math.min(c.tank, s.water + collected)
   recharge(s, w)
-  finishCoverage(s, fromGarden, localWater, localFire, w.heat, eaten)
+  finishCoverage(s, fromGarden, localWater, localFire, w.heat, eaten, grown)
   s.fatigue = tonight.tomorrow
   s.missed = tonight.missed
   s.health = Math.min(5, Math.max(0, s.health + (s.missed.length ? -s.missed.length : 1)))

@@ -32,7 +32,12 @@ export function restore(save: Save, family: 'game' | 'practice' = 'game', start 
     Object.entries(save.notes).some(([k, v]) => !/^\d+$/.test(k) || typeof v !== 'string')
   )
     throw Error('Unreadable diary')
-  // Diaries saved before preserving existed must replay their original harvests.
-  const config = save.mode === 'home' ? { preserveSurplus: false, ...save.config } : save.config
-  return run(start(save.mode, save.seed, config), save.path)
+  // Replay older shopping and preserving decisions with the original policies.
+  const config =
+    save.mode === 'home'
+      ? { weeklyMeals: false, preserveSurplus: false, ...save.config }
+      : save.config
+  const initial = start(save.mode, save.seed, config)
+  if (save.mode === 'home' && save.config.weeklyMeals === undefined) initial.useWeeklyBasket = false
+  return run(initial, save.path)
 }

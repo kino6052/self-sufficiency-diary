@@ -52,11 +52,11 @@ The neighbour runs a separate pump with a seeded initial condition and configura
 
 ## Self-sufficiency index
 
-The household aims for 100. Its score is the arithmetic mean of the following percentages over the last 365 completed days, using the available history for new diaries. Each percentage is a ratio of totals over the window. A category with zero demand is omitted. The first night establishes the first score. Only full coverage earns 100.
+The household aims for 100. Its score is the arithmetic mean of the following percentages over the last 365 completed days, using the available history for new diaries. Water, heat and power use totals across that window. Food uses weekly coverage. A category with zero demand is omitted. The first night establishes the first score. Only full coverage earns 100.
 
 | Need | Supplied on the property | Denominator |
 |---|---|---|
-| Food | Homegrown kilograms actually eaten | Household food allowance, including missing meals |
+| Food | Nutrition from homegrown food actually eaten | Weekly energy, protein, fat and vegetable targets |
 | Water | Well and rain litres used for the household allowance | Required household litres, including shortages |
 | Heat | Bundles gathered here and burned | Bundles needed given the weather and insulation |
 | Electricity | Solar Wh used directly or drawn from the battery | Wh used by simulated devices |
@@ -67,11 +67,19 @@ Cash dependence is reported alongside the index as purchases plus bills incurred
 
 After immediate needs and existing plans, autopilot ranks eligible improvements by the fraction of a need still met externally or missing. Options include a solar kit, another growing bed, insulation, gathering fuel and pumping water. The kit requires enough money left for arrears, the next bill and a week of groceries under the selected plan. This is a decision heuristic. It cannot guarantee the best possible outcome over future years.
 
+## Nutrition
+
+Each household has four adjustable game targets per person per day. Energy (2,000 kcal), protein (50 g) and fat (70 g) use the [EU adult food labelling reference intakes, Annex XIII](https://eur-lex.europa.eu/eli/reg/2011/1169/oj/eng/pdf#page=44) as game benchmarks. The [WHO fruit and vegetable guideline](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) informs the 400 g produce target. Only carrots and tomatoes count toward it in this model. Sunflower kernels use rounded [USDA composition data](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg12.pdf#page=383). The other crops use the shared game estimates with approximate fat values.
+
+Count backwards from yesterday in seven-day blocks over the last 365 completed days. Divide each amount eaten by the household target for that block and cap it at 100%. Average the four results equally. Cap this average at the fraction of the one-kilogram daily ration actually supplied. Average the blocks by their number of days, including a partial block at the start. A surplus cannot cancel another target’s deficit or carry into another week.
+
+**What I ate** shows the calculation twice. Only homegrown intake contributes to the index. All sources also includes purchases, opening stock and exchanges. Food lots represent weekly ingredients, and the daily inventory deductions simplify how those ingredients are portioned. The game omits micronutrients, individual requirements, preparation losses and long-term health effects. The health indicator still checks immediate shortages. A full score cannot establish dietary adequacy.
+
 ## Food variety
 
 The diary counts kilograms eaten by crop over the same rolling window as the index. It groups completed days into seven-day blocks counting back from yesterday. A week qualifies if the household ate at least three different crops. Any older partial week contributes only to the weight totals. This measure says nothing about nutritional adequacy and awards no index points.
 
-Both plans rehearse 365 day endings starting from the current moment. Potato first uses ordinary autopilot. The mixed plan avoids repeating a bed’s previous crop when possible, then favours crops in fewer beds and crops eaten less often. It tries one shopping trip for 4 kg of potatoes and 1 kg each of beans, carrots and tomatoes per person. If time, space or cash rules that out, it tries the usual individual purchases. Both plans use the same prices, weather and spoilage rules. The comparison counts new purchases and bills from now onward. Groceries bought today before the rehearsal are already in stock.
+Both plans rehearse 365 day endings starting from the current moment. Potato first buys the staple when possible. The mixed plan avoids repeating a bed’s previous crop when possible, then favours crops in fewer beds and crops eaten less often. New diaries default to this plan. One trip buys 2 kg each of dry beans and carrots and 1 kg each of potatoes, tomatoes and sunflower kernels per person. Older diaries retain their previous shopping policy until the player chooses **Use the new weekly basket**. Scores update on replay. If time, space or cash rules that out, it tries the usual individual purchases. Both plans use the same prices, weather and spoilage rules. The comparison counts new purchases and bills from now onward. Groceries bought today before the rehearsal are already in stock.
 
 ## Preserving tomatoes
 

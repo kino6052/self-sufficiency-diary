@@ -2,7 +2,7 @@ import { ledger } from './independence.ts'
 import { ground } from './field.ts'
 import { generate, configure, stream } from '../../../shared/world/generate.ts'
 import { emptyDesk } from '../../../shared/learning/desk.ts'
-import { foods, type Crop } from '../../../shared/food.ts'
+import { foods, emptyMeal, type Crop } from './crops.ts'
 
 export type Mode = string
 export const defaults = {
@@ -71,6 +71,11 @@ export const defaults = {
   bedWater: 10,
   groceries: 14,
   storage: 80,
+  weeklyMeals: true,
+  dailyKcal: 2000,
+  dailyProtein: 50,
+  dailyFat: 70,
+  dailyVeg: 400,
   preserveSurplus: true,
   jars: 0,
   jarPrice: 2,
@@ -156,6 +161,11 @@ export const labels: Record<keyof Config, string> = {
   cropDays: 'Potato growing days',
   bedWater: 'Irrigation · L',
   groceries: 'Opening food · kg',
+  weeklyMeals: 'Plan mixed weekly meals',
+  dailyKcal: 'Energy · kcal/person/day',
+  dailyProtein: 'Protein · g/person/day',
+  dailyFat: 'Fat · g/person/day',
+  dailyVeg: 'Vegetables · g/person/day',
   preserveSurplus: 'Save surplus tomatoes for winter',
   jars: 'Empty jars · 1 kg each',
   jarPrice: 'One jar · zł',
@@ -223,6 +233,10 @@ export function limits(k: keyof Config) {
       'jarBatch',
       'jarMin',
       'jarDays',
+      'dailyKcal',
+      'dailyProtein',
+      'dailyFat',
+      'dailyVeg',
     ].includes(k)
       ? 1
       : 0,
@@ -370,7 +384,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     left: cfg.minutes,
     water: cfg.water,
     charge: cfg.charge,
-    varied: false,
+    varied: mode === 'home' && cfg.weeklyMeals,
+    useWeeklyBasket: true,
     preserving: mode === 'home' && cfg.preserveSurplus,
     jars: cfg.jars,
     coverage: ledger(),
@@ -386,8 +401,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     food,
     beds,
     selected: 0,
-    seeds: { potato: 1, bean: 1, carrot: 1, tomato: 1 },
-    seedLots: { potato: 'P1', bean: 'B1', carrot: 'C1', tomato: 'T1' },
+    seeds: { potato: 1, bean: 1, carrot: 1, tomato: 1, sunflower: 0 },
+    seedLots: { potato: 'P1', bean: 'B1', carrot: 'C1', tomato: 'T1', sunflower: '' },
     trust: 2,
     near: {
       parts: cfg.neighbourParts,
@@ -542,7 +557,8 @@ export function put(s: State, crop: Crop, kg: number, source: Food['source'], lo
 export function remove(s: State, kg: number) {
   const removed = {
     opened: 0,
-    eaten: { potato: 0, bean: 0, carrot: 0, tomato: 0 },
+    eaten: emptyMeal(),
+    grown: emptyMeal(),
     home: 0,
     gift: 0,
     shop: 0,
@@ -560,6 +576,7 @@ export function remove(s: State, kg: number) {
     if (f.release !== undefined) removed.opened += n
     removed[f.source] += n
     removed.eaten[f.crop] += n
+    if (f.source === 'home') removed.grown[f.crop] += n
     kg -= n
     f.kg -= n
   }

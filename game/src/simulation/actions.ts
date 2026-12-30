@@ -4,7 +4,7 @@ import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
 import { ground, sample, finishCrop, yieldKg } from './field.ts'
 import { advice } from './adviser.ts'
-import { crops, foods } from '../../../shared/food.ts'
+import { crops, foods } from './crops.ts'
 import { course, record, study, studyChoices, channel } from '../../../shared/learning/desk.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import { blank, date, note, put, remove, stock, weather, type State } from './state.ts'
@@ -399,7 +399,10 @@ export function choices(s: State) {
             lot,
             planted: s.day,
             wet: Math.max(ready.wet, 1),
-            days: Math.max(1, c.cropDays + { potato: 0, bean: -12, carrot: 5, tomato: 15 }[crop]),
+            days: Math.max(
+              1,
+              c.cropDays + { potato: 0, bean: -12, carrot: 5, tomato: 15, sunflower: 20 }[crop],
+            ),
           })
           return 'Planted ' + crop + ' from lot ' + lot + '. I’ll check moisture tomorrow.'
         },
@@ -530,7 +533,7 @@ export function choices(s: State) {
     })
   const room = c.storage - stock(s)
   if (s.mode === 'home') {
-    const mix = basket(c)
+    const mix = basket(c, s.useWeeklyBasket)
     add(
       'basket',
       'Buy a mixed basket · ' + mix.kg + ' kg',

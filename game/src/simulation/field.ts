@@ -1,4 +1,4 @@
-import { foods } from '../../../shared/food.ts'
+import { foods } from './crops.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import type { Config, State, weather } from './state.ts'
 

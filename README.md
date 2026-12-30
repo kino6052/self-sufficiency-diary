@@ -16,7 +16,7 @@ New diaries open in **autopilot**. Pick a reading speed or use **Next page**. Th
 
 **Write a status entry → Rehearse preserving tomatoes** compares winter meals through February. New diaries save surplus by default. Older diaries keep their previous routine until you switch. Check **Home & supplies** for tomatoes at risk and empty jars.
 
-**Write a status entry → Rehearse a food year** compares two plans under the same weather. Continue either future in a new diary or switch plans today. **What I ate** shows which crops reached the table.
+**Write a status entry → Rehearse a food year** compares two plans under the same weather. Continue either future in a new diary or switch plans today. **What I ate** compares homegrown and total coverage of weekly energy, protein, fat and vegetable targets. Change the targets in household setup. [How food is scored](game/SIMULATION.md#nutrition).
 
 **Write a status entry → Next door** shows the neighbour’s pump and spare stock. Borrow and return a spare under **Neighbours & evenings**. A late replacement may leave the neighbour without a pump.
 

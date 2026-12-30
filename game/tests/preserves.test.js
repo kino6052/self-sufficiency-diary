@@ -67,7 +67,7 @@ test('matching harvests reach March with different waste and winter meals, repla
   assert.deepEqual(restore({ ...save, path: ['preserves:keep'] }), b)
 })
 test('new readers save surplus, older diaries keep their original policy and can opt in', () => {
-  const save = fresh('home', 'Lublin-18')
+  const save = fresh('home', 'Lublin-18', { weeklyMeals: false })
   save.path = Array(150).fill('book:goalDay')
   const current = restore(save)
   assert.equal(current.totals.preserved, 4)

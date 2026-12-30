@@ -1,3 +1,4 @@
+import { mealLine } from './nutrition.ts'
 import { readDay } from './book.ts'
 import { categories, independence } from './independence.ts'
 import { note, type State } from './state.ts'
@@ -30,6 +31,7 @@ export function foodYear(s: State, id: string, apply: (s: State, id: string) => 
     const { shares, score } = independence(copy)
     const summary = [
       (varied ? 'Mixed basket' : 'Potato first') + ' · ' + score + '/100',
+      mealLine(copy),
       variety(copy).line,
       t.home - home + ' kg grown & eaten · ' + (t.bought - bought) + ' kg bought',
       t.short -
@@ -53,6 +55,11 @@ export function foodYear(s: State, id: string, apply: (s: State, id: string) => 
     case 'foodYear:staple':
     case 'foodYear:varied':
       text = year(s, id === 'foodYear:varied').summary
+      break
+    case 'foodYear:weekly':
+      s.useWeeklyBasket = true
+      s.varied = true
+      text = 'I’ll include sunflower kernels for fat and more beans and vegetables in my shopping.'
       break
     case 'foodYear:mix':
     case 'foodYear:basic':
