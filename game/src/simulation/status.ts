@@ -1,3 +1,4 @@
+import { shipment } from './supplies.ts'
 import { condition } from './condition.ts'
 import { date, stock, weather, type State } from './state.ts'
 
@@ -25,6 +26,7 @@ export function statusEntry(s: State, topic: string) {
       ? 'Food store built'
       : 'No food store'
   const commitments = [
+    shipment(s),
     s.promise >= 0 ? 'Help ' + neighbour + ' on ' + date(s, s.promise) + '.' : '',
     s.due >= 0 ? 'Drill due ' + date(s, s.due) + '.' : '',
     s.intent ? 'My plan · ' + s.intent.label + ' (' + date(s, s.intent.due) + ').' : '',
@@ -69,6 +71,7 @@ export function statusEntry(s: State, topic: string) {
       )
       break
     case 'equipment':
+      if (s.spareDue >= 0) lines.push(shipment(s))
       lines.push(
         !c.well
           ? 'No well'

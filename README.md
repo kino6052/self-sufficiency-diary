@@ -38,3 +38,7 @@ Choose **Write a status entry → Rehearse winter → Compare both winters**. Re
 ## Pump maintenance
 
 Open **Write a status entry → Equipment & spares** for the wear and service record. **Rehearse pump maintenance** compares two 30-day routines and lets you continue either one in a new diary. To service the pump yourself after use, choose **Choose another task → Water & power → Service the pump early**.
+
+## Spare deliveries
+
+Under **Choose another task → Water & power**, buy locally or order a spare by phone. Track it under **Write a status entry → Equipment & spares**. If mud stops the van, collect it at the bridge or wait for a clear morning. **Rehearse spare deliveries** compares ordering ahead and waiting for a diagnosis.

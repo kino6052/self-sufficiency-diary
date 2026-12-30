@@ -82,7 +82,7 @@ export function choices(s: State) {
           temp +
           ' °C, ' +
           (showers ? 'rain likely.' : 'probably dry.') +
-          (showers && s.order >= 0
+          (showers && (s.order >= 0 || (s.spareDue >= 0 && s.spareDue <= s.day + 1))
             ? ' The van may stop at the bridge.'
             : showers && s.beds.some((b) => b.covered)
               ? ' My covered bed will still need checking.'
@@ -171,6 +171,7 @@ export function choices(s: State) {
     if (!s.diagnosed)
       add('inspect', 'Check the fault record', 20, () => {
         s.diagnosed = true
+        s.needsPart = worn
         return worn
           ? 'The record points to a worn part.'
           : 'The recorded fault needs a service, no new part.'
@@ -188,6 +189,7 @@ export function choices(s: State) {
         }
         s.pump = c.wear
         s.diagnosed = false
+        s.needsPart = false
         t.repairs++
         t.pumpRepairs++
         return 'Service complete. The pump is available again.'
@@ -206,6 +208,33 @@ export function choices(s: State) {
     shop,
     c.partPrice,
   )
+  if (s.mode === 'home') {
+    if (s.spareDue < 0)
+      add(
+        'orderSpare',
+        'Order a spare · ' + c.spareDays + ' days',
+        c.orderMin,
+        () => {
+          s.spareDue = s.day + c.spareDays
+          t.spareOrders++
+          return 'I paid for one spare. Due ' + date(s, s.spareDue) + ' if the road stays clear.'
+        },
+        !w.signal && 'No signal',
+        c.partPrice + c.shipping,
+      )
+    else
+      add(
+        'collectSpare',
+        'Collect the spare at the bridge',
+        w.trip,
+        () => {
+          s.parts++
+          s.spareDue = -1
+          return 'I brought the prepaid spare home from the bridge.'
+        },
+        s.day < s.spareDue && 'Still in transit',
+      )
+  }
   if (s.valve === -1)
     add(
       'install',

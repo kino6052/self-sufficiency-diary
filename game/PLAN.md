@@ -18,4 +18,5 @@ Start each increment with a failing scenario. End with a playable offline build 
 4. **Playable · multi-day construction** — Start a storage project, return the borrowed drill and finish by hand on another day. Test that materials are paid once and food benefits only after completion.
 5. **Playable · winter comparison** — Compare storage, spoilage and outside purchases across two runs of the same winter. Explain the difference in a diary review.
 6. **Playable · equipment wear** — Show changing tool condition in the diary. Compare preventive maintenance with a breakdown under the same weather and household demands.
-7. **Next · supply delays** — Track a spare from order to delivery. Compare keeping a reserve with ordering after a fault when roads are muddy.
+7. **Playable · supply delays** — Track a spare from order to delivery. Compare keeping a reserve with ordering after a fault when roads are muddy.
+8. **Next · neighbours and reserves** — Let a neighbour hold limited stock and lend a spare. Track repayment and show the effect on both households when a fault occurs before replacement.

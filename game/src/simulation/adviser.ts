@@ -1,3 +1,4 @@
+import { shipment } from './supplies.ts'
 import { serviceDue } from './maintenance.ts'
 import { lessons } from '../../../shared/guide/content.ts'
 import { stock, weather, type State } from './state.ts'
@@ -9,9 +10,15 @@ export function advice(s: State) {
     text = 'Leave part of the day open. Choose one small check.'
   if (!s.pump && c.well) {
     id = 'water'
-    text = s.diagnosed
-      ? 'Use your pump service record before buying parts.'
-      : 'The pump stopped. Check its record before spending a spare.'
+    text =
+      s.diagnosed && s.needsPart && !s.parts
+        ? (shipment(s) || 'I need a spare.') +
+          ' Water left · ' +
+          s.water +
+          ' L. Check tonight’s needs first.'
+        : s.diagnosed
+          ? 'Use your pump service record before buying parts.'
+          : 'The pump stopped. Check its record before spending a spare.'
   } else if (s.water < c.use * c.people) {
     id = 'water'
     text = 'I count a ' + (c.use * c.people - s.water) + ' L gap tonight, before irrigation.'

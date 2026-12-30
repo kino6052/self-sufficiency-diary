@@ -29,6 +29,9 @@ export function debugChange(s: State, id: string) {
   const value = Number(match[2])
   if (value > max) throw Error('Outside debug range')
   note(s, 'Debug · ' + label + ' · ' + s[key] + ' → ' + value)
-  if (key === 'pump') s.diagnosed = false
+  if (key === 'pump') {
+    s.diagnosed = false
+    s.needsPart = false
+  }
   s[key] = value
 }

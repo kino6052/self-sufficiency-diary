@@ -1,3 +1,4 @@
+import { supplyTrial } from './supplyTrial.ts'
 import { serviceDue, pumpTrial } from './maintenance.ts'
 import { winter } from './winter.ts'
 import { debugChange } from './debug.ts'
@@ -35,6 +36,7 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('supply:')) return supplyTrial(s, id, apply)
   if (id.startsWith('maintenance:')) return pumpTrial(s, id, apply)
   if (id.startsWith('winter:')) return winter(s, id, apply)
   if (id.startsWith('debug:')) return debugChange(s, id)
@@ -96,8 +98,10 @@ function apply(s: State, id: string) {
   if (id === 'until') {
     for (let days = 0; days < 30; days++) {
       if (s.beds.some((b) => b.ready) || (s.intent && s.intent.due <= s.day)) break
+      const due = s.spareDue
       apply(s, 'routine')
       if (
+        (due >= 0 && due <= s.day) ||
         (s.intent && s.intent.due <= s.day) ||
         s.promise === s.day ||
         s.due === s.day ||
@@ -218,7 +222,9 @@ export function priority(s: State) {
     s.due >= 0 && s.due <= s.day ? 'return' : '',
     s.day === 0 && !s.today.length ? s.openingAction : '',
     s.diagnosed ? 'fix' : '',
-    s.diagnosed && !s.parts ? 'part' : '',
+    s.spareDue >= 0 && s.spareDue <= s.day ? 'collectSpare' : '',
+    s.diagnosed && !s.parts && s.spareDue < 0 ? 'part' : '',
+    s.diagnosed && s.needsPart && !s.parts ? 'orderSpare' : '',
     s.today.some((id) => id.startsWith('frame:')) ? 'cover:' : '',
     s.drill && !s.shed ? 'build' : '',
     s.drill && s.storeLeft ? 'return' : '',

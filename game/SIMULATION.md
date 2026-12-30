@@ -33,3 +33,9 @@ The comparison adds one diary entry. Continuing a strategy replays it in its own
 Every run uses one unit of pump life, including partial fills. The household gets a warning at two remaining runs by default. Early service uses 30 minutes and one spare shared with the valve. Both the warning and service time are configurable. A stopped pump can be inspected first. Some faults need no replacement part.
 
 The comparison runs ordinary chores for 30 days with the same seed. Early service uses available spares at the warning threshold before chores. Both runs respect reservations for planned tasks and neither buys spares. Pump care time includes service, diagnosis and repair attempts. A stop need not cause a shortage if stored water lasts.
+
+## Spare deliveries
+
+One prepaid spare may be in transit at a time. A phone order needs signal, minutes and cash for the part and postage. The supplier is independent of the village shop. By default the spare reaches the bridge after two days. A clear road brings automatic delivery that morning. Mud holds it for collection at the current round-trip time. The supplier retries each morning without charging again.
+
+The 30-day comparison checks the shelf before daily chores. One plan orders when empty. The other waits until a diagnosis shows a spare is needed. Both rely on home delivery and skip orders when time, cash or signal is missing. The comparison reports new order costs, muddy mornings, water shortfalls and stock remaining. No delivery fee is counted twice.

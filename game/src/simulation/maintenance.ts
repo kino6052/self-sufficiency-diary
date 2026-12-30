@@ -13,6 +13,7 @@ export function pumpTrial(s: State, id: string, apply: (state: State, id: string
   function trial(copy: State, early: boolean) {
     const before = { ...copy.totals }
     const parts = copy.parts
+    const incoming = copy.spareDue >= 0
     for (let i = 0; i < 30; i++) {
       if (
         early &&
@@ -33,7 +34,7 @@ export function pumpTrial(s: State, id: string, apply: (state: State, id: string
       t.pumpMinutes -
         before.pumpMinutes +
         ' min on pump care · ' +
-        (parts - copy.parts) +
+        (parts + Number(incoming && copy.spareDue < 0) - copy.parts) +
         ' spares used',
       t.drawn - before.drawn + ' L pumped · ' + (t.thirst - before.thirst) + ' L short',
     ].join('\n')

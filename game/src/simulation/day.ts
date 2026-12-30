@@ -1,3 +1,4 @@
+import { deliverSpare } from './supplies.ts'
 import { condition, lostMinutes } from './condition.ts'
 import { closeSeason } from './seasons.ts'
 import { grow } from './field.ts'
@@ -113,6 +114,7 @@ export function close(s: State) {
   t.spoiled += spoiled
   if (spoiled) note(s, spoiled + ' kg left the pantry as waste.')
   if (s.day % 365 === 0) s.years.push({ day: s.day, stats: { ...t } })
+  const delivery = deliverSpare(s)
   const next = weather(s)
   const dry = s.beds.find((b) => b.crop && !b.ready && !b.wet)
   const message =
@@ -151,5 +153,5 @@ export function close(s: State) {
       correction += Math.abs(diff) + ' °C ' + (diff > 0 ? 'warmer' : 'cooler') + ' than forecast. '
     if (!correction) correction = 'The forecast held. '
   }
-  note(s, correction + message, { kind: 'morning' })
+  note(s, delivery + correction + message, { kind: 'morning' })
 }

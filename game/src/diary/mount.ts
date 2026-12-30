@@ -1,3 +1,4 @@
+import { shipment } from '../simulation/supplies.ts'
 import { debugFields } from '../simulation/debug.ts'
 import { reports } from '../simulation/status.ts'
 import { condition } from '../simulation/condition.ts'
@@ -526,15 +527,35 @@ export function mount({
       )
     for (const line of s.answers) add(notes, 'p', line)
   }
+  const comparisons = new Map([
+    [
+      'winter:compare',
+      [
+        ['winter:basic', 'Continue routine only', 'Routine'],
+        ['winter:prepare', 'Continue with preparation', 'Prepared'],
+      ],
+    ],
+    [
+      'maintenance:compare',
+      [
+        ['maintenance:early', 'Continue with early service', 'Early service'],
+        ['maintenance:late', 'Continue after waiting', 'Wait for failure'],
+      ],
+    ],
+    [
+      'supply:compare',
+      [
+        ['supply:reserve', 'Continue with a reserve', 'Keep a spare'],
+        ['supply:wait', 'Continue with later orders', 'Order after diagnosis'],
+      ],
+    ],
+  ])
+  const namesByStrategy = new Map(
+    [...comparisons.values()].flat().map(([id, , label]) => [id, label]),
+  )
   function branchLabel(path: string[]) {
-    const names = new Map([
-      ['winter:basic', 'Routine'],
-      ['winter:prepare', 'Prepared'],
-      ['maintenance:early', 'Early service'],
-      ['maintenance:late', 'Wait for failure'],
-    ])
     for (let i = path.length - 1; i >= 0; i--) {
-      const label = names.get(path[i])
+      const label = namesByStrategy.get(path[i])
       if (label) return label + ' · '
     }
     return ''
@@ -618,6 +639,7 @@ export function mount({
       )
     }
     const due = [
+      shipment(s),
       ...today.trouble,
       s.promise === s.day ? 'Help due' : '',
       s.due >= 0 && s.due <= s.day ? 'Return drill' : '',
@@ -647,7 +669,8 @@ export function mount({
       button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
     }
     const comparison = slot().path.at(-1)
-    if (!practice && (comparison === 'winter:compare' || comparison === 'maintenance:compare')) {
+    const paths = comparisons.get(comparison ?? '')
+    if (!practice && paths) {
       const winter = comparison === 'winter:compare'
       add(
         choices,
@@ -656,15 +679,6 @@ export function mount({
           ? 'Continue in March in a new diary. Today stays saved.'
           : 'Continue after 30 days in a new diary. Today stays saved.',
       )
-      const paths = winter
-        ? [
-            ['winter:basic', 'Continue routine only'],
-            ['winter:prepare', 'Continue with preparation'],
-          ]
-        : [
-            ['maintenance:early', 'Continue with early service'],
-            ['maintenance:late', 'Continue after waiting'],
-          ]
       for (const [strategy, label] of paths) {
         button(choices, label, () => {
           const branch = structuredClone(slot())
@@ -702,6 +716,15 @@ export function mount({
       for (const [topic, title] of Object.entries(reports))
         button(report, title, () => act('status:' + topic))
       if (c.well) {
+        const supply = panel(report, 'Rehearse spare deliveries')
+        add(
+          supply,
+          'small',
+          'Same 30 days of chores. Order when the shelf is empty or only after diagnosis. Both wait for the van. Delivery takes ' +
+            c.spareDays +
+            ' days plus any muddy days.',
+        )
+        button(supply, 'Compare spare orders', () => act('supply:compare'), 'No time used')
         const trial = panel(report, 'Rehearse pump maintenance')
         add(
           trial,
