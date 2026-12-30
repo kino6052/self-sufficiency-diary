@@ -1,3 +1,4 @@
+import { serviceDue } from './maintenance.ts'
 import { lessons } from '../../../shared/guide/content.ts'
 import { stock, weather, type State } from './state.ts'
 // Consult observed balances and commitments. The private fault roll never enters this function.
@@ -24,6 +25,14 @@ export function advice(s: State) {
   } else if (s.fuel < w.heat) {
     id = 'heat'
     text = 'Tonight needs ' + w.heat + ' bundles. You have ' + s.fuel + '.'
+  } else if (serviceDue(s)) {
+    id = 'water'
+    text =
+      s.pump +
+      ' pump runs left. ' +
+      (s.parts
+        ? 'Early service takes ' + c.serviceMin + ' min and one shared spare.'
+        : 'No spare on the shelf. Check your water reserve.')
   } else if (s.storeLeft) {
     id = 'storage'
     text =

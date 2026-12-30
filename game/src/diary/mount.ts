@@ -526,6 +526,19 @@ export function mount({
       )
     for (const line of s.answers) add(notes, 'p', line)
   }
+  function branchLabel(path: string[]) {
+    const names = new Map([
+      ['winter:basic', 'Routine'],
+      ['winter:prepare', 'Prepared'],
+      ['maintenance:early', 'Early service'],
+      ['maintenance:late', 'Wait for failure'],
+    ])
+    for (let i = path.length - 1; i >= 0; i--) {
+      const label = names.get(path[i])
+      if (label) return label + ' · '
+    }
+    return ''
+  }
   function render(written = false) {
     menu.replaceChildren()
     slots.forEach(
@@ -537,11 +550,7 @@ export function mount({
             1 +
             ' · ' +
             (x.path.includes('debug:start') ? 'DEBUG · ' : '') +
-            ([...x.path]
-              .reverse()
-              .find((id) => id === 'winter:basic' || id === 'winter:prepare')
-              ?.replace('winter:basic', 'Routine · ')
-              .replace('winter:prepare', 'Prepared · ') ?? '') +
+            branchLabel(x.path) +
             x.config.player +
             ' · ' +
             (x.mode === 'home' ? x.config.village : title(x.mode)),
@@ -637,15 +646,29 @@ export function mount({
         .join(' · ')
       button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
     }
-    if (!practice && slot().path.at(-1) === 'winter:compare') {
-      add(choices, 'small', 'Continue in March in a new diary. Today stays saved.')
-      for (const [strategy, label] of [
-        ['basic', 'Continue routine only'],
-        ['prepare', 'Continue with preparation'],
-      ]) {
+    const comparison = slot().path.at(-1)
+    if (!practice && (comparison === 'winter:compare' || comparison === 'maintenance:compare')) {
+      const winter = comparison === 'winter:compare'
+      add(
+        choices,
+        'small',
+        winter
+          ? 'Continue in March in a new diary. Today stays saved.'
+          : 'Continue after 30 days in a new diary. Today stays saved.',
+      )
+      const paths = winter
+        ? [
+            ['winter:basic', 'Continue routine only'],
+            ['winter:prepare', 'Continue with preparation'],
+          ]
+        : [
+            ['maintenance:early', 'Continue with early service'],
+            ['maintenance:late', 'Continue after waiting'],
+          ]
+      for (const [strategy, label] of paths) {
         button(choices, label, () => {
           const branch = structuredClone(slot())
-          branch.path[branch.path.length - 1] = 'winter:' + strategy
+          branch.path[branch.path.length - 1] = strategy
           load(branch)
         })
       }
@@ -678,6 +701,17 @@ export function mount({
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
         button(report, title, () => act('status:' + topic))
+      if (c.well) {
+        const trial = panel(report, 'Rehearse pump maintenance')
+        add(
+          trial,
+          'small',
+          'Same 30 days of chores. One household services the pump at ' +
+            c.serviceWarning +
+            ' runs left if time and spares allow. The other waits for a stop. Neither buys spares.',
+        )
+        button(trial, 'Compare pump care', () => act('maintenance:compare'), 'No time used')
+      }
       const winter = panel(report, 'Rehearse winter')
       add(
         winter,

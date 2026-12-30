@@ -1,3 +1,4 @@
+import { serviceDue, pumpTrial } from './maintenance.ts'
 import { winter } from './winter.ts'
 import { debugChange } from './debug.ts'
 import { statusEntry } from './status.ts'
@@ -11,6 +12,7 @@ export const actions = (s: State) => choices(s).map(({ work, ...view }) => view)
 function perform(s: State, a: Action) {
   if (a.block) throw Error(a.block)
   const t = s.totals
+  if (['inspect', 'fix', 'maintain'].includes(a.id)) t.pumpMinutes += a.min
   s.left -= a.min
   s.cash -= a.cost
   t.spent += a.cost
@@ -33,6 +35,7 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('maintenance:')) return pumpTrial(s, id, apply)
   if (id.startsWith('winter:')) return winter(s, id, apply)
   if (id.startsWith('debug:')) return debugChange(s, id)
   if (id.startsWith('status:')) {
@@ -195,8 +198,12 @@ export function review(s: State) {
       t.unplanned +
       ' left open.',
     'Tools · ' +
-      t.repairs +
-      ' pump services. ' +
+      t.pumpRepairs +
+      ' pump repairs, ' +
+      t.preventive +
+      ' preventive services, ' +
+      t.valveRepairs +
+      ' valve repairs. ' +
       s.parts +
       ' spares left. ' +
       (s.drill ? 'Drill still borrowed.' : 'No tool on loan.'),
@@ -229,6 +236,7 @@ export function priority(s: State) {
     stock(s) < c.people ? 'trade' : '',
     stock(s) < c.people ? 'shop:potato' : '',
     s.fuel < w.heat ? 'wood' : '',
+    serviceDue(s) ? 'maintain' : '',
     s.dirt >= 4 ? 'wash' : '',
     s.beds.some((b) => b.ready) ? 'lift:' : '',
     s.beds.some((b) => b.crop && !b.wet) ? 'irrigate' : '',

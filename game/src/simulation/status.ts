@@ -4,6 +4,7 @@ import { date, stock, weather, type State } from './state.ts'
 export const reports = {
   overview: 'Whole property',
   house: 'Home & supplies',
+  equipment: 'Equipment & spares',
   land: 'Beds & building',
   world: 'Village & weather',
   progress: 'Self-sufficiency so far',
@@ -28,11 +29,7 @@ export function statusEntry(s: State, topic: string) {
     s.due >= 0 ? 'Drill due ' + date(s, s.due) + '.' : '',
     s.intent ? 'My plan · ' + s.intent.label + ' (' + date(s, s.intent.due) + ').' : '',
   ].filter(Boolean)
-  const issues = [
-    ...now.trouble,
-    ...(s.diagnosed ? ['Pump needs service'] : []),
-    ...(s.arrears ? [s.arrears + ' zł overdue'] : []),
-  ]
+  const issues = [...now.trouble, ...(s.arrears ? [s.arrears + ' zł overdue'] : [])]
   const balances = food + ' kg food · ' + s.water + ' L water · ' + s.fuel + ' fuel bundles'
   const lines: string[] = []
   switch (topic) {
@@ -69,6 +66,26 @@ export function statusEntry(s: State, topic: string) {
           ' Wh stored',
         'Health ' + s.health + '/5 · fatigue ' + s.fatigue + '/5 · ' + s.left + ' min left',
         ...issues,
+      )
+      break
+    case 'equipment':
+      lines.push(
+        !c.well
+          ? 'No well'
+          : s.pump
+            ? 'Pump · ' + s.pump + '/' + c.wear + ' runs left'
+            : 'Pump stopped · ' + (s.diagnosed ? 'service needed' : 'check the record'),
+        s.valve < 0 ? 'Manual irrigation' : 'Valve · ' + s.valve + '/' + c.valveRuns + ' runs left',
+        s.parts +
+          ' spares shared · ' +
+          (s.drill ? 'drill due ' + date(s, s.due) : 'no borrowed drill'),
+        t.breakdowns +
+          ' pump stops · ' +
+          t.pumpRepairs +
+          ' repairs · ' +
+          t.preventive +
+          ' early services',
+        t.pumpMinutes + ' min spent on pump care · ' + t.valveRepairs + ' valve repairs',
       )
       break
     case 'land':

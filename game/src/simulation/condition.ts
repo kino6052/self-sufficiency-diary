@@ -1,3 +1,4 @@
+import { serviceDue } from './maintenance.ts'
 import { stock, weather, type State } from './state.ts'
 
 export function lostMinutes(fatigue: number, minutes: number) {
@@ -18,6 +19,9 @@ export function condition(s: State) {
   need('food', c.people - stock(s), 'kg')
   need('water', c.use * c.people - s.water, 'L')
   need('fuel', w.heat - s.fuel, 'bundles of')
+  if (s.mode === 'home' && c.well && !s.pump)
+    trouble.push(s.diagnosed ? 'Pump needs service' : 'Pump stopped')
+  if (serviceDue(s)) trouble.push('Pump · ' + s.pump + ' runs left')
   if (!w.grid) trouble.push('Grid off')
   if (!w.signal) trouble.push('No signal')
   if (w.muddy) trouble.push('Muddy road +30 min')

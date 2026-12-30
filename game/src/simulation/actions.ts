@@ -1,3 +1,4 @@
+import { serviceDue } from './maintenance.ts'
 import { sample, finishCrop, yieldKg } from './field.ts'
 import { advice } from './adviser.ts'
 import { crops, foods } from '../../../shared/food.ts'
@@ -102,7 +103,14 @@ export function choices(s: State) {
       s.water += fill
       t.drawn += fill
       s.pump--
-      return fill + ' L from the well.' + (s.pump === 0 ? ' The next run needs attention.' : '')
+      if (!s.pump) t.breakdowns++
+      return (
+        fill +
+        ' L from the well. ' +
+        (!s.pump
+          ? 'The pump stopped. Check its record.'
+          : s.pump + ' runs left.' + (serviceDue(s) ? ' I can service it now.' : ''))
+      )
     },
     !c.well ? 'No well' : !s.pump ? 'Check the pump' : !fill ? 'Tank full' : '',
     0,
@@ -145,6 +153,19 @@ export function choices(s: State) {
     },
     !s.dirt ? 'Nothing waiting' : s.water < c.wash ? 'Need ' + c.wash + ' L' : '',
   )
+  if (s.mode === 'home' && c.well && s.pump > 0 && s.pump < c.wear)
+    add(
+      'maintain',
+      'Service the pump early · 1 spare',
+      c.serviceMin,
+      () => {
+        s.parts--
+        s.pump = c.wear
+        t.preventive++
+        return 'I used one spare before the pump stopped. ' + s.pump + ' runs available again.'
+      },
+      !s.parts && 'Need a spare',
+    )
   if (c.well && !s.pump) {
     const worn = stream(s.world.seed, 'fault/' + t.repairs)(2) === 0
     if (!s.diagnosed)
@@ -168,6 +189,7 @@ export function choices(s: State) {
         s.pump = c.wear
         s.diagnosed = false
         t.repairs++
+        t.pumpRepairs++
         return 'Service complete. The pump is available again.'
       },
       (!s.diagnosed || worn) && !s.parts && 'No spare',
@@ -205,6 +227,7 @@ export function choices(s: State) {
         s.parts--
         s.valve = c.valveRuns
         t.repairs++
+        t.valveRepairs++
         return 'One spare went into the valve.'
       },
       !s.parts && 'Need a spare',

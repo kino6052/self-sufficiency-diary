@@ -27,3 +27,9 @@ Both runs start at the current decision. Each uses the same seeded weather and e
 Food and heat figures cover the morning of 1 December through the start of 1 March. Starting during winter compares only the remaining days. The work and purchase differences include preparation from today onward. Purchases exclude bills. Comparing two combined strategies cannot isolate the effect of any single intervention.
 
 The comparison adds one diary entry. Continuing a strategy replays it in its own saved diary. The original stays at the current decision. This deterministic rehearsal can reveal future weather and outcomes.
+
+## Pump wear
+
+Every run uses one unit of pump life, including partial fills. The household gets a warning at two remaining runs by default. Early service uses 30 minutes and one spare shared with the valve. Both the warning and service time are configurable. A stopped pump can be inspected first. Some faults need no replacement part.
+
+The comparison runs ordinary chores for 30 days with the same seed. Early service uses available spares at the warning threshold before chores. Both runs respect reservations for planned tasks and neither buys spares. Pump care time includes service, diagnosis and repair attempts. A stop need not cause a shortage if stored water lasts.

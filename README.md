@@ -34,3 +34,7 @@ Under **Notebook → Debug mode**, open a separate debug copy. Use the **Debug**
 ## Rehearse winter
 
 Choose **Write a status entry → Rehearse winter → Compare both winters**. Read the results without spending the day. Immediately below the comparison, choose either March outcome to play it in a new save. Switch back through **Notebook** to try the other outcome.
+
+## Pump maintenance
+
+Open **Write a status entry → Equipment & spares** for the wear and service record. **Rehearse pump maintenance** compares two 30-day routines and lets you continue either one in a new diary. To service the pump yourself after use, choose **Choose another task → Water & power → Service the pump early**.

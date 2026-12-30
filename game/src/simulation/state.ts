@@ -44,6 +44,8 @@ export const defaults = {
   load: 5,
   parts: 1,
   wear: 25,
+  serviceWarning: 2,
+  serviceMin: 30,
   bedCount: 2,
   soil: 0,
   compost: 1,
@@ -109,6 +111,8 @@ export const labels: Record<keyof Config, string> = {
   load: 'Boards per load',
   parts: 'Spares',
   wear: 'Runs between faults',
+  serviceWarning: 'Pump warning · runs left',
+  serviceMin: 'Preventive service · min',
   bedCount: 'Beds',
   soil: 'Soil · 0 varied, 1 sand, 2 loam, 3 clay',
   compost: 'Finished compost batches',
@@ -152,6 +156,8 @@ export function limits(k: keyof Config) {
       'valveWh',
       'valveRuns',
       'wear',
+      'serviceMin',
+      'serviceWarning',
       'bedCount',
       'frameBoards',
       'storeBoards',
@@ -247,6 +253,11 @@ export function totals() {
     work: 0,
     unplanned: 0,
     repairs: 0,
+    pumpRepairs: 0,
+    valveRepairs: 0,
+    preventive: 0,
+    breakdowns: 0,
+    pumpMinutes: 0,
   }
 }
 export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings = {}) {
