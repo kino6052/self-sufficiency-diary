@@ -22,4 +22,5 @@ Start each increment with a failing scenario. End with a playable offline build 
 8. **Playable · neighbours and reserves** — Let a neighbour hold limited stock and lend a spare. Track repayment and show the effect on both households when a fault occurs before replacement.
 9. **Playable · reading mode** — New diaries advance automatically. Inspect the daily record, take over, resume and verify that a year of meals and spending replays from a save.
 10. **Playable · self-sufficiency index** — Track local consumption, prioritize gaps and check the effect against the original reading policy under identical conditions.
-11. **Next · food diversity** — Make the limitations of a single staple visible. Compare a varied garden and shopping basket with a potato-heavy year.
+11. **Playable · food diversity** — Make the limitations of a single staple visible. Compare a varied garden and shopping basket with a potato-heavy year.
+12. **Next · preserving surplus** — Compare eating fresh and losing a glut with spending time, jars and fuel to carry food into winter.

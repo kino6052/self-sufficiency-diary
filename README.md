@@ -14,6 +14,8 @@ New diaries open in **autopilot**. Pick a reading speed or use **Next page**. Th
 
 **Pause & take over** reveals the manual choices. Autopilot uses the harvest first, buys groceries when supplies run low and takes paid work to cover costs. It can exchange help for food if buying falls through. Compare the annual food sources and expenses to see what remains dependent on outside supplies.
 
+**Write a status entry → Rehearse a food year** compares two plans under the same weather. Continue either future in a new diary or switch plans today. **What I ate** shows which crops reached the table.
+
 **Write a status entry → Next door** shows the neighbour’s pump and spare stock. Borrow and return a spare under **Neighbours & evenings**. A late replacement may leave the neighbour without a pump.
 
 ## Manual play

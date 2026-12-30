@@ -542,6 +542,13 @@ export function mount({
   }
   const comparisons = new Map([
     [
+      'foodYear:compare',
+      [
+        ['foodYear:staple', 'Continue potato first', 'Potato first'],
+        ['foodYear:varied', 'Continue with a mixed basket', 'Mixed basket'],
+      ],
+    ],
+    [
       'winter:compare',
       [
         ['winter:basic', 'Continue routine only', 'Routine'],
@@ -709,14 +716,13 @@ export function mount({
     const comparison = slot().path.at(-1)
     const paths = comparisons.get(comparison ?? '')
     if (!practice && paths) {
-      const winter = comparison === 'winter:compare'
-      add(
-        choices,
-        'small',
-        winter
-          ? 'Continue in March in a new diary. Today stays saved.'
-          : 'Continue after 30 days in a new diary. Today stays saved.',
-      )
+      const when =
+        comparison === 'winter:compare'
+          ? 'in March'
+          : comparison === 'foodYear:compare'
+            ? 'after one year'
+            : 'after 30 days'
+      add(choices, 'small', 'Continue ' + when + ' in a new diary. Today stays saved.')
       for (const [strategy, label] of paths) {
         button(choices, label, () => {
           const branch = structuredClone(slot())
@@ -753,6 +759,19 @@ export function mount({
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
         button(report, title, () => act('status:' + topic))
+      const food = panel(report, 'Rehearse a food year')
+      add(
+        food,
+        'small',
+        'Same weather. Count weeks with at least three crops eaten. Variety earns no extra points.',
+      )
+      button(food, 'Compare food plans', () => act('foodYear:compare'), 'No time used')
+      button(
+        food,
+        s.varied ? 'Switch to potatoes first' : 'Switch to a mixed basket',
+        () => act(s.varied ? 'foodYear:basic' : 'foodYear:mix'),
+        'From today',
+      )
       if (c.well) {
         const supply = panel(report, 'Rehearse spare deliveries')
         add(

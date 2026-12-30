@@ -1,6 +1,9 @@
+import { variety, cashReserve } from './variety.ts'
+import type { Crop } from '../../../shared/food.ts'
 import type { State } from './state.ts'
 
 type Day = {
+  eaten: Record<Crop, number>
   food: number
   water: number
   heat: number
@@ -62,10 +65,12 @@ export function finishCoverage(
   water: number,
   heat: number,
   neededHeat: number,
+  eaten: Day['eaten'],
 ) {
   const m = s.coverage
   const cash = s.totals.spent + s.totals.billed
   m.days.push({
+    eaten,
     food,
     water,
     heat,
@@ -84,7 +89,8 @@ export type Category = (typeof categories)[number]
 export function independence(s: State) {
   const history = s.coverage.days
   const days = history.length
-  const total = (field: keyof Day) => history.reduce((sum, d) => sum + d[field], 0)
+  const total = (field: Exclude<keyof Day, 'eaten'>) =>
+    history.reduce((sum, d) => sum + d[field], 0)
   const peopleDays = days * s.cfg.people
   const needs = {
     food: peopleDays,
@@ -122,6 +128,7 @@ export function indexLines(s: State) {
     'Self-sufficiency · ' + score + '/100 · ' + days + (days === 1 ? ' day' : ' days'),
     'Food ' + percentage('food') + ' · Water ' + percentage('water'),
     'Heat ' + percentage('heat') + ' · Power ' + percentage('power'),
+    variety(s).line,
     'Purchases and bills · ' + cash + ' zł',
   ]
 }
@@ -137,7 +144,7 @@ export function improvements(s: State, windowOpen: boolean) {
     if (share === null || share >= 1 - 1e-9) return
     candidates.push({ id, why, gap: 1 - share })
   }
-  const reserve = c.bill + s.arrears + 7 * c.people * c.foodPrice
+  const reserve = cashReserve(s)
   if (c.shop && !s.panel && c.panelWh > 0 && s.cash >= reserve + c.panelPrice && c.rainChance < 100)
     offer(
       'power',

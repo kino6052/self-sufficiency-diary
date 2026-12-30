@@ -65,4 +65,10 @@ Opening stock, purchases, borrowed resources and exchanges earn no local credit.
 
 Cash dependence is reported alongside the index as purchases plus bills incurred in the same window. Earnings never offset it. A high score can coexist with compulsory expenses and a limited diet. Unused devices and unmodelled needs are outside the score.
 
-After immediate needs and existing plans, autopilot ranks eligible improvements by the fraction of a need still met externally or missing. Options include a solar kit, another growing bed, insulation, gathering fuel and pumping water. The kit requires enough money left for arrears, the next bill and a week of potatoes. This is a decision heuristic. It cannot guarantee the best possible outcome over future years.
+After immediate needs and existing plans, autopilot ranks eligible improvements by the fraction of a need still met externally or missing. Options include a solar kit, another growing bed, insulation, gathering fuel and pumping water. The kit requires enough money left for arrears, the next bill and a week of groceries under the selected plan. This is a decision heuristic. It cannot guarantee the best possible outcome over future years.
+
+## Food variety
+
+The diary counts kilograms eaten by crop over the same rolling window as the index. It groups completed days into seven-day blocks counting back from yesterday. A week qualifies if the household ate at least three different crops. Any older partial week contributes only to the weight totals. This measure says nothing about nutritional adequacy and awards no index points.
+
+Both plans rehearse 365 day endings starting from the current moment. Potato first uses ordinary autopilot. The mixed plan avoids repeating a bed’s previous crop when possible, then favours crops in fewer beds and crops eaten less often. It tries one shopping trip for 4 kg of potatoes and 1 kg each of beans, carrots and tomatoes per person. If time, space or cash rules that out, it tries the usual individual purchases. Both plans use the same prices, weather and spoilage rules. The comparison counts new purchases and bills from now onward. Groceries bought today before the rehearsal are already in stock.

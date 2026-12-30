@@ -348,6 +348,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     left: cfg.minutes,
     water: cfg.water,
     charge: cfg.charge,
+    varied: false,
     coverage: ledger(),
     panel: false,
     cash: cfg.cash,
@@ -515,10 +516,17 @@ export function put(s: State, crop: Crop, kg: number, source: Food['source'], lo
   return amount
 }
 export function remove(s: State, kg: number) {
-  const removed = { home: 0, gift: 0, shop: 0, opening: 0 }
+  const removed = {
+    eaten: { potato: 0, bean: 0, carrot: 0, tomato: 0 },
+    home: 0,
+    gift: 0,
+    shop: 0,
+    opening: 0,
+  }
   for (const f of s.food) {
     const n = Math.min(kg, f.kg)
     removed[f.source] += n
+    removed.eaten[f.crop] += n
     kg -= n
     f.kg -= n
   }

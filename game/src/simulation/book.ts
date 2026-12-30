@@ -1,3 +1,4 @@
+import { cashReserve, variety } from './variety.ts'
 import { improvements, indexLines } from './independence.ts'
 import { choices } from './actions.ts'
 import { sameTask } from './plans.ts'
@@ -73,7 +74,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     }
     if (c.shop)
       doFirst(
-        ['shop:potato', 'shop:carrot', 'shop:bean', 'shop:tomato'],
+        [...(s.varied ? ['basket'] : []), 'shop:potato', 'shop:carrot', 'shop:bean', 'shop:tomato'],
         'The pantry was down to ' + stock(s) + ' kg. I made a shopping trip.',
       )
     if (stock(s) < c.people * (c.shop ? 1 : 3))
@@ -82,8 +83,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   if (s.water >= use + c.bedWater && s.beds.some((b) => b.crop && !b.ready && !b.wet))
     attempt('irrigate', 'The soil was dry under my fingers.')
   if (s.dirt >= 3 && s.water >= use + c.wash) attempt('wash')
-  if (s.cash < s.arrears + c.bill + c.foodPrice * c.people * 7)
-    attempt('work', 'I checked my balance against the next bill.')
+  if (s.cash < cashReserve(s)) attempt('work', 'I checked my balance against the next bill.')
   if (day === 0) {
     attempt('think', 'I put the long list aside and counted what I had.')
     attempt('advice')
@@ -97,8 +97,12 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       attempt('amend:' + i, 'I used the compost where I plan to plant.')
     else if (!bed.cleared) attempt('clear', 'One bed felt manageable.')
     else {
-      const crops = Object.keys(s.seeds).sort(
-        (a, b) => Number(a === bed.previous) - Number(b === bed.previous),
+      const eaten = s.varied ? variety(s).eaten : null
+      const planted = (crop: string) => s.beds.filter((b) => b.crop === crop).length
+      const crops = (Object.keys(s.seeds) as (keyof typeof s.seeds)[]).sort(
+        (a, b) =>
+          Number(a === bed.previous) - Number(b === bed.previous) ||
+          (eaten ? planted(a) - planted(b) || eaten[a] - eaten[b] : 0),
       )
       if (
         !doFirst(
@@ -106,7 +110,10 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
           'I chose from the seed I already had.',
         )
       )
-        attempt('seed:potato', 'My planting stock ran out.')
+        doFirst(
+          s.varied ? crops.map((c) => 'seed:' + c) : ['seed:potato'],
+          'My planting stock ran out.',
+        )
     }
   } else if (!s.insulated && c.house && s.boards)
     attempt('seal', 'I could spend the board now or carry more wood in winter.')
@@ -259,6 +266,7 @@ function annualEntry(s: State) {
       comparison,
     other.join(' · '),
     indexLines(s)[0],
+    variety(s).line,
     amount('short') ? 'We fell ' + amount('short') + ' kg short.' : '',
     amount('exchangeMeals') > own ? 'I still rely more on exchanges than on my harvest.' : '',
     'Paid work · ' +

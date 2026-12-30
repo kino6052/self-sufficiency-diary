@@ -1,3 +1,4 @@
+import { foodYear } from './foodYear.ts'
 import { indexLines } from './independence.ts'
 import { power } from './independence.ts'
 import { readDay, readPage } from './book.ts'
@@ -39,6 +40,7 @@ function apply(s: State, id: string) {
   if (id === 'book:goalDay') return readDay(s, apply, true)
   if (id === 'book:page') return readPage(s, apply)
   if (id === 'book:day') return readDay(s, apply)
+  if (id.startsWith('foodYear:')) return foodYear(s, id, apply)
   if (id.startsWith('supply:')) return supplyTrial(s, id, apply)
   if (id.startsWith('maintenance:')) return pumpTrial(s, id, apply)
   if (id.startsWith('winter:')) return winter(s, id, apply)

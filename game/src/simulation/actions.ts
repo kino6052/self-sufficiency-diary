@@ -1,3 +1,4 @@
+import { basket } from './variety.ts'
 import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
 import { ground, sample, finishCrop, yieldKg } from './field.ts'
@@ -496,6 +497,25 @@ export function choices(s: State) {
       return missing + ' kg gone. Did I really eat it all?'
     })
   const room = c.storage - stock(s)
+  if (s.mode === 'home') {
+    const mix = basket(c)
+    add(
+      'basket',
+      'Buy a mixed basket · ' + mix.kg + ' kg',
+      w.trip,
+      () => {
+        for (const { crop, kg } of mix.items)
+          t.bought += put(s, crop, kg, 'shop', 'receipt-' + s.day)
+        return (
+          'One trip for ' +
+          mix.items.map(({ crop, kg }) => kg + ' kg ' + foods[crop].name.toLowerCase()).join(', ') +
+          '.'
+        )
+      },
+      shop || (room < mix.kg && 'Need room for ' + mix.kg + ' kg'),
+      mix.cost,
+    )
+  }
   for (const crop of crops) {
     const price = crop === 'potato' ? c.foodPrice : foods[crop].price
     const kg = Math.min(room, 7 * c.people, price ? Math.floor(s.cash / price) : room)

@@ -1,3 +1,5 @@
+import { variety } from './variety.ts'
+import { crops, foods } from '../../../shared/food.ts'
 import { indexLines } from './independence.ts'
 import { neighbourReport } from './neighbour.ts'
 import { shipment } from './supplies.ts'
@@ -11,6 +13,7 @@ export const reports = {
   neighbour: 'Next door',
   land: 'Beds & building',
   world: 'Village & weather',
+  meals: 'What I ate',
   progress: 'Self-sufficiency so far',
 }
 
@@ -135,6 +138,19 @@ export function statusEntry(s: State, topic: string) {
         ...commitments,
       )
       break
+    case 'meals': {
+      const { eaten, line } = variety(s)
+      const days = s.coverage.days.length
+      if (!days) lines.push('I’ll record the first meal tonight.')
+      else
+        lines.push(
+          'Last ' + days + (days === 1 ? ' day' : ' days'),
+          ...crops.map((crop) => foods[crop].name + ' · ' + eaten[crop] + ' kg'),
+          line,
+          'Each week counts once if we ate at least three crops. Weight alone can’t tell me if we ate well.',
+        )
+      break
+    }
     case 'progress':
       lines.push(
         ...indexLines(s),
