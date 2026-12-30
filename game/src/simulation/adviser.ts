@@ -1,3 +1,4 @@
+import { surplus } from './pantry.ts'
 import { shipment } from './supplies.ts'
 import { serviceDue } from './maintenance.ts'
 import { lessons } from '../../../shared/guide/content.ts'
@@ -36,6 +37,20 @@ export function advice(s: State) {
   } else if (s.fuel < w.heat) {
     id = 'heat'
     text = 'Tonight needs ' + w.heat + ' bundles. You have ' + s.fuel + '.'
+  } else if (s.mode === 'home' && surplus(s).length) {
+    id = 'storage'
+    const risk = surplus(s).reduce((n, x) => n + x.kg, 0)
+    text =
+      risk +
+      ' kg of tomatoes may spoil. ' +
+      s.jars +
+      ' empty jars. A batch takes ' +
+      c.jarMin +
+      ' min and ' +
+      c.jarFuel +
+      ' fuel. Keep ' +
+      w.heat +
+      ' fuel for tonight.'
   } else if (serviceDue(s)) {
     id = 'water'
     text =

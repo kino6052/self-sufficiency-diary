@@ -1,3 +1,4 @@
+import { preserveTrial } from './preserveTrial.ts'
 import { foodYear } from './foodYear.ts'
 import { indexLines } from './independence.ts'
 import { power } from './independence.ts'
@@ -40,6 +41,7 @@ function apply(s: State, id: string) {
   if (id === 'book:goalDay') return readDay(s, apply, true)
   if (id === 'book:page') return readPage(s, apply)
   if (id === 'book:day') return readDay(s, apply)
+  if (id.startsWith('preserves:')) return preserveTrial(s, id, apply)
   if (id.startsWith('foodYear:')) return foodYear(s, id, apply)
   if (id.startsWith('supply:')) return supplyTrial(s, id, apply)
   if (id.startsWith('maintenance:')) return pumpTrial(s, id, apply)
@@ -254,6 +256,8 @@ export function priority(s: State) {
     stock(s) < c.people ? 'trade' : '',
     s.fuel < w.heat ? 'wood' : '',
     serviceDue(s) ? 'maintain' : '',
+    s.preserving ? 'preserve' : '',
+    s.preserving ? 'jars' : '',
     s.dirt >= 4 ? 'wash' : '',
     s.beds.some((b) => b.ready) ? 'lift:' : '',
     s.beds.some((b) => b.crop && !b.wet) ? 'irrigate' : '',

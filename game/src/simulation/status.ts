@@ -1,3 +1,4 @@
+import { shelf, surplus } from './pantry.ts'
 import { variety } from './variety.ts'
 import { crops, foods } from '../../../shared/food.ts'
 import { indexLines } from './independence.ts'
@@ -60,6 +61,10 @@ export function statusEntry(s: State, topic: string) {
     case 'house':
       lines.push(
         balances,
+        shelf(s).stored + ' kg in jars · ' + s.jars + ' empty jars',
+        surplus(s).reduce((n, x) => n + x.kg, 0) +
+          ' kg of tomatoes at risk · ' +
+          (s.preserving ? 'saving surplus' : 'eating fresh'),
         'Tonight I need ' +
           c.people +
           ' kg food, ' +

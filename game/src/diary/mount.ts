@@ -469,6 +469,7 @@ export function mount({
         b,
         'small',
         x.crop +
+          (x.release === undefined ? '' : ' in jars') +
           ' · ' +
           x.kg +
           ' kg · ' +
@@ -541,6 +542,13 @@ export function mount({
     for (const line of s.answers) add(notes, 'p', line)
   }
   const comparisons = new Map([
+    [
+      'preserves:compare',
+      [
+        ['preserves:fresh', 'Continue eating fresh', 'Eat fresh'],
+        ['preserves:keep', 'Continue saving surplus', 'Save surplus'],
+      ],
+    ],
     [
       'foodYear:compare',
       [
@@ -717,7 +725,7 @@ export function mount({
     const paths = comparisons.get(comparison ?? '')
     if (!practice && paths) {
       const when =
-        comparison === 'winter:compare'
+        comparison === 'winter:compare' || comparison === 'preserves:compare'
           ? 'in March'
           : comparison === 'foodYear:compare'
             ? 'after one year'
@@ -759,6 +767,19 @@ export function mount({
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
         button(report, title, () => act('status:' + topic))
+      const jars = panel(report, 'Rehearse preserving tomatoes')
+      add(
+        jars,
+        'small',
+        'Same weather through February. One household sets aside tomatoes it can’t finish fresh.',
+      )
+      button(jars, 'Compare winter meals', () => act('preserves:compare'), 'No time used')
+      button(
+        jars,
+        s.preserving ? 'Switch to eating fresh' : 'Save surplus for winter',
+        () => act(s.preserving ? 'preserves:off' : 'preserves:on'),
+        'From today',
+      )
       const food = panel(report, 'Rehearse a food year')
       add(
         food,

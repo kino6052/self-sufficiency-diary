@@ -1,3 +1,4 @@
+import { preserve, surplus } from './pantry.ts'
 import { basket } from './variety.ts'
 import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
@@ -473,6 +474,37 @@ export function choices(s: State) {
     }
   })
   group = 'Pantry & work'
+  if (s.mode === 'home') {
+    const losses = surplus(s)
+    const risk = losses.reduce((n, x) => n + x.kg, 0)
+    if (risk) {
+      const batch = Math.min(c.jarBatch, risk)
+      const need = batch - s.jars
+      if (need > 0)
+        add(
+          'jars',
+          'Buy ' + need + ' jars for surplus tomatoes',
+          w.trip,
+          () => {
+            s.jars += need
+            t.jarMinutes += w.trip
+            return (
+              'I bought ' + need + ' jars. ' + risk + ' kg more tomatoes than we can eat fresh.'
+            )
+          },
+          shop,
+          need * c.jarPrice,
+        )
+      const kg = Math.min(batch, s.jars)
+      add(
+        'preserve',
+        'Preserve ' + (kg || batch) + ' kg tomatoes · ' + c.jarFuel + ' fuel',
+        c.jarMin,
+        () => preserve(s, losses, kg),
+        !kg ? 'Need empty jars' : s.fuel < w.heat + c.jarFuel ? 'Keep fuel for tonight' : false,
+      )
+    }
+  }
   if (s.estimate && s.estimate.eaten === undefined)
     add('reconcile', 'Check gifts and waste against that count', 15, () => {
       const x = s.estimate!

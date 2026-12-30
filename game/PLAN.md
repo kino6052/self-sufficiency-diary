@@ -23,4 +23,5 @@ Start each increment with a failing scenario. End with a playable offline build 
 9. **Playable · reading mode** — New diaries advance automatically. Inspect the daily record, take over, resume and verify that a year of meals and spending replays from a save.
 10. **Playable · self-sufficiency index** — Track local consumption, prioritize gaps and check the effect against the original reading policy under identical conditions.
 11. **Playable · food diversity** — Make the limitations of a single staple visible. Compare a varied garden and shopping basket with a potato-heavy year.
-12. **Next · preserving surplus** — Compare eating fresh and losing a glut with spending time, jars and fuel to carry food into winter.
+12. **Playable · preserving surplus** — Compare eating fresh and losing a glut with spending time, jars and fuel to carry food into winter.
+13. **Next · planning the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits.

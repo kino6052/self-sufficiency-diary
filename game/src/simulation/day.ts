@@ -31,7 +31,10 @@ export function close(s: State) {
     if (!s.valve) problems.push('The valve needs a spare.')
   }
   const served = Math.min(c.people, stock(s))
-  const { home: fromGarden, gift, shop, opening, eaten } = remove(s, served)
+  const { home: fromGarden, gift, shop, opening, opened, eaten } = remove(s, served)
+  s.jars += opened
+  t.fromJars += opened
+  if (opened) note(s, 'I opened ' + opened + ' kg of tomatoes from my own harvest.')
   t.exchangeMeals += gift
   t.shopMeals += shop
   t.openingMeals += opening
@@ -114,6 +117,7 @@ export function close(s: State) {
   s.today = []
   s.priority = ''
   const before = stock(s)
+  for (const f of s.food) if (f.release !== undefined && f.expires <= s.day) s.jars += f.kg
   s.food = s.food.filter((f) => f.expires > s.day)
   const spoiled = before - stock(s)
   s.scraps += spoiled

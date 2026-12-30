@@ -1,3 +1,4 @@
+import { shelf, surplus } from './pantry.ts'
 import { cashReserve, variety } from './variety.ts'
 import { improvements, indexLines } from './independence.ts'
 import { choices } from './actions.ts'
@@ -65,7 +66,8 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       ['keep:' + ready, 'lift:' + ready],
       'I lifted the ' + s.beds[ready].crop + ' from bed ' + (ready + 1) + '.',
     )
-  if (stock(s) < c.people * 3) {
+  const available = stock(s) - shelf(s).held
+  if (available < c.people * 3) {
     const shortage = Math.max(c.people - stock(s), 1)
     if (c.shop && s.cash < c.foodPrice * shortage && c.pay > 0) {
       const job = choices(s).find((a) => a.id === 'work')
@@ -75,13 +77,30 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     if (c.shop)
       doFirst(
         [...(s.varied ? ['basket'] : []), 'shop:potato', 'shop:carrot', 'shop:bean', 'shop:tomato'],
-        'The pantry was down to ' + stock(s) + ' kg. I made a shopping trip.',
+        'The pantry was down to ' +
+          available +
+          (available === stock(s) ? ' kg.' : ' kg outside the winter reserve.') +
+          ' I made a shopping trip.',
       )
     if (stock(s) < c.people * (c.shop ? 1 : 3))
       attempt('trade', 'I couldn’t cover meals from the shop. I asked ' + n + ' about work.')
   }
   if (s.water >= use + c.bedWater && s.beds.some((b) => b.crop && !b.ready && !b.wet))
     attempt('irrigate', 'The soil was dry under my fingers.')
+  if (
+    s.preserving &&
+    s.fuel >= w.heat + c.jarFuel &&
+    s.water >= use &&
+    s.left >= c.jarMin &&
+    surplus(s).length
+  ) {
+    if (!s.jars && s.left >= w.trip + c.jarMin) {
+      const jars = choices(s).find((a) => a.id === 'jars')
+      if (jars && s.cash >= cashReserve(s) + jars.cost) attempt('jars')
+    }
+    if (attempt('preserve', 'I counted what would spoil before I could eat it.'))
+      milestoneAction = stories.at(-1)
+  }
   if (s.dirt >= 3 && s.water >= use + c.wash) attempt('wash')
   if (s.cash < cashReserve(s)) attempt('work', 'I checked my balance against the next bill.')
   if (day === 0) {
@@ -204,17 +223,19 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     'I thought about the next bill. I have ' + s.cash + ' zł left.',
   ]
   const milestone = s.bestHomeDays > previousBest && [1, 7, 30, 90, 180, 365].includes(s.homeDays)
-  const main = milestone
-    ? s.homeDays === 1
-      ? 'Yesterday, for the first time, every meal came from my own beds.'
-      : 'I counted twice. ' + s.homeDays + ' days in a row eating entirely from the garden.'
-    : delta('breakdowns')
-      ? 'The pump stopped. I have ' + s.water + ' L in the tank and need ' + use + ' L tonight.'
-      : (receipts.find((e) => e.kind === 'event' && e.text.includes(n))?.text ??
-        milestoneAction ??
-        stories[0] ??
-        receipts.find((e) => e.kind === 'action')?.text ??
-        quiet[day % quiet.length])
+  const main = delta('fromJars')
+    ? 'I opened the tomatoes I put up earlier. ' + shelf(s).stored + ' kg still in jars.'
+    : milestone
+      ? s.homeDays === 1
+        ? 'Yesterday, for the first time, every meal came from my own beds.'
+        : 'I counted twice. ' + s.homeDays + ' days in a row eating entirely from the garden.'
+      : delta('breakdowns')
+        ? 'The pump stopped. I have ' + s.water + ' L in the tank and need ' + use + ' L tonight.'
+        : (receipts.find((e) => e.kind === 'event' && e.text.includes(n))?.text ??
+          milestoneAction ??
+          stories[0] ??
+          receipts.find((e) => e.kind === 'action')?.text ??
+          quiet[day % quiet.length])
   const yearReview = s.day % 365 === 0 ? annualEntry(s) : ''
   const outcome =
     delta('short') || delta('thirst') || delta('cold')
@@ -265,6 +286,9 @@ function annualEntry(s: State) {
       ' kg we ate.' +
       comparison,
     other.join(' · '),
+    amount('preserved') || amount('fromJars')
+      ? amount('preserved') + ' kg put up · ' + amount('fromJars') + ' kg eaten from jars'
+      : '',
     indexLines(s)[0],
     variety(s).line,
     amount('short') ? 'We fell ' + amount('short') + ' kg short.' : '',
@@ -307,6 +331,8 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
       s.shed !== store ||
       s.panel !== panel ||
       t.harvest !== before.harvest ||
+      t.preserved !== before.preserved ||
+      t.fromJars !== before.fromJars ||
       t.planted !== before.planted ||
       t.breakdowns !== before.breakdowns ||
       t.short !== before.short ||

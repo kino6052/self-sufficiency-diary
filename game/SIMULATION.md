@@ -72,3 +72,13 @@ After immediate needs and existing plans, autopilot ranks eligible improvements 
 The diary counts kilograms eaten by crop over the same rolling window as the index. It groups completed days into seven-day blocks counting back from yesterday. A week qualifies if the household ate at least three different crops. Any older partial week contributes only to the weight totals. This measure says nothing about nutritional adequacy and awards no index points.
 
 Both plans rehearse 365 day endings starting from the current moment. Potato first uses ordinary autopilot. The mixed plan avoids repeating a bed’s previous crop when possible, then favours crops in fewer beds and crops eaten less often. It tries one shopping trip for 4 kg of potatoes and 1 kg each of beans, carrots and tomatoes per person. If time, space or cash rules that out, it tries the usual individual purchases. Both plans use the same prices, weather and spoilage rules. The comparison counts new purchases and bills from now onward. Groceries bought today before the rehearsal are already in stock.
+
+## Preserving tomatoes
+
+The game estimates how much fresh food the household can eat before each lot expires. Only surplus homegrown tomatoes qualify. When a glut arrives, **Pantry & work** offers jars and a preserving action. A jar occupies the same pantry space as its contents. Preserving keeps the original lot and source. The index credits only the food eventually eaten.
+
+The default game budget is one reusable jar per kilogram, 2 zł per new jar, 60 minutes and one fuel bundle per batch of up to 4 kg. The shop trip takes extra time. Autopilot protects tonight’s heat and water and keeps the cash reserve for groceries and bills before buying jars. These settings and the simulated 240-day shelf life are adjustable. This is a resource model. It omits processing methods, safety checks and changes in weight.
+
+Autopilot shops around the winter reserve. The household can open jars early to avoid hunger or expiry. From December it eats perishable food first, then released jars, then longer-lived stocks. Eating or discarding the contents returns the jar. A jar given away goes with the food.
+
+The comparison runs the same household and weather twice until the morning of 1 March. Both copies keep existing jars. Winter meals count from 1 December or today if winter has already started. The other amounts cover the entire rehearsal. Purchases exclude bills. The score keeps its usual rolling window.

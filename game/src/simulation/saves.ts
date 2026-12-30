@@ -32,5 +32,7 @@ export function restore(save: Save, family: 'game' | 'practice' = 'game', start 
     Object.entries(save.notes).some(([k, v]) => !/^\d+$/.test(k) || typeof v !== 'string')
   )
     throw Error('Unreadable diary')
-  return run(start(save.mode, save.seed, save.config), save.path)
+  // Diaries saved before preserving existed must replay their original harvests.
+  const config = save.mode === 'home' ? { preserveSurplus: false, ...save.config } : save.config
+  return run(start(save.mode, save.seed, config), save.path)
 }

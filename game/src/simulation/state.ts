@@ -71,6 +71,13 @@ export const defaults = {
   bedWater: 10,
   groceries: 14,
   storage: 80,
+  preserveSurplus: true,
+  jars: 0,
+  jarPrice: 2,
+  jarBatch: 4,
+  jarMin: 60,
+  jarFuel: 1,
+  jarDays: 240,
   help: 110,
   rest: 45,
   rainChance: 38,
@@ -149,6 +156,13 @@ export const labels: Record<keyof Config, string> = {
   cropDays: 'Potato growing days',
   bedWater: 'Irrigation · L',
   groceries: 'Opening food · kg',
+  preserveSurplus: 'Save surplus tomatoes for winter',
+  jars: 'Empty jars · 1 kg each',
+  jarPrice: 'One jar · zł',
+  jarBatch: 'Preserving batch · kg',
+  jarMin: 'Preserving · min/batch',
+  jarFuel: 'Preserving · bundles/batch',
+  jarDays: 'Preserved shelf life · game days',
   storage: 'Pantry room · kg',
   help: 'Help a neighbour · min',
   rest: 'Film length · min',
@@ -206,6 +220,9 @@ export function limits(k: keyof Config) {
       'help',
       'rest',
       'clearMin',
+      'jarBatch',
+      'jarMin',
+      'jarDays',
     ].includes(k)
       ? 1
       : 0,
@@ -246,6 +263,7 @@ export type Food = {
   crop: Crop
   kg: number
   expires: number
+  release?: number
   source: 'home' | 'shop' | 'gift' | 'opening'
   lot: string
 }
@@ -266,6 +284,10 @@ export function totals() {
     gifts: 0,
     received: 0,
     spoiled: 0,
+    preserved: 0,
+    fromJars: 0,
+    jarMinutes: 0,
+    jarFuel: 0,
     harvest: 0,
     seed: 0,
     water: 0,
@@ -349,6 +371,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     water: cfg.water,
     charge: cfg.charge,
     varied: false,
+    preserving: mode === 'home' && cfg.preserveSurplus,
+    jars: cfg.jars,
     coverage: ledger(),
     panel: false,
     cash: cfg.cash,
@@ -517,14 +541,23 @@ export function put(s: State, crop: Crop, kg: number, source: Food['source'], lo
 }
 export function remove(s: State, kg: number) {
   const removed = {
+    opened: 0,
     eaten: { potato: 0, bean: 0, carrot: 0, tomato: 0 },
     home: 0,
     gift: 0,
     shop: 0,
     opening: 0,
   }
-  for (const f of s.food) {
+  // Eat perishable crops before released jars and longer-lived stocks.
+  // Held jars are always available in a shortage.
+  const rank = (f: Food) =>
+    f.release === undefined ? (f.expires <= s.day + 5 ? 0 : 2) : f.release > s.day ? 3 : 1
+  const order = s.food.some((f) => f.release !== undefined)
+    ? [...s.food].sort((a, b) => rank(a) - rank(b))
+    : s.food
+  for (const f of order) {
     const n = Math.min(kg, f.kg)
+    if (f.release !== undefined) removed.opened += n
     removed[f.source] += n
     removed.eaten[f.crop] += n
     kg -= n
