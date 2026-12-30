@@ -1,3 +1,4 @@
+import { reader } from './reader.ts'
 import { shipment } from '../simulation/supplies.ts'
 import { debugFields } from '../simulation/debug.ts'
 import { reports } from '../simulation/status.ts'
@@ -40,7 +41,10 @@ export function mount({
   const main = document.querySelector('main')!
   const drawer = document.querySelector('dialog')!
   const pages = document.querySelector('#pages')!
-  document.querySelector<HTMLButtonElement>('#contents')!.onclick = () => drawer.showModal()
+  document.querySelector<HTMLButtonElement>('#contents')!.onclick = () => {
+    book?.pause()
+    drawer.showModal()
+  }
   document.querySelector<HTMLButtonElement>('#back')!.onclick = () => drawer.close()
   const menu = document.querySelector('select')!
   const heading = document.querySelector('h1')!
@@ -77,6 +81,7 @@ export function mount({
     index = 0,
     s: State
   const slot = () => slots[index]
+  const book = practice ? null : reader(() => act('book:page'))
   let readError = false
   function save() {
     if (readError) {
@@ -90,11 +95,12 @@ export function mount({
       status.textContent = 'Session only · export to keep changes'
     }
   }
-  function load(save: Save) {
+  function load(save: Save, autoplay = false) {
     const next = restore(save, family)
     slots.push(save)
     index = slots.length - 1
     s = next
+    book?.set(autoplay && !s.debug)
     render(save.path.length === 0)
   }
   function act(id: string) {
@@ -117,7 +123,9 @@ export function mount({
     const lines = new Map<number, string[]>()
     for (const item of s.log) {
       if (!lines.has(item.day)) lines.set(item.day, [])
-      lines.get(item.day)!.push((item.kind === 'private' ? 'My note · ' : '') + item.text)
+      lines
+        .get(item.day)!
+        .push((item.kind === 'private' ? 'My note · ' : '') + item.text, ...(item.record ?? []))
     }
     for (const [k, v] of Object.entries(slot().notes))
       if (v) {
@@ -213,7 +221,7 @@ export function mount({
     const err = add(box, 'p')
     button(box, 'Start in a new slot', () => {
       try {
-        load(fresh(mode.value as Mode, seed.value, edits))
+        load(fresh(mode.value as Mode, seed.value, edits), true)
       } catch (e) {
         err.textContent = (e as Error).message
       }
@@ -254,6 +262,10 @@ export function mount({
         const text = add(article, 'p')
         if (entry.kind === 'private') add(text, 'em', 'My note · ')
         text.append(entry.text)
+        if (entry.record) {
+          const detail = panel(article, 'Daily record')
+          for (const line of entry.record) add(detail, 'small', line)
+        }
         const costs = [
           entry.minutes ? entry.minutes + ' min' : '',
           entry.cash ? (entry.cash > 0 ? '+' : '') + entry.cash + ' zł' : '',
@@ -641,6 +653,8 @@ export function mount({
     const due = [
       shipment(s),
       ...today.trouble,
+      s.near.due >= 0 ? 'Spare owed · ' + date(s, s.near.due) : '',
+      s.near.waiting ? s.world.settings.neighbour + ' needs a spare' : '',
       s.promise === s.day ? 'Help due' : '',
       s.due >= 0 && s.due <= s.day ? 'Return drill' : '',
       w.bill ? 'Bill tonight' : '',
@@ -830,7 +844,7 @@ export function mount({
     )
     save()
     function jump() {
-      const bottom = choicesTitle.getBoundingClientRect().top + scrollY
+      const bottom = feed.getBoundingClientRect().bottom + scrollY
       const latest = feed.lastElementChild!.getBoundingClientRect().top + scrollY
       const y = Math.min(latest - 62, bottom - innerHeight * 0.52)
       scrollTo(0, y < 120 ? 0 : y)
@@ -840,15 +854,17 @@ export function mount({
     latestButton.onclick = jump
     jump()
     if (written && !s.debug) writeEntry?.(feed.lastElementChild!)
+    book?.render(s.last, s.debug)
   }
   menu.onchange = () => {
+    book?.pause()
     const next = menu.selectedIndex
     s = restore(slots[next], family)
     index = next
     render()
   }
   document.querySelector<HTMLButtonElement>('#reset')!.onclick = () =>
-    load(fresh(s.mode, s.world.seed, slot().config))
+    load(fresh(s.mode, s.world.seed, slot().config), true)
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (data) {
@@ -858,7 +874,7 @@ export function mount({
       slots = data.slots
       index = data.index
       render()
-    } else load(fresh(practice ? names[1] : 'home', practice ? 'Lublin-17' : 'Lublin-18'))
+    } else load(fresh(practice ? names[1] : 'home', practice ? 'Lublin-17' : 'Lublin-18'), true)
   } catch {
     readError = true
     load(fresh(practice ? names[1] : 'home', practice ? 'Lublin-17' : 'Lublin-18'))

@@ -28,7 +28,11 @@ export function advice(s: State) {
   } else if (stock(s) < c.people * 2) {
     id = 'gap'
     text =
-      'Less than two days of food remain. Compare the ' + w.trip + ' min trip with an exchange.'
+      c.shop && s.cash >= c.foodPrice
+        ? 'Less than two days of food remain. Allow ' + w.trip + ' min for the shop.'
+        : c.shop
+          ? 'Food is low. Check whether a paid job leaves time for the shop.'
+          : 'No shop nearby. Check whether ' + s.world.settings.neighbour + ' can trade.'
   } else if (s.fuel < w.heat) {
     id = 'heat'
     text = 'Tonight needs ' + w.heat + ' bundles. You have ' + s.fuel + '.'

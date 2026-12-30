@@ -1,3 +1,4 @@
+import { readDay, readPage } from './book.ts'
 import { supplyTrial } from './supplyTrial.ts'
 import { serviceDue, pumpTrial } from './maintenance.ts'
 import { winter } from './winter.ts'
@@ -36,6 +37,8 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id === 'book:page') return readPage(s, apply)
+  if (id === 'book:day') return readDay(s, apply)
   if (id.startsWith('supply:')) return supplyTrial(s, id, apply)
   if (id.startsWith('maintenance:')) return pumpTrial(s, id, apply)
   if (id.startsWith('winter:')) return winter(s, id, apply)
@@ -70,6 +73,7 @@ function apply(s: State, id: string) {
   if (id === 'routine') {
     for (const key of [
       'help',
+      'repayPart',
       'return',
       'inspect',
       'fix',
@@ -103,6 +107,7 @@ function apply(s: State, id: string) {
       if (
         (due >= 0 && due <= s.day) ||
         (s.intent && s.intent.due <= s.day) ||
+        s.near.due === s.day ||
         s.promise === s.day ||
         s.due === s.day ||
         s.arrears ||
@@ -218,6 +223,7 @@ export function priority(s: State) {
     c = s.cfg
   const keys = [
     s.priority,
+    s.near.due >= 0 && s.near.due <= s.day ? 'repayPart' : '',
     s.promise === s.day ? 'help' : '',
     s.due >= 0 && s.due <= s.day ? 'return' : '',
     s.day === 0 && !s.today.length ? s.openingAction : '',
@@ -225,6 +231,7 @@ export function priority(s: State) {
     s.spareDue >= 0 && s.spareDue <= s.day ? 'collectSpare' : '',
     s.diagnosed && !s.parts && s.spareDue < 0 ? 'part' : '',
     s.diagnosed && s.needsPart && !s.parts ? 'orderSpare' : '',
+    s.diagnosed && s.needsPart && !s.parts ? 'borrowPart' : '',
     s.today.some((id) => id.startsWith('frame:')) ? 'cover:' : '',
     s.drill && !s.shed ? 'build' : '',
     s.drill && s.storeLeft ? 'return' : '',
@@ -239,8 +246,9 @@ export function priority(s: State) {
     !s.pump && c.well ? 'inspect' : '',
     s.water < c.people * c.use ? 'pump' : '',
     s.water < c.people * c.use ? 'carry' : '',
-    stock(s) < c.people ? 'trade' : '',
     stock(s) < c.people ? 'shop:potato' : '',
+    stock(s) < c.people ? 'shop:' : '',
+    stock(s) < c.people ? 'trade' : '',
     s.fuel < w.heat ? 'wood' : '',
     serviceDue(s) ? 'maintain' : '',
     s.dirt >= 4 ? 'wash' : '',

@@ -1,0 +1,356 @@
+import { choices } from './actions.ts'
+import { sameTask } from './plans.ts'
+import { date, note, stock, weather, type State } from './state.ts'
+
+// A reading turn uses ordinary actions, then folds their receipts into the next
+// morning's entry. No timer, browser API or extra source of randomness here.
+export function readDay(s: State, apply: (s: State, id: string) => void) {
+  if (s.mode !== 'home') throw Error('Reading is only available in the continuous diary')
+  const c = s.cfg,
+    w = weather(s),
+    n = s.world.settings.neighbour
+  const start = s.log.length,
+    day = s.day,
+    before = { ...s.totals }
+  const use = c.people * c.use
+  const previousBest = s.bestHomeDays
+  const stories: string[] = []
+  let milestoneAction: string | undefined
+  function doFirst(ids: string[], reason = '') {
+    const options = choices(s)
+    for (const id of ids) {
+      const a = options.find((x) => x.id === id)
+      if (!a || a.block || (s.intent && s.intent.due > s.day && sameTask(s, a))) continue
+      apply(s, id)
+      if (reason) {
+        const line = reason + ' ' + s.last
+        stories.push(line)
+        if (/^(keep:|lift:|plant:|expand$)/.test(id) || (id === 'store:work' && s.shed))
+          milestoneAction = line
+      }
+      return true
+    }
+    return false
+  }
+  const attempt = (id: string, reason = '') => doFirst([id], reason)
+  if (s.intent && s.intent.due <= day) {
+    const task = choices(s).find((a) => sameTask(s, a))
+    if (task && !task.block) attempt(task.id, 'I kept yesterday’s plan.')
+  }
+  if (s.priority) attempt(s.priority)
+  if (s.promise === day) attempt('help', 'I owed ' + n + ' some time.')
+  if (s.drill && s.due <= day) attempt('return')
+  if (s.near.waiting && s.near.due < 0 && s.parts > 1)
+    attempt('givePart', n + ' needed help with a stopped pump.')
+  if (s.near.due >= 0 && s.parts) attempt('repayPart', 'I had a spare again.')
+  if (s.spareDue >= 0 && s.spareDue <= day && !s.parts) attempt('collectSpare')
+  if (c.well && !s.pump) {
+    if (!s.diagnosed) attempt('inspect', 'The tap went quiet.')
+    if (s.diagnosed && s.needsPart && !s.parts && s.spareDue < 0)
+      doFirst(['part', 'orderSpare', 'borrowPart'], 'I checked where I could get a spare.')
+    if (s.diagnosed) attempt('fix', 'I went back to the service record.')
+  }
+  if (s.near.due >= 0 && !s.parts && s.spareDue < 0)
+    doFirst(['orderSpare', 'part'], 'I need to replace what I borrowed.')
+  if (s.water < use + c.bedWater + c.wash) {
+    if (!attempt('pump') && s.water < use)
+      doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
+  }
+  if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
+  const ready = s.beds.findIndex((b) => b.ready)
+  if (ready >= 0)
+    doFirst(
+      ['keep:' + ready, 'lift:' + ready],
+      'I lifted the ' + s.beds[ready].crop + ' from bed ' + (ready + 1) + '.',
+    )
+  if (stock(s) < c.people * 3) {
+    const shortage = Math.max(c.people - stock(s), 1)
+    if (c.shop && s.cash < c.foodPrice * shortage && c.pay > 0) {
+      const job = choices(s).find((a) => a.id === 'work')
+      if (job && job.min + w.trip <= s.left)
+        attempt('work', 'I could earn enough for a shopping trip before dinner.')
+    }
+    if (c.shop)
+      doFirst(
+        ['shop:potato', 'shop:carrot', 'shop:bean', 'shop:tomato'],
+        'The pantry was down to ' + stock(s) + ' kg. I made a shopping trip.',
+      )
+    if (stock(s) < c.people * (c.shop ? 1 : 3))
+      attempt('trade', 'I couldn’t cover meals from the shop. I asked ' + n + ' about work.')
+  }
+  if (s.water >= use + c.bedWater && s.beds.some((b) => b.crop && !b.ready && !b.wet))
+    attempt('irrigate', 'The soil was dry under my fingers.')
+  if (s.dirt >= 3 && s.water >= use + c.wash) attempt('wash')
+  if (s.cash < s.arrears + c.bill + c.foodPrice * c.people * 7)
+    attempt('work', 'I checked my balance against the next bill.')
+  if (day === 0) {
+    attempt('think', 'I put the long list aside and counted what I had.')
+    attempt('advice')
+  } else if (w.window && s.beds.some((b) => !b.crop)) {
+    const plot = s.beds.findIndex((b) => !b.crop && b.cleared)
+    const i = plot >= 0 ? plot : s.beds.findIndex((b) => !b.crop)
+    const bed = s.beds[i]
+    if (!bed.checked)
+      attempt('soil:' + i, 'I nearly started digging before I knew what was underfoot.')
+    else if (!bed.organic && s.compost)
+      attempt('amend:' + i, 'I used the compost where I plan to plant.')
+    else if (!bed.cleared) attempt('clear', 'One bed felt manageable.')
+    else {
+      const crops = Object.keys(s.seeds).sort(
+        (a, b) => Number(a === bed.previous) - Number(b === bed.previous),
+      )
+      if (
+        !doFirst(
+          crops.map((x) => 'plant:' + x),
+          'I chose from the seed I already had.',
+        )
+      )
+        attempt('seed:potato', 'My planting stock ran out.')
+    }
+  } else if (!s.insulated && c.house && s.boards)
+    attempt('seal', 'I could spend the board now or carry more wood in winter.')
+  else if (s.storeLeft) attempt('store:work', 'I had time for a little more hand work.')
+  else if (!s.shed && s.beds.some((b) => b.crop)) {
+    if (s.order >= 0) doFirst(['door', 'collect'], 'I checked the road for the timber delivery.')
+    else if (s.boards < c.storeBoards && s.cash > c.bill + c.load * 4)
+      attempt('order', 'I want the store ready before the harvest.')
+    else if (s.boards >= c.storeBoards) {
+      if (!s.drill && s.left >= c.storeFrameMin + 25) attempt('borrow')
+      if (s.drill) attempt('store:frame', 'I made the most of the borrowed drill.')
+    }
+  }
+  if (
+    w.month >= 7 &&
+    w.month <= 9 &&
+    s.totals.harvest > 0 &&
+    day % 7 === 0 &&
+    s.beds.length < c.bedCount + 2 * (1 + s.years.length) &&
+    s.fatigue < 2
+  )
+    attempt(
+      'expand',
+      'I checked how little of my food came from here. I can try a little more ground next spring.',
+    )
+  if (s.day % 7 === 1 || s.day === 0)
+    doFirst(
+      [
+        'study:syllabus',
+        'study:download',
+        'study:test',
+        'study:backup',
+        'study:restore',
+        'study:watchHeat',
+        'study:watchStock',
+        'study:verify',
+        'study:index',
+        'advice',
+      ],
+      'I saved a little time to learn.',
+    )
+  if (s.fatigue >= 2) attempt('film')
+  else if (s.lonely >= 5) attempt('visit', 'I missed hearing a voice across the table.')
+  else if (day % 4 === 2) attempt('read')
+  if (!stories.length && s.scraps >= 7 && !s.batch && s.compost < c.bedCount)
+    attempt('compost', 'The kitchen scraps were piling up.')
+  if (!stories.length && s.fuel < Math.max(6, w.heat * 3))
+    attempt('wood', 'I worked ahead for the next cold night.')
+  const left = s.left
+  apply(s, 'end')
+  const receipts = s.log.splice(start)
+  const record = receipts.map(
+    (e) =>
+      e.text +
+      (e.minutes ? ' · ' + e.minutes + ' min' : '') +
+      (e.cash ? ' · ' + e.cash + ' zł' : '') +
+      (e.wh ? ' · ' + e.wh + ' Wh' : ''),
+  )
+  const delta = (key: keyof typeof before) => s.totals[key] - before[key]
+  const keyEvent = receipts.find((e) => e.kind === 'season')?.text
+  const crop = s.beds.find((b) => b.crop)
+  const quiet = [
+    'I counted ' + stock(s) + ' kg in the pantry. I can leave the shopping list alone for now.',
+    'There are ' + s.water + ' L in the tank. I need ' + use + ' L for the household tonight.',
+    crop
+      ? 'I checked the ' + crop.crop + '. ' + crop.stress + ' days of stalled growth so far.'
+      : 'I left the empty beds alone. The planting window matters more than my impatience.',
+    'I had ' + left + ' minutes left yesterday. I let them stay empty.',
+    'I checked the woodpile. ' + s.fuel + ' bundles left.',
+    'I went back through the receipts. So far I’ve bought ' + s.totals.bought + ' kg of food.',
+    'I thought about the next bill. I have ' + s.cash + ' zł left.',
+  ]
+  const milestone = s.bestHomeDays > previousBest && [1, 7, 30, 90, 180, 365].includes(s.homeDays)
+  const main = milestone
+    ? s.homeDays === 1
+      ? 'Yesterday, for the first time, every meal came from my own beds.'
+      : 'I counted twice. ' + s.homeDays + ' days in a row eating entirely from the garden.'
+    : delta('breakdowns')
+      ? 'The pump stopped. I have ' + s.water + ' L in the tank and need ' + use + ' L tonight.'
+      : (receipts.find((e) => e.kind === 'event' && e.text.includes(n))?.text ??
+        milestoneAction ??
+        stories[0] ??
+        receipts.find((e) => e.kind === 'action')?.text ??
+        quiet[day % quiet.length])
+  const yearReview = s.day % 365 === 0 ? annualEntry(s) : ''
+  const outcome =
+    delta('short') || delta('thirst') || delta('cold')
+      ? ['Yesterday I ran short of', s.missed.join(' and ') + '.'].join(' ')
+      : s.day % 365 === 0
+        ? yearReview
+        : (keyEvent ??
+          (s.day % 7 === 0
+            ? 'So far · ' +
+              s.totals.home +
+              ' kg eaten from home, ' +
+              s.totals.received +
+              ' kg received, ' +
+              s.totals.bought +
+              ' kg bought.'
+            : ''))
+  note(
+    s,
+    [main, outcome, s.day % 365 === 0 && outcome !== yearReview ? yearReview : '']
+      .filter(Boolean)
+      .join('\n'),
+    {
+      kind: 'chapter',
+      record: [date(s, day), ...record],
+    },
+  )
+}
+
+function annualEntry(s: State) {
+  const stats = s.years.at(-1)!.stats
+  const previous = s.years.at(-2)?.stats
+  const amount = (k: keyof typeof stats) => stats[k] - (previous?.[k] ?? 0)
+  const lastHome = (previous?.home ?? 0) - (s.years.at(-3)?.stats.home ?? 0)
+  const own = amount('home')
+  const comparison = previous ? ' Last year it was ' + lastHome + ' kg.' : ''
+  const other = [
+    amount('exchangeMeals') + ' kg from exchanges',
+    amount('shopMeals') + ' kg from shops',
+    amount('openingMeals') ? amount('openingMeals') + ' kg from opening stock' : '',
+  ].filter(Boolean)
+  return [
+    'Year ' +
+      s.years.length +
+      ' · My beds supplied ' +
+      own +
+      ' of the ' +
+      amount('meals') +
+      ' kg we ate.' +
+      comparison,
+    other.join(' · '),
+    amount('short') ? 'We fell ' + amount('short') + ' kg short.' : '',
+    amount('exchangeMeals') > own ? 'I still rely more on exchanges than on my harvest.' : '',
+    'Paid work · ' +
+      amount('earned') +
+      ' zł. Purchases · ' +
+      amount('spent') +
+      ' zł. Bills paid · ' +
+      amount('paid') +
+      ' zł. ' +
+      (s.arrears ? s.arrears + ' zł still due.' : ''),
+  ]
+    .filter(Boolean)
+    .join('\n')
+    .trim()
+}
+
+// After the initial fortnight, routine days can share a page. Stop at an
+// actual change in the household, keeping each day's receipts available.
+export function readPage(s: State, apply: (s: State, id: string) => void) {
+  const from = s.day,
+    start = s.log.length,
+    before = { ...s.totals },
+    beds = s.beds.length,
+    seasons = s.seasons.length
+  const best = s.bestHomeDays
+  const store = s.shed,
+    near = s.near.waiting
+  let pivot = false
+  for (let i = 0; i < (from < 14 ? 1 : 7); i++) {
+    readDay(s, apply)
+    const t = s.totals
+    pivot = !!(
+      s.day % 365 === 0 ||
+      (s.bestHomeDays > best && [1, 7, 30, 90, 180, 365].includes(s.homeDays)) ||
+      s.seasons.length !== seasons ||
+      beds !== s.beds.length ||
+      s.shed !== store ||
+      t.harvest !== before.harvest ||
+      t.planted !== before.planted ||
+      t.breakdowns !== before.breakdowns ||
+      t.short !== before.short ||
+      t.thirst !== before.thirst ||
+      t.cold !== before.cold ||
+      t.missed !== before.missed ||
+      near !== s.near.waiting ||
+      s.beds.some((b) => b.ready) ||
+      (s.intent && s.intent.due <= s.day)
+    )
+    if (pivot) break
+  }
+  if (s.day === from + 1) return
+  const pages = s.log.splice(start)
+  const t = s.totals
+  const summaries = [
+    'I spent ' +
+      (t.help - before.help) +
+      ' minutes helping out. I brought home ' +
+      (t.received - before.received) +
+      ' kg of food.',
+    'The well supplied ' +
+      (t.drawn - before.drawn) +
+      ' L. Rain brought another ' +
+      (t.rain - before.rain) +
+      ' L before overflow.',
+    'I worked for ' +
+      (t.work - before.work) +
+      ' minutes. I kept ' +
+      (t.leisure - before.leisure) +
+      ' for myself.',
+    'I spent ' +
+      (t.spent - before.spent) +
+      ' zł on purchases and earned ' +
+      (t.earned - before.earned) +
+      ' zł. I have ' +
+      s.cash +
+      ' zł left.',
+    'I ate ' +
+      (t.home - before.home) +
+      ' kg from my own beds. There are ' +
+      stock(s) +
+      ' kg in the pantry.',
+  ]
+  const crop = s.beds.find((b) => b.crop && !b.ready)
+  const elapsed = s.day - from
+  if (crop)
+    summaries.push(
+      'I checked the ' +
+        crop.crop +
+        ' again. ' +
+        (s.day - crop.planted) +
+        ' days in the bed, ' +
+        crop.stress +
+        ' lost to stress.' +
+        (crop.cause ? ' The last problem was ' + crop.cause + '.' : ''),
+    )
+  if (t.received === before.received) {
+    const purchased = t.bought - before.bought
+    summaries[0] = purchased
+      ? 'I brought home ' + purchased + ' kg from the shop. ' + stock(s) + ' kg left after meals.'
+      : 'I went ' +
+        elapsed +
+        ' days without buying groceries. ' +
+        stock(s) +
+        ' kg left in the pantry.'
+  }
+  if (t.home === before.home)
+    summaries[4] =
+      'None of my meals came from the garden this week. ' + stock(s) + ' kg left on the shelves.'
+  const text = pivot ? s.last : summaries[Math.floor(from / 7) % summaries.length]
+  note(s, ['Since ' + date(s, from), text].join('\n'), {
+    kind: 'chapter',
+    record: pages.flatMap((p) => p.record ?? []),
+  })
+}

@@ -46,10 +46,16 @@ export const defaults = {
   storeSession: 35,
   load: 5,
   parts: 1,
+  neighbourParts: 1,
+  neighbourWear: 24,
+  neighbourDays: 5,
+  exchangeMin: 20,
   wear: 25,
   serviceWarning: 2,
   serviceMin: 30,
   bedCount: 2,
+  plotLimit: 12,
+  markMin: 70,
   soil: 0,
   compost: 1,
   compostDays: 21,
@@ -116,10 +122,16 @@ export const labels: Record<keyof Config, string> = {
   storeSession: 'Store work per session · min',
   load: 'Boards per load',
   parts: 'Spares',
+  neighbourParts: 'Neighbour · starting spares',
+  neighbourWear: 'Neighbour · days between repairs',
+  neighbourDays: 'Spare loan · days',
+  exchangeMin: 'Spare exchange · min',
   wear: 'Runs between faults',
   serviceWarning: 'Pump warning · runs left',
   serviceMin: 'Preventive service · min',
-  bedCount: 'Beds',
+  bedCount: 'Starting beds',
+  plotLimit: 'Bed expansion limit',
+  markMin: 'Mark another bed · min',
   soil: 'Soil · 0 varied, 1 sand, 2 loam, 3 clay',
   compost: 'Finished compost batches',
   compostDays: 'Warm days per batch',
@@ -143,6 +155,7 @@ export function limits(k: keyof Config) {
     minutes: 900,
     spareDays: 365,
     bedCount: 12,
+    plotLimit: 24,
     soil: 3,
     plantingEnd: 31,
     outage: 100,
@@ -163,11 +176,16 @@ export function limits(k: keyof Config) {
       'valveWh',
       'valveRuns',
       'wear',
+      'neighbourWear',
+      'neighbourDays',
+      'exchangeMin',
       'spareDays',
       'orderMin',
       'serviceMin',
       'serviceWarning',
       'bedCount',
+      'plotLimit',
+      'markMin',
       'frameBoards',
       'storeBoards',
       'storeFrameMin',
@@ -232,6 +250,9 @@ export function totals() {
     plans: 0,
     meals: 0,
     home: 0,
+    exchangeMeals: 0,
+    shopMeals: 0,
+    openingMeals: 0,
     short: 0,
     bought: 0,
     gifts: 0,
@@ -333,8 +354,18 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     seeds: { potato: 1, bean: 1, carrot: 1, tomato: 1 },
     seedLots: { potato: 'P1', bean: 'B1', carrot: 'C1', tomato: 'T1' },
     trust: 2,
+    near: {
+      parts: cfg.neighbourParts,
+      runs: 1 + stream(world.seed, 'neighbour/pump')(cfg.neighbourWear),
+      due: -1,
+      delivery: -1,
+      waiting: false,
+      waited: 0,
+    },
     fatigue: 0,
     health: 5,
+    homeDays: 0,
+    bestHomeDays: 0,
     missed: [] as string[],
     confidence: 0,
     lonely: 0,
@@ -446,7 +477,8 @@ export function stock(s: State) {
 export type Entry = {
   day: number
   text: string
-  kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan' | 'status'
+  kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan' | 'status' | 'chapter'
+  record?: string[]
   minutes?: number
   cash?: number
   wh?: number
@@ -473,13 +505,13 @@ export function put(s: State, crop: Crop, kg: number, source: Food['source'], lo
   return amount
 }
 export function remove(s: State, kg: number) {
-  let home = 0
+  const removed = { home: 0, gift: 0, shop: 0, opening: 0 }
   for (const f of s.food) {
     const n = Math.min(kg, f.kg)
-    if (f.source === 'home') home += n
+    removed[f.source] += n
     kg -= n
     f.kg -= n
   }
   s.food = s.food.filter((f) => f.kg > 0)
-  return home
+  return removed
 }

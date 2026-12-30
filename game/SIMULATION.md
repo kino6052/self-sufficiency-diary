@@ -39,3 +39,13 @@ The comparison runs ordinary chores for 30 days with the same seed. Early servic
 One prepaid spare may be in transit at a time. A phone order needs signal, minutes and cash for the part and postage. The supplier is independent of the village shop. By default the spare reaches the bridge after two days. A clear road brings automatic delivery that morning. Mud holds it for collection at the current round-trip time. The supplier retries each morning without charging again.
 
 The 30-day comparison checks the shelf before daily chores. One plan orders when empty. The other waits until a diagnosis shows a spare is needed. Both rely on home delivery and skip orders when time, cash or signal is missing. The comparison reports new order costs, muddy mornings, water shortfalls and stock remaining. No delivery fee is counted twice.
+
+## Autopilot and household progress
+
+The clock only chooses when to turn a page. Each page plays legal household actions and ends each simulated day normally. The first fourteen days have individual entries. Later pages cover up to a week, stopping at turning points. The expandable daily record and Markdown export retain the underlying decisions. Opening an existing diary starts paused. Debug copies and exercises have no automatic playback.
+
+The reader tries to harvest before shopping, buys when less than three days of food remain, and seeks paid work when cash runs low. If buying fails it can trade for food. Explicit player plans still take precedence. Each year the household can mark out up to two more beds after harvesting, within the configured plot limit.
+
+Annual food figures count what was eaten from each source. Purchases, gifts, spoilage and remaining stock are accounted for separately. A day fed from the garden requires the full household allowance from homegrown food. Even a long run of those days says nothing about nutritional completeness, grid use or unavoidable bills.
+
+The neighbour runs a separate pump with a seeded initial condition and configurable repair interval. Its spare inventory, loan deadline and replacement delivery persist. A stop consumes a spare if one is available. Otherwise the neighbour waits for repayment, help or a delivery. The delivery uses the same road conditions. The neighbour's finances and the supply of food available in exchange are still simplified.

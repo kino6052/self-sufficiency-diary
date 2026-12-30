@@ -1,10 +1,10 @@
 import { serviceDue } from './maintenance.ts'
-import { sample, finishCrop, yieldKg } from './field.ts'
+import { ground, sample, finishCrop, yieldKg } from './field.ts'
 import { advice } from './adviser.ts'
 import { crops, foods } from '../../../shared/food.ts'
 import { course, record, study, studyChoices, channel } from '../../../shared/learning/desk.ts'
 import { stream } from '../../../shared/world/generate.ts'
-import { date, note, put, remove, stock, weather, type State } from './state.ts'
+import { blank, date, note, put, remove, stock, weather, type State } from './state.ts'
 
 export type Action = {
   id: string
@@ -262,6 +262,12 @@ export function choices(s: State) {
       !s.parts && 'Need a spare',
     )
   group = 'Soil & construction'
+  if (s.mode === 'home' && s.beds.length < c.plotLimit && !once('expand')) {
+    add('expand', 'Mark out bed ' + (s.beds.length + 1), c.markMin, () => {
+      s.beds.push({ ...blank(), ...ground(s.world.seed, c, s.beds.length) })
+      return 'I marked out bed ' + s.beds.length + '. The soil still needs checking and clearing.'
+    })
+  }
   if (!s.batch)
     add(
       'compost',
@@ -671,6 +677,56 @@ export function choices(s: State) {
     )
   }
   group = 'Neighbours & evenings'
+  if (s.mode === 'home') {
+    const near = s.near
+    if (near.due < 0)
+      add(
+        'borrowPart',
+        'Borrow a spare from ' + n,
+        c.exchangeMin,
+        () => {
+          near.parts--
+          s.parts++
+          near.due = s.day + c.neighbourDays
+          return (
+            n +
+            ' lent me a spare. I owe one by ' +
+            date(s, near.due) +
+            '. ' +
+            near.parts +
+            ' left on their shelf.'
+          )
+        },
+        !near.parts || !near.runs
+          ? 'No spare to lend'
+          : !s.trust
+            ? 'Rebuild trust first'
+            : !w.available
+              ? 'Away today'
+              : '',
+      )
+    if (near.due >= 0 || (!near.runs && !near.parts)) {
+      const repayment = near.due >= 0
+      add(
+        repayment ? 'repayPart' : 'givePart',
+        repayment ? 'Return a spare to ' + n : 'Bring a spare to ' + n,
+        c.exchangeMin,
+        () => {
+          s.parts--
+          near.parts++
+          near.due = -1
+          if (!repayment) s.trust++
+          return (
+            'I left a spare with ' +
+            n +
+            '. ' +
+            (repayment ? 'My debt is settled.' : 'Their pump can be repaired tonight.')
+          )
+        },
+        !s.parts && 'Need a spare',
+      )
+    }
+  }
   if (s.promise < 0 && !once('help'))
     add(
       'promise',

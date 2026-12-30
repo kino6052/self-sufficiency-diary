@@ -4,7 +4,15 @@
 
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
-## The first day
+## Read or play
+
+New diaries open in **autopilot**. Pick a reading speed or use **Next page**. The first fortnight advances one day at a time. Later pages can cover up to seven quiet days. Expand **Daily record** for actual actions, costs and events. Reading pauses when you open the notebook or inspect an entry. Reloaded diaries wait for **Read on**.
+
+**Pause & take over** reveals the manual choices. Autopilot uses the harvest first, buys groceries when supplies run low and takes paid work to cover costs. It can exchange help for food if buying falls through. Compare the annual food sources and expenses to see what remains dependent on outside supplies.
+
+**Write a status entry → Next door** shows the neighbour’s pump and spare stock. Borrow and return a spare under **Neighbours & evenings**. A late replacement may leave the neighbour without a pump.
+
+## Manual play
 
 Read the latest diary entries and choose what happens next. **Write a note** adds your own words in sequence. **Choose another task** opens all actions and their costs. Try a soil check, clear one bed, plant and see what happens after rain. **Plan a break or repeat chores** advances time. **Notebook** holds the household balances, field guide, map, reviews, saves and starting settings. Use **Review & export** to take a playable save to another device.
 

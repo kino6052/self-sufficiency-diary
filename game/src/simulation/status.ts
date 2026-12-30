@@ -1,3 +1,4 @@
+import { neighbourReport } from './neighbour.ts'
 import { shipment } from './supplies.ts'
 import { condition } from './condition.ts'
 import { date, stock, weather, type State } from './state.ts'
@@ -6,6 +7,7 @@ export const reports = {
   overview: 'Whole property',
   house: 'Home & supplies',
   equipment: 'Equipment & spares',
+  neighbour: 'Next door',
   land: 'Beds & building',
   world: 'Village & weather',
   progress: 'Self-sufficiency so far',
@@ -26,6 +28,7 @@ export function statusEntry(s: State, topic: string) {
       ? 'Food store built'
       : 'No food store'
   const commitments = [
+    s.near.due >= 0 ? 'Return a spare to ' + neighbour + ' by ' + date(s, s.near.due) : '',
     shipment(s),
     s.promise >= 0 ? 'Help ' + neighbour + ' on ' + date(s, s.promise) + '.' : '',
     s.due >= 0 ? 'Drill due ' + date(s, s.due) + '.' : '',
@@ -113,6 +116,9 @@ export function statusEntry(s: State, topic: string) {
         store + ' · ' + (s.insulated ? 'sealed house' : c.house ? 'draughty house' : 'no house'),
       )
       break
+    case 'neighbour':
+      lines.push(neighbourReport(s))
+      break
     case 'world':
       lines.push(
         village + ' · ' + c.region + ' · ' + now.weather,
@@ -128,6 +134,7 @@ export function statusEntry(s: State, topic: string) {
       break
     case 'progress':
       lines.push(
+        'Days fed entirely from my beds · ' + s.homeDays + ' in a row, best ' + s.bestHomeDays,
         t.meals
           ? 'I grew ' + t.home + ' of the ' + t.meals + ' kg we ate.'
           : 'No meals recorded yet.',

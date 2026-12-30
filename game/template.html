@@ -273,6 +273,38 @@
         transition: none;
       }
     }
+    body.reading .choices, body .reader[hidden] {display:none}
+    body[data-game="on-the-land"] .reader {
+      position:sticky;
+      bottom:0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:var(--page);
+      border-top:1px solid #87978c;
+      margin-top:18px;
+      padding:5px 0;
+      z-index:3;
+    }
+    body[data-game="on-the-land"] .reader :is(button,select) {
+      font: 600 13px/1.3 system-ui,sans-serif;
+      color:#355446;
+      background:transparent;
+      border:none;
+      width:auto;
+      padding:10px 3px;
+    }
+    body[data-game="on-the-land"] .reader select {max-width:68px}
+    body[data-game="on-the-land"] .entry.chapter details {
+      border:0;
+      margin:0;
+      padding:2px 0;
+    }
+    body[data-game="on-the-land"] .entry.chapter summary {
+      color:#576b5d;
+      font: 13px/1.6 system-ui,sans-serif;
+    }
+    body[data-game="on-the-land"] .entry.chapter small {display:block}
   </style>
   <body data-game="STUDY_GAME">
     <header><button id="contents">☰ Notebook</button><button id="latest">Today ↓</button></header>

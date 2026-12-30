@@ -1,3 +1,4 @@
+import { neighbourDay } from './neighbour.ts'
 import { deliverSpare } from './supplies.ts'
 import { condition, lostMinutes } from './condition.ts'
 import { closeSeason } from './seasons.ts'
@@ -33,7 +34,13 @@ export function close(s: State) {
     if (!s.valve) problems.push('The valve needs a spare.')
   }
   const served = Math.min(c.people, stock(s))
-  t.home += remove(s, served)
+  const { home: fromGarden, gift, shop, opening } = remove(s, served)
+  t.exchangeMeals += gift
+  t.shopMeals += shop
+  t.openingMeals += opening
+  t.home += fromGarden
+  s.homeDays = fromGarden === c.people ? s.homeDays + 1 : 0
+  s.bestHomeDays = Math.max(s.homeDays, s.bestHomeDays)
   s.scraps += served
   t.meals += served
   t.short += c.people - served
@@ -67,6 +74,7 @@ export function close(s: State) {
     t.missed++
     problems.push('The borrowed drill was due back.')
   }
+  neighbourDay(s, problems)
   if (w.bill) {
     s.arrears += c.bill
     t.billed += c.bill
@@ -91,7 +99,9 @@ export function close(s: State) {
   s.fatigue = tonight.tomorrow
   s.missed = tonight.missed
   s.health = Math.min(5, Math.max(0, s.health + (s.missed.length ? -s.missed.length : 1)))
-  s.lonely = s.today.some((id) => ['visit', 'help', 'trade', 'gift'].includes(id))
+  s.lonely = s.today.some((id) =>
+    ['visit', 'help', 'trade', 'gift', 'borrowPart', 'repayPart', 'givePart'].includes(id),
+  )
     ? 0
     : s.lonely + 1
   if (s.day % 30 === 29 && s.desk.model === 'ready') {
