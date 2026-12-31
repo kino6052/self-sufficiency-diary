@@ -93,6 +93,25 @@ The comparison runs the same household and weather twice until the morning of 1 
 
 ## Annual garden
 
+### Open rows on 20 sotok
+
+In **Notebook → New household → Garden plans · 2,000 m²**, choose 1 or 2 residents and **See year three**. Both plans use the equipment described below and one worker. The shop fills food gaps. The 80% goal applies to the food score over the last 365 days.
+
+| Residents | Beds including paths | Open rows | House and access | Free | Year-three food | Garden hours per year | Peak week |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 16 × 10 m² | 510 m² | 400 m² | 930 m² | 87% | 206.1 | 27.1 h |
+| 2 | 32 × 10 m² | 1,020 m² | 400 m² | 260 m² | 81% | 398.1 | 44.4 h |
+
+These are standard-budget Lublin-18 results. Seeds Lublin-17 through Lublin-21 gave 85–88% for one resident and 81–83% for two. Peak weeks reached 49.7 hours for two. Garden hours exclude other household work.
+
+Each resident gets 34 m² of potatoes, 391 m² of dry beans and 85 m² of sunflowers. Beans need the most land under the fixed menu below. Beds grow carrots and additional sunflower kernels. In custom setup the property size, house and access, bed footprint, bed limit, row area and section size can change. Open rows reserve space for planned beds first, up to 20 per resident, and shrink to fit.
+
+Work proceeds in sections of up to 50 m². Pay for seed and plant in spring. Hoe after three weeks. Weeds slow growth after five weeks. Harvest each section once within three weeks of maturity. Check **Beds & building** for overdue work. Only stored food that gets eaten contributes to the food score.
+
+These are game estimates for already workable ground. Each square metre can yield up to 2.2 kg potatoes, 250 g beans or 150 g kernels after 105, 100 or 125 days respectively. Rain replenishes a small moisture reserve. Dry or excessively hot or cold days cost growth. This simple model omits clearing sod, rotation and soil depletion in the open rows. It bundles processing into harvest time and assumes no separate trip to purchase seed. The results do not predict real harvests or nutritional adequacy.
+
+### Beds only
+
 The default household still has room for 12 beds. Household setup allows up to 120. Enable **Grow for a full year** for a planting plan that works back from a fixed menu. The plan assumes the standard nutrition targets even when the player edits them. It estimates the following amounts for 53 seven-portion batches for one adult. Bed estimates include 12% extra for losses, rounded up. The field simulation determines actual yields.
 
 | Crop | kg per batch | Annual kg | Estimated kg per bed | Beds |
@@ -106,7 +125,7 @@ Under **Pantry & work**, planning portions takes 15 minutes. It reserves actual 
 
 Drying requires the food store. The game assumes the store includes a dryer. It accepts homegrown carrots, potatoes and sunflower kernels once per lot portion. A batch takes 45 minutes of work, 1,200 Wh and 2 zł per kg, at most once a day. The 450-day shelf life is a game assumption. The simulation tracks fresh-weight equivalents and ignores processing losses. These rules do not establish safe storage times.
 
-**Large garden · one adult** uses village seed Lublin-18. It starts with space for 96 beds, loam, 192 compost batches, a 600 kg pantry, a 600 L tank, a 400 L pump using 800 Wh per run, an empty 24 kWh battery and 12 kWh of solar generation per dry day. The grid is disconnected. The time budget is 600 minutes per day and the dryer takes up to 8 kg per batch. Starting infrastructure has no acquisition cost in this on-land scenario.
+The **Full annual plan** in **Garden plans · 2,000 m²** uses village seed Lublin-18. It starts with space for 96 beds, loam, 192 compost batches, a 600 kg pantry, a 600 L tank, a 400 L pump using 800 Wh per run, an empty 24 kWh battery and 12 kWh of solar generation per dry day. The grid is disconnected. The time budget is 600 minutes per day and the dryer takes up to 8 kg per batch. Starting infrastructure has no acquisition cost in this on-land scenario.
 
 The household prepares 93 beds, earns planting money, builds the store and starts sowing the following spring. It staggers planting, waters dry beds and schedules drying on sunny days. The year-three shortcut replays 1,095 ordinary autopilot days. A full year of homegrown meals can still require purchased seed, equipment, paid work and bills. Subsequent harvests depend on fertility, weather, labour and storage.
 
@@ -231,7 +250,7 @@ New households default to protecting evenings. A high score is useful only if th
 
 The reader pauses optional upgrades for a need once local coverage reaches 95%. Optional projects also wait if fatigue or stress reaches 2, if fewer than five of the last seven evenings were quiet, or if the job would take the reserved evening time. When stress looks likely to rise, the reader can take a break before optional study. Ordinary food, water and heating actions still run. These rules apply to discretionary projects, not every chore. The threshold and evening reserve are configurable. Older saves retain their previous schedule.
 
-The large garden starts with a 60-bed limit and uses the shop for shortfalls. Select the full annual plan to replay the earlier 93-bed strategy. Both use the same menu and nutritional targets. The limit is an example chosen from trial runs, not a universal optimum or guaranteed level of coverage.
+The beds-only Protect evenings plan starts with a 60-bed limit and uses the shop for shortfalls. Select the full annual plan to replay the earlier 93-bed strategy. Both use the same menu and nutritional targets. The limit is an example chosen from trial runs, not a universal optimum or guaranteed level of coverage.
 
 On Lublin-18 with 1,900 zł, row tools, drip lines and the spinach rack, the two policies produced these simulated results.
 

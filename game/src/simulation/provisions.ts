@@ -32,7 +32,7 @@ export function portion(s: State, lots: State['food']) {
   }
   s.food = s.food.filter((f) => f.kg > 0)
   s.portions = portions
-  return 'I set aside seven portions from my beds. I’ll split the beans, roots and kernels across the week.'
+  return 'I set aside seven portions from my garden. I’ll split the beans, roots and kernels across the week.'
 }
 
 export function drying(s: State) {

@@ -1,0 +1,206 @@
+import { put, weather, type State } from './state.ts'
+
+// Game assumptions, per gross square metre including access between rows.
+const spec = {
+  potato: { days: 105, grams: 2200, seed: 1.1, plant: 4, lift: 5 },
+  bean: { days: 100, grams: 250, seed: 0.25, plant: 2, lift: 4 },
+  sunflower: { days: 125, grams: 150, seed: 0.12, plant: 2, lift: 4 },
+}
+type Kind = keyof typeof spec
+const kinds = Object.keys(spec) as Kind[]
+type Strip = {
+  crop: Kind
+  area: number
+  day: number
+  year: number
+  moisture: number
+  growth: number
+  tended: boolean
+}
+export function plotState() {
+  return {
+    strips: [] as Strip[],
+    year: 0,
+    sown: { potato: 0, bean: 0, sunflower: 0 },
+    harvest: { potato: 0, bean: 0, sunflower: 0 },
+    lost: 0,
+  }
+}
+export function land(s: State) {
+  const c = s.cfg
+  const beds = (c.ogorod ? c.plotLimit : s.beds.length) * c.bedM2
+  const available = c.propertyM2 - c.homeM2 - beds
+  const field = c.ogorod ? Math.min(available, c.rowsM2 * c.people) : 0
+  const potato = Math.floor(field / 15),
+    sunflower = Math.floor(field / 6)
+  return {
+    beds,
+    field,
+    remaining: available - field,
+    areas: { potato, sunflower, bean: field - potato - sunflower },
+  }
+}
+const age = (s: State, b: Strip) => s.day - b.day
+export function ready(s: State, b: Strip) {
+  return age(s, b) >= spec[b.crop].days
+}
+const due = (s: State, b: Strip) => !b.tended && age(s, b) >= 21 && !ready(s, b)
+function kg(b: Strip) {
+  const c = spec[b.crop]
+  return Math.floor((((b.area * c.grams) / 1000) * b.growth) / c.days)
+}
+export function growRows(s: State, rain: number, temp: number, events: string[]) {
+  const p = s.plot
+  p.strips = p.strips.filter((b) => {
+    if (ready(s, b)) {
+      if (age(s, b) < spec[b.crop].days + 21) return true
+      p.lost += kg(b)
+      events.push('I missed the ' + b.crop + ' harvest in the open rows.')
+      return false
+    }
+    b.moisture = Math.min(8, b.moisture + rain * 2)
+    if (b.moisture > 0 && temp > 5 && temp < 33) b.growth += !b.tended && age(s, b) >= 35 ? 0.55 : 1
+    b.moisture = Math.max(0, b.moisture - (temp > 24 ? 2 : 1))
+    if (age(s, b) + 1 === spec[b.crop].days)
+      events.push('Open rows · ' + b.crop + ' ready for harvest.')
+    return true
+  })
+}
+type Add = (
+  id: string,
+  label: string,
+  min: number,
+  work: () => string,
+  why?: string | false,
+  cost?: number,
+) => void
+export function plotActions(s: State, add: Add) {
+  const p = s.plot,
+    c = s.cfg,
+    w = weather(s),
+    areas = land(s).areas
+  for (const crop of kinds) {
+    const info = spec[crop]
+    const area = Math.min(c.rowBatch, areas[crop] - (p.year === w.year ? p.sown[crop] : 0))
+    if (w.window && area > 0) {
+      add(
+        'plot:sow:' + crop,
+        'Prepare and plant ' + area + ' m² of ' + crop,
+        10 + area * info.plant,
+        () => {
+          if (p.year !== w.year) {
+            p.year = w.year
+            p.sown = { potato: 0, bean: 0, sunflower: 0 }
+          }
+          p.sown[crop] += area
+          p.strips.push({
+            crop,
+            area,
+            year: w.year,
+            day: s.day,
+            moisture: 5,
+            growth: 0,
+            tended: false,
+          })
+          return (
+            'I planted ' + area + ' m² of ' + crop + ' in open ground. Rain will have to carry it.'
+          )
+        },
+        !c.shop && 'Need planting stock',
+        Math.ceil(area * info.seed),
+      )
+    }
+    const weed = p.strips.find((b) => b.crop === crop && due(s, b))
+    if (weed)
+      add('plot:hoe:' + crop, 'Hoe ' + weed.area + ' m² of ' + crop, 10 + weed.area, () => {
+        weed.tended = true
+        return 'I cleared weeds between the ' + crop + ' rows.'
+      })
+    const b = p.strips.find((x) => x.crop === crop && ready(s, x))
+    if (b)
+      add(
+        'plot:lift:' + crop,
+        'Harvest ' + kg(b) + ' kg of ' + crop,
+        10 + b.area * info.lift,
+        () => {
+          const harvest = kg(b)
+          const kept = put(
+            s,
+            crop,
+            harvest,
+            'home',
+            'rows-' + crop + '-' + s.day + '-' + s.totals.harvest,
+          )
+          s.totals.harvest += harvest
+          p.harvest[crop] += harvest
+          s.totals.spoiled += harvest - kept
+          p.strips.splice(p.strips.indexOf(b), 1)
+          return (
+            'Open rows · ' +
+            kept +
+            ' kg of ' +
+            crop +
+            ' stored. ' +
+            (harvest - kept) +
+            ' kg beyond capacity.'
+          )
+        },
+      )
+  }
+}
+export function tendRows(s: State, attempt: (id: string, why?: string) => boolean) {
+  const p = s.plot,
+    w = weather(s)
+  const ripe = p.strips.find((b) => ready(s, b))
+  if (ripe) attempt('plot:lift:' + ripe.crop, 'I brought in one section.')
+  const weed = p.strips.find((b) => due(s, b))
+  if (weed) attempt('plot:hoe:' + weed.crop)
+  if (!w.window) return
+  const areas = land(s).areas
+  // Spread planting over the spring window, leaving four catch-up days.
+  const sections = kinds.reduce((n, k) => n + Math.ceil(areas[k] / s.cfg.rowBatch), 0)
+  const elapsed = w.month === 3 ? w.day - 17 : 13 + w.day
+  const planted = kinds.reduce((n, k) => n + Math.ceil(p.sown[k] / s.cfg.rowBatch), 0)
+  if (
+    p.year === w.year &&
+    planted >= Math.ceil(((elapsed + 1) * sections) / (10 + s.cfg.plantingEnd))
+  )
+    return
+  const next = kinds.find((k) => (w.year === p.year ? p.sown[k] : 0) < areas[k])
+  if (next) attempt('plot:sow:' + next, 'I worked one section today.')
+}
+export function plotLines(s: State) {
+  const a = land(s),
+    p = s.plot
+  return [
+    s.cfg.propertyM2 +
+      ' m² · ' +
+      s.cfg.homeM2 +
+      ' for house and access · ' +
+      a.beds +
+      ' for beds and paths · ' +
+      a.remaining +
+      ' free',
+    'Open rows · ' +
+      a.field +
+      ' m² · ' +
+      a.areas.potato +
+      ' potatoes · ' +
+      a.areas.bean +
+      ' beans · ' +
+      a.areas.sunflower +
+      ' sunflowers',
+    'Growing or ready · ' +
+      p.strips.reduce((n, b) => n + b.area, 0) +
+      ' m² · ' +
+      p.strips.filter((b) => ready(s, b)).length +
+      ' sections ready · ' +
+      p.strips.filter((b) => due(s, b)).length +
+      ' need hoeing',
+    'Since arrival · ' +
+      kinds.map((k) => p.harvest[k] + ' kg ' + k).join(' · ') +
+      ' · ' +
+      p.lost +
+      ' kg left too long',
+  ]
+}

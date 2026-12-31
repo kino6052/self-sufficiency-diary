@@ -1,3 +1,4 @@
+import { growRows } from './ogorod.ts'
 import { closeMind } from './mind.ts'
 import { reviewPrompt } from './practicalSkills.ts'
 import { closeKit } from './gardenTech.ts'
@@ -93,6 +94,7 @@ export function close(s: State) {
     if (pay || w.bill)
       problems.push('Bills paid · ' + pay + ' zł. Still due · ' + s.arrears + ' zł.')
   }
+  if (c.ogorod) growRows(s, w.rain, w.temp, problems)
   grow(s, w, problems)
   if (s.mode === 'home') {
     closeField(s, w.rain)

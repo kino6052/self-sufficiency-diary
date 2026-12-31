@@ -1,3 +1,4 @@
+import { plotState } from './ogorod.ts'
 import { practicalJournal } from './practicalSkills.ts'
 import { courseState } from './seminars.ts'
 import { gardenKit } from './gardenTech.ts'
@@ -101,6 +102,12 @@ export const defaults = {
   rackPrice: 500,
   feedPrice: 20,
 
+  propertyM2: 2000,
+  homeM2: 400,
+  bedM2: 10,
+  ogorod: false,
+  rowsM2: 600,
+  rowBatch: 50,
   plotLimit: 12,
   markMin: 70,
   soil: 0,
@@ -240,6 +247,12 @@ export const labels: Record<keyof Config, string> = {
   rackPrice: 'Rack and lights · zł',
   feedPrice: 'Spinach seed and feed per cycle · zł',
   annualGarden: 'Grow for a full year',
+  propertyM2: 'Property · m²',
+  homeM2: 'House and access · m²',
+  bedM2: 'Bed with paths · m²',
+  ogorod: 'Open rows and up to 20 beds per person',
+  rowsM2: 'Open rows per person · m²',
+  rowBatch: 'Row section · m²',
   plotLimit: 'Bed expansion limit',
   markMin: 'Mark another bed · min',
   soil: 'Soil · 0 varied, 1 sand, 2 loam, 3 clay',
@@ -336,6 +349,9 @@ export function limits(k: keyof Config) {
       'weedMin',
       'heavyMin',
       'plotLimit',
+      'rowBatch',
+      'bedM2',
+      'propertyM2',
       'markMin',
       'frameBoards',
       'storeBoards',
@@ -492,6 +508,12 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
   }
   if (cfg.water > cfg.tank || cfg.charge > cfg.capacity || cfg.groceries > cfg.storage)
     throw Error('Starting supplies exceed capacity.')
+  const space = Math.floor((cfg.propertyM2 - cfg.homeM2) / cfg.bedM2)
+  if (space < cfg.bedCount) throw Error('Starting beds do not fit this property.')
+  if (cfg.ogorod) cfg.annualGarden = true
+  cfg.plotLimit = Math.min(cfg.plotLimit, space, cfg.ogorod ? 20 * cfg.people : 120)
+  if (cfg.ogorod && cfg.plotLimit < cfg.bedCount)
+    throw Error('Fewer planned beds than starting beds.')
   const start = Date.parse('2026-04-17T00:00:00Z')
   const beds = Array.from({ length: cfg.bedCount }, (_, i) => ({
     ...blank(),
@@ -533,6 +555,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     food,
     portions: 0,
     portionExpiry: Number.MAX_SAFE_INTEGER,
+    plot: plotState(),
     beds,
     selected: 0,
     seeds: { potato: 1, bean: 1, carrot: 1, tomato: 1, sunflower: 0 },

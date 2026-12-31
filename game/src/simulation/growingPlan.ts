@@ -1,3 +1,4 @@
+import { plotLines, tendRows } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { kitReport } from './gardenTech.ts'
 import { mealStock, drying, portions, ration } from './provisions.ts'
@@ -22,6 +23,10 @@ export const largeGarden: Settings = {
   dryBatch: 8,
 }
 export const balancedGarden: Settings = { ...largeGarden, restFirst: true, plotLimit: 60 }
+export const ogorodPlan: Settings = { ...balancedGarden, ogorod: true, plotLimit: 120 }
+export function compactGarden(people: number): Settings {
+  return { ...ogorodPlan, people, plotLimit: 16 * people, rowsM2: 510 }
+}
 // Planning estimates in kg per bed. The field model determines actual yields.
 const harvest = { bean: 2, sunflower: 3, carrot: 18, potato: 22 }
 type Staple = keyof typeof harvest
@@ -30,7 +35,9 @@ export function growingPlan(s: State) {
   const weeks = Math.ceil((365 * s.cfg.people) / portions)
   const rows = staples.map((crop) => {
     const kg = weeks * ration[crop]
-    const beds = Math.ceil((kg * 1.12) / harvest[crop])
+    const beds = s.cfg.ogorod
+      ? (crop === 'carrot' ? 8 : crop === 'sunflower' ? 12 : 0) * s.cfg.people
+      : Math.ceil((kg * 1.12) / harvest[crop])
     return { crop, kg, beds, planted: s.beds.filter((b) => b.crop === crop).length }
   })
   return { rows, total: rows.reduce((n, r) => n + r.beds, 0) }
@@ -41,6 +48,7 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
     w = weather(s),
     { rows, total } = growingPlan(s)
   const limit = Math.min(total, c.plotLimit)
+  if (c.ogorod) tendRows(s, attempt)
   const growing = s.beds.some((b) => b.crop)
   if (!s.shed) {
     if (s.order >= 0) attempt('door') || attempt('collect')
@@ -132,6 +140,13 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
 export function gardenReport(s: State) {
   const { rows, total } = growingPlan(s)
   const { weeks, missing } = mealStock(s)
+  if (s.cfg.ogorod)
+    return [
+      ...plotLines(s),
+      s.beds.length + ' of ' + s.cfg.plotLimit + ' beds marked for carrots and sunflower kernels.',
+      'Aim · 80% food coverage. Buy the shortfall.',
+      'Rain-fed rows · plant in spring, hoe after three weeks, harvest each section once.',
+    ]
   return [
     ...kitReport(s),
     ...(s.cfg.restFirst && s.cfg.plotLimit < total

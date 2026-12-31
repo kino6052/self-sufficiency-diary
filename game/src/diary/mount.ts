@@ -2,7 +2,7 @@ import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
 import { symptom, weeds } from '../simulation/fieldwork.ts'
-import { largeGarden, balancedGarden } from '../simulation/growingPlan.ts'
+import { largeGarden, balancedGarden, compactGarden } from '../simulation/growingPlan.ts'
 import { indexLines, improvements, pauseProjects } from '../simulation/independence.ts'
 import { reader } from './reader.ts'
 import { shipment } from '../simulation/supplies.ts'
@@ -236,14 +236,16 @@ export function mount({
       }
     })
     if (!practice) {
-      const trial = panel(box, 'Large garden · one adult')
+      const trial = panel(box, 'Garden plans · 2,000 m²')
       add(
         trial,
         'small',
-        'Separate diary · Lublin-18. Start with loam, compost, a 600 kg pantry, a large pump and off-grid solar. Allow up to 10 hours a day.',
+        'Separate diary · Lublin-18 · one worker. Start with loam, compost, a 600 kg pantry, a large pump and off-grid solar. Allow up to 10 hours a day.',
       )
       const pace = add(trial, 'select')
       pace.setAttribute('aria-label', 'Garden plan')
+      add(pace, 'option', 'Open rows · 1 resident · 16 beds')
+      add(pace, 'option', 'Open rows · 2 residents · 32 beds')
       add(pace, 'option', 'Protect evenings · up to 60 beds')
       add(pace, 'option', 'Full annual plan · 93 beds')
       const budget = add(trial, 'select')
@@ -254,9 +256,20 @@ export function mount({
         'Extra 1,500 zł · spend 1,200 on tools',
       ])
         add(budget, 'option', label)
+      function updateBudget() {
+        const rows = pace.selectedIndex < 2
+        if (rows && budget.selectedIndex === 2) budget.selectedIndex = 0
+        budget.options[2].disabled = rows
+      }
+      pace.onchange = updateBudget
+      updateBudget()
       function startGarden(days: number, smartGarden = false) {
         const diary = fresh('home', 'Lublin-18', {
-          ...(pace.selectedIndex ? largeGarden : balancedGarden),
+          ...(pace.selectedIndex < 2
+            ? compactGarden(pace.selectedIndex + 1)
+            : pace.selectedIndex === 2
+              ? balancedGarden
+              : largeGarden),
           smartGarden,
           ...(budget.selectedIndex ? { cash: 1900 } : {}),
         })

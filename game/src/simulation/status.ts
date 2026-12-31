@@ -1,3 +1,4 @@
+import { land, plotLines } from './ogorod.ts'
 import { mindLines } from './mind.ts'
 import { practiceProgress, reviewPrompt } from './practicalSkills.ts'
 import { kitReport } from './gardenTech.ts'
@@ -121,6 +122,7 @@ export function statusEntry(s: State, topic: string) {
       )
       break
     case 'land':
+      if (c.ogorod) lines.push(...plotLines(s))
       for (const [i, b] of s.beds.entries()) {
         lines.push(
           [
@@ -224,6 +226,16 @@ export function statusEntry(s: State, topic: string) {
       break
     }
     case 'balance': {
+      if (c.ogorod)
+        lines.push(
+          c.people +
+            (c.people === 1 ? ' resident' : ' residents') +
+            ' · ' +
+            land(s).field +
+            ' m² open rows · ' +
+            land(s).remaining +
+            ' m² free',
+        )
       const report = indexLines(s)
       lines.push(
         s.beds.length + ' beds · ' + (c.restFirst ? 'Protect evenings' : 'Full effort'),

@@ -24,7 +24,7 @@ Open **Notebook → Field guide → Gardening seminars**. Search by topic, such 
 
 Once you solve a case, try the task listed on its guide page. The next morning, check your notes or trust your first impression. Two successful reviews on separate workdays earn mastery. **Garden skills** compares time spent reviewing with minutes saved. [How practice works](game/SIMULATION.md#practical-skills).
 
-In **Large garden · one adult**, use **Starting investment** to compare keeping an extra 1,500 zł with buying a push seeder and wheel hoe from that same budget. See [the three-year comparison](game/SIMULATION.md#garden-seminars).
+In **Garden plans · 2,000 m²**, choose a beds-only plan and use **Starting investment** to compare keeping an extra 1,500 zł with buying a push seeder and wheel hoe from that same budget. See [the three-year comparison](game/SIMULATION.md#garden-seminars).
 
 ## When leaves droop
 
@@ -32,7 +32,7 @@ In **Large garden · one adult**, use **Starting investment** to compare keeping
 
 ## Grow a year of food
 
-Open **Notebook → New household → Large garden · one adult**. Choose **Protect evenings** (60 beds by default) or **Full annual plan** (93 beds). Read from arrival or replay to the third anniversary. The preset starts with substantial equipment and space. It uses the usual nutrition targets. **Write a status entry → A year of food** shows the bed estimates and what is missing for the next batch. See [the assumptions](game/SIMULATION.md#annual-garden).
+Open **Notebook → New household → Garden plans · 2,000 m²**. Choose **Open rows** for one or two residents. Each gets 16 beds and 510 m² of rain-fed rows. One worker does the gardening. For a beds-only comparison choose **Protect evenings** (60 beds) or **Full annual plan** (93 beds). Read from arrival or replay to the third anniversary. The preset starts with substantial equipment and space. It uses the usual nutrition targets. **Write a status entry → A year of food** shows the land split and harvest in the open-row plans, or bed estimates and missing ingredients in the beds-only plans. See [the assumptions](game/SIMULATION.md#annual-garden).
 
 Choose **Year three with garden tools** to compare the same property with drip irrigation and a lit vertical spinach rack. **Fieldwork and mistakes** counts time spent on both. [Garden tools](game/SIMULATION.md#garden-tools) explains what the comparison measures.
 

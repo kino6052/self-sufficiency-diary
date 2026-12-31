@@ -1,3 +1,4 @@
+import { ready } from './ogorod.ts'
 import { stock, weather, type State } from './state.ts'
 
 const responsibilities: [string, RegExp][] = [
@@ -5,7 +6,7 @@ const responsibilities: [string, RegExp][] = [
   ['heating', /^(wood|fuel|seal)$/],
   [
     'beds',
-    /^(clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
+    /^(plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
   ],
   ['spinach rack', /^tech:(tend|rack)$/],
   ['pantry', /^(dry|portion|preserve|jars|shop:|basket)/],
@@ -31,7 +32,8 @@ export function outlook(s: State) {
   if (s.promise === s.day || (s.drill && s.due <= s.day)) urgent.push('a promise due today')
   else if (s.promise > s.day || s.drill || s.near.due >= 0) open.push('a commitment')
   if (s.storeLeft || s.order >= 0) open.push('the unfinished store')
-  if (s.beds.some((b) => b.ready)) open.push('the harvest')
+  if (s.beds.some((b) => b.ready) || s.plot.strips.some((b) => ready(s, b)))
+    open.push('the harvest')
   if (
     s.beds.some(
       (b) => b.crop && !b.ready && ((!b.wet && !w.rain) || (c.fieldRisks && s.day >= b.weedDue)),
@@ -49,7 +51,11 @@ export function outlook(s: State) {
     .map(([name]) => name)
   const crowded = domains.length >= c.attentionLimit
   // No time off from daily checks can keep a small system on my mind, too.
-  const watching = s.tech.rack || s.beds.some((b) => b.crop && !b.ready) || (s.pump === 0 && c.well)
+  const watching =
+    s.plot.strips.length > 0 ||
+    s.tech.rack ||
+    s.beds.some((b) => b.crop && !b.ready) ||
+    (s.pump === 0 && c.well)
   const watchDays = watching && !rest ? m.watchDays + 1 : 0
   const alwaysOn = watchDays >= c.strainDays && !plan
   const burden = urgent.length * 2 + pending + ((crowded && !rest) || alwaysOn ? 2 : 0)

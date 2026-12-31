@@ -290,7 +290,7 @@ export function fieldReport(s: State) {
         f.minutes.length +
         ' days · ' +
         hrs(total) +
-        (s.tech.rack ? ' in the garden' : ' on the beds')
+        (s.tech.rack || s.cfg.ogorod ? ' in the garden' : ' on the beds')
       : 'No completed field days yet.',
     'Last 7 days · ' + hrs(rolling) + ' · peak week ' + hrs(peak),
     'Today · ' +

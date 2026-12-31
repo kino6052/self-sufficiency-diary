@@ -1,3 +1,4 @@
+import { plotActions } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
 import { courseActions } from './seminars.ts'
@@ -426,6 +427,10 @@ export function choices(s: State) {
         shop,
         c.rowPrice,
       )
+  }
+  if (c.ogorod && s.mode === 'home') {
+    group = 'Open rows'
+    plotActions(s, add)
   }
   group = 'Beds & harvest'
   const plots = [s.beds[s.selected], ...s.beds.filter((_, i) => i !== s.selected)]

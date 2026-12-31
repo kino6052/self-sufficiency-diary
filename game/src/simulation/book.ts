@@ -38,7 +38,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
         const line = reason + ' ' + s.last
         stories.push(line)
         if (
-          /^(try:|answer:|seminar:|tech:|keep:|lift:|plant:|expand$)/.test(id) ||
+          /^(plot:|try:|answer:|seminar:|tech:|keep:|lift:|plant:|expand$)/.test(id) ||
           (id === 'store:work' && s.shed)
         )
           milestoneAction = line
