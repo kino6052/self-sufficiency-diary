@@ -1,3 +1,4 @@
+import { closeFruit } from './orchard.ts'
 import { waterByGravity } from './gravity.ts'
 import { growRows } from './ogorod.ts'
 import { closeMind } from './mind.ts'
@@ -131,7 +132,16 @@ export function close(s: State, away = false) {
   s.coverage.local.water += Math.min(c.tank - s.water, collected)
   s.water = Math.min(c.tank, s.water + collected)
   recharge(s, w)
-  finishCoverage(s, fromGarden, localWater, localFire, w.heat, eaten, grown)
+  finishCoverage(
+    s,
+    fromGarden,
+    localWater,
+    localFire,
+    w.heat,
+    eaten,
+    grown,
+    c.orchard ? closeFruit(s, away, problems, w) : 0,
+  )
   s.fatigue = away ? Math.max(0, s.fatigue - 1) : tonight.tomorrow
   s.missed = away ? [] : tonight.missed
   s.health = Math.min(5, Math.max(0, s.health + (s.missed.length ? -s.missed.length : 1)))

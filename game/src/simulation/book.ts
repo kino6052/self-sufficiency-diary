@@ -1,3 +1,4 @@
+import { tendFruit } from './orchard.ts'
 import { outlook } from './mind.ts'
 import { applyReading, readingChoice, knows } from './backyard.ts'
 import { reviewWork } from './practicalSkills.ts'
@@ -38,7 +39,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
         const line = reason + ' ' + s.last
         stories.push(line)
         if (
-          /^(plot:|try:|answer:|seminar:|tech:|keep:|lift:|plant:|expand$)/.test(id) ||
+          /^(fruit:|plot:|try:|answer:|seminar:|tech:|keep:|lift:|plant:|expand$)/.test(id) ||
           (id === 'store:work' && s.shed)
         )
           milestoneAction = line
@@ -93,6 +94,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
   }
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
+  if (c.orchard) tendFruit(s, attempt)
   if (c.fieldRisks) tend(s, w.rain, attempt)
   if (
     (s.course.skills.includes(5) || (c.backyard && s.read.includes('shelter'))) &&

@@ -296,3 +296,15 @@ The optional gravity kit costs 320 zł and takes 90 minutes to fit. Its outlets 
 These adjustable game assumptions represent a low-pressure system with moisture-sensitive outlets. The simulation omits elevation, pressure variation, leaks and uneven flow. The kit cannot irrigate open rows.
 
 In a 14-day Lublin-18 trip starting on day 800, all 16 beds already had mulch. The comparison used the same paid work before both trips. Fitting and filling the kit reduced dry bed-days from 48 to 36. Four beds used 40 L and 120 L stayed in the reservoir. A dry bed-day means one growing bed had no moisture for one simulated day. Weeds and wilting still cost 80.5 growing days across beds in both runs.
+
+## Orchard
+
+Both open-row plans offer fruit as an option. The one-resident plan uses 32 m² and 130 zł. Two residents get a second tree for a total of 52 m² and 200 zł. Autopilot buys nursery stock in April or October if room and money remain after reserving funds for food and bills. Custom households can change names, areas, mature yields and prices.
+
+- Currants first ripen in July of the following year. Apples first ripen in September two calendar years after planting.
+- Prune in February or March. The game reduces unpruned yields by 30%. Study the fruit tree or berry seminar to save 15 minutes when planting the corresponding crop.
+- First harvests start at half the mature yield and reach full production two harvests later. Dry spells longer than five days from April to the harvest month reduce yields. The model assumes suitable pollination and survival through winter.
+- The household eats one 200 g serving per person per day from a separate fruit bowl. Picking takes time. Fruit left on plants at month end or left too long in the bowl counts as waste. There is no fruit preservation yet.
+- Only eaten fruit adds to nutrition. A serving contributes an illustrative 100 kcal and 1 g of protein. It does not replace a staple portion or count toward the vegetable target.
+
+With weekly pacing on Lublin-18, one resident ate 54 servings over three years and lost none. Year-three gardening took 173.1 hours compared with 168.5 without the orchard. Peak work stayed at 17.4 hours. Two residents ate 76 servings over three years and lost none. Over five years the respective households lost 12 and 24 servings as harvests increased. The game uses scenario estimates throughout.

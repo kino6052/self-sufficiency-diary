@@ -6,7 +6,7 @@ const responsibilities: [string, RegExp][] = [
   ['heating', /^(wood|fuel|seal)$/],
   [
     'beds',
-    /^(gravity:|plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
+    /^(fruit:|gravity:|plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
   ],
   ['spinach rack', /^tech:(tend|rack)$/],
   ['pantry', /^(dry|portion|preserve|jars|shop:|basket)/],
@@ -32,7 +32,12 @@ export function outlook(s: State) {
   if (s.promise === s.day || (s.drill && s.due <= s.day)) urgent.push('a promise due today')
   else if (s.promise > s.day || s.drill || s.near.due >= 0) open.push('a commitment')
   if (s.storeLeft || s.order >= 0) open.push('the unfinished store')
-  if (s.beds.some((b) => b.ready) || s.plot.strips.some((b) => ready(s, b)))
+  if (
+    s.fruit.apple.ripe ||
+    s.fruit.berry.ripe ||
+    s.beds.some((b) => b.ready) ||
+    s.plot.strips.some((b) => ready(s, b))
+  )
     open.push('the harvest')
   if (
     s.beds.some(

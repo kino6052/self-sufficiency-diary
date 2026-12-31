@@ -70,13 +70,14 @@ export function finishCoverage(
   neededHeat: number,
   eaten: Day['eaten'],
   grown: Day['eaten'],
+  fruit = 0,
 ) {
   const m = s.coverage
   const cash = s.totals.spent + s.totals.billed
   m.days.push({
     eaten,
-    localNutrition: nutrients(grown),
-    totalNutrition: nutrients(eaten),
+    localNutrition: nutrients(grown, fruit),
+    totalNutrition: nutrients(eaten, fruit),
     food,
     water,
     heat,

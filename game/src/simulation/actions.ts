@@ -1,5 +1,6 @@
+import { fruitActions } from './orchard.ts'
 import { gravityActions } from './gravity.ts'
-import { plotActions } from './ogorod.ts'
+import { land, plotActions } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
 import { courseActions } from './seminars.ts'
@@ -303,8 +304,17 @@ export function choices(s: State) {
       },
       !s.parts && 'Need a spare',
     )
+  if (c.orchard && s.mode === 'home') {
+    group = 'Orchard'
+    fruitActions(s, add)
+  }
   group = 'Soil & construction'
-  if (s.mode === 'home' && s.beds.length < c.plotLimit && !once('expand')) {
+  if (
+    s.mode === 'home' &&
+    s.beds.length < c.plotLimit &&
+    (c.ogorod || land(s).remaining >= c.bedM2) &&
+    !once('expand')
+  ) {
     add('expand', 'Mark out bed ' + (s.beds.length + 1), c.markMin, () => {
       s.beds.push({ ...blank(), ...ground(s.world.seed, c, s.beds.length) })
       return 'I marked out bed ' + s.beds.length + '. The soil still needs checking and clearing.'

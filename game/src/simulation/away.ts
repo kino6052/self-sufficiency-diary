@@ -19,6 +19,10 @@ export function tripPlan(s: State, days: number) {
   const risks: string[] = []
   if (due(s.promise) || due(s.due) || due(s.near.due)) risks.push('A promise or loan comes due.')
   if (s.intent && s.intent.due < s.day + days) risks.push('Planned · ' + s.intent.label)
+  if (s.fruit.apple.ripe + s.fruit.berry.ripe)
+    risks.push('Fruit waiting · ' + (s.fruit.apple.ripe + s.fruit.berry.ripe) + ' servings')
+  if (s.fruit.bowl && s.fruit.bowl.expires <= s.day + days)
+    risks.push('Fruit in the bowl will spoil.')
   if (harvest(s)) risks.push('Ready to harvest · ' + harvest(s))
   const soon =
     s.beds.filter((b) => b.crop && !b.ready && s.day + days - b.planted >= b.days).length +
@@ -56,6 +60,7 @@ export function firstJob(s: State) {
     s.arrears ? 'work' : '',
     'plot:lift:',
     'lift:',
+    'fruit:pick:',
     'field:probe',
     'field:look',
     s.gravity.litres < s.cfg.bedWater ? 'gravity:fill' : '',
@@ -99,6 +104,7 @@ export function trip(s: State, id: string) {
     before = { ...t },
     dry = s.field.dryDays,
     stalled = s.field.stalled,
+    fruitLoss = s.fruit.apple.lost + s.fruit.berry.lost,
     lost = s.plot.lost
   s.cash -= cost
   t.spent += cost
@@ -129,6 +135,15 @@ export function trip(s: State, id: string) {
       ...(s.field.dryDays > dry ? [s.field.dryDays - dry + ' dry days summed across beds.'] : []),
       ...(s.field.stalled > stalled
         ? [s.field.stalled - stalled + ' growing days lost across beds to weeds or wilting.']
+        : []),
+      ...(s.cfg.orchard
+        ? [
+            'Fruit · ' +
+              (s.fruit.apple.lost + s.fruit.berry.lost - fruitLoss) +
+              ' servings lost · ' +
+              (s.fruit.apple.ripe + s.fruit.berry.ripe) +
+              ' ready',
+          ]
         : []),
       ...(cold ? ['House unheated for ' + cold + ' cold nights.'] : []),
       ...(t.missed > before.missed ? ['Missed commitments · ' + (t.missed - before.missed)] : []),

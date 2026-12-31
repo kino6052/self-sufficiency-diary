@@ -1,3 +1,4 @@
+import { fruitLines } from './orchard.ts'
 import { gravityLine } from './gravity.ts'
 import { land, plotLines } from './ogorod.ts'
 import { mindLines } from './mind.ts'
@@ -23,6 +24,7 @@ export const reports = {
   equipment: 'Equipment & spares',
   neighbour: 'Next door',
   land: 'Beds & building',
+  orchard: 'Orchard and fruit bowl',
   world: 'Village & weather',
   meals: 'What I ate',
   education: 'Garden skills',
@@ -56,6 +58,9 @@ export function statusEntry(s: State, topic: string) {
   const balances = food + ' kg food · ' + s.water + ' L water · ' + s.fuel + ' fuel bundles'
   const lines: string[] = []
   switch (topic) {
+    case 'orchard':
+      lines.push(...fruitLines(s))
+      break
     case 'mind':
       lines.push(...(c.mentalLoad ? mindLines(s) : ['Mental load is off for this diary.']))
       break
@@ -216,6 +221,12 @@ export function statusEntry(s: State, topic: string) {
       lines.push(...gardenReport(s))
       break
     case 'meals': {
+      if (c.orchard)
+        lines.push(
+          'Fruit since planting · ' +
+            (s.fruit.apple.eaten + s.fruit.berry.eaten) +
+            ' servings eaten',
+        )
       const { eaten, line } = variety(s)
       const days = s.coverage.days.length
       if (!days) lines.push('I’ll record the first meal tonight.')
@@ -232,6 +243,14 @@ export function statusEntry(s: State, topic: string) {
       break
     }
     case 'balance': {
+      if (c.orchard)
+        lines.push(
+          'Fruit since planting · ' +
+            (s.fruit.apple.eaten + s.fruit.berry.eaten) +
+            ' servings eaten · ' +
+            (s.fruit.apple.lost + s.fruit.berry.lost) +
+            ' lost',
+        )
       if (c.ogorod)
         lines.push(
           c.people +

@@ -92,3 +92,7 @@ Under **Choose another task → Water & power**, buy locally or order a spare by
 Choose **Pause & take over → Plan a break or repeat chores**. Check a 7- or 14-day trip, prepare the property or leave. The diary shows what happened and suggests a first task on return. [Trip assumptions](game/SIMULATION.md#leaving-the-property)
 
 Under **Prepare before leaving**, study mulch or fit and fill a gravity tank. The [watering model](game/SIMULATION.md#watering-during-a-break) tracks connected beds, available water, filter clogging and dry days.
+
+## Grow fruit over several years
+
+In **Garden plans**, select open rows and check **Add apple tree and currant bushes**. The first harvest takes at least one winter. Use **Write a status entry → Orchard and fruit bowl** to check planting years, pruning, ripe servings and losses. [Orchard assumptions and results](game/SIMULATION.md#orchard)

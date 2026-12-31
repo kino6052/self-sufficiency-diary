@@ -8,8 +8,10 @@ function goals(c: State['cfg']) {
 const keys = ['energy', 'protein', 'fat', 'vegetables'] as const
 const empty = () => ({ energy: 0, protein: 0, fat: 0, vegetables: 0 })
 
-export function nutrients(meal: Record<Crop, number>) {
+export function nutrients(meal: Record<Crop, number>, fruit = 0) {
   const result = empty()
+  result.energy += fruit * 100
+  result.protein += fruit
   for (const crop of crops) {
     const kg = meal[crop]
     if (!kg) continue

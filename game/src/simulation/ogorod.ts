@@ -29,6 +29,8 @@ export function plotState() {
 export function land(s: State) {
   const c = s.cfg
   const beds = (c.ogorod ? c.plotLimit : s.beds.length) * c.bedM2
+  const orchard =
+    (s.fruit.apple.planted ? c.appleArea : 0) + (s.fruit.berry.planted ? c.berryArea : 0)
   const available = c.propertyM2 - c.homeM2 - beds
   const field = c.ogorod ? Math.min(available, c.rowsM2 * c.people) : 0
   const potato = Math.floor(field / 15),
@@ -36,7 +38,8 @@ export function land(s: State) {
   return {
     beds,
     field,
-    remaining: available - field,
+    orchard,
+    remaining: available - field - orchard,
     areas: { potato, sunflower, bean: field - potato - sunflower },
   }
 }
@@ -197,6 +200,7 @@ export function plotLines(s: State) {
       ' for house and access · ' +
       a.beds +
       ' for beds and paths · ' +
+      (a.orchard ? a.orchard + ' for fruit · ' : '') +
       a.remaining +
       ' free',
     'Open rows · ' +

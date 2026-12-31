@@ -1,3 +1,4 @@
+import { fruitPlan } from '../simulation/orchard.ts'
 import { gravityLine } from '../simulation/gravity.ts'
 import { tripLengths, tripPlan, firstJob } from '../simulation/away.ts'
 import { mindLines } from '../simulation/mind.ts'
@@ -263,8 +264,22 @@ export function mount({
       const paced = add(paceLabel, 'input')
       paced.type = 'checkbox'
       paced.checked = true
+      const fruitLabel = add(trial, 'label')
+      const fruitText = add(fruitLabel, 'span')
+      const orchard = add(fruitLabel, 'input')
+      orchard.type = 'checkbox'
       function updateBudget() {
         const rows = pace.selectedIndex < 2
+        const fruit = fruitPlan(pace.selectedIndex + 1)
+        fruitText.textContent =
+          'Add ' +
+          fruit.appleName +
+          ' and currant bushes · ' +
+          (fruit.appleArea + fruit.berryArea) +
+          ' m² · ' +
+          (fruit.appleCost + fruit.berryCost) +
+          ' zł'
+        fruitLabel.style.display = rows ? '' : 'none'
         paceLabel.style.display = rows ? '' : 'none'
         if (rows && budget.selectedIndex === 2) budget.selectedIndex = 0
         budget.options[2].disabled = rows
@@ -278,12 +293,14 @@ export function mount({
             : pace.selectedIndex === 2
               ? balancedGarden
               : largeGarden),
+          ...(pace.selectedIndex < 2 && orchard.checked ? fruitPlan(pace.selectedIndex + 1) : {}),
           gardenHours: pace.selectedIndex < 2 && paced.checked ? 20 : 0,
           smartGarden,
           ...(budget.selectedIndex ? { cash: 1900 } : {}),
         })
         diary.path = [
           'status:growing',
+          ...(diary.config.orchard ? ['status:orchard'] : []),
           ...(budget.selectedIndex === 2 ? ['tech:rows'] : []),
           ...Array(days).fill('book:goalDay'),
         ]
@@ -952,6 +969,7 @@ export function mount({
       for (const a of options) {
         if (
           a.id === 'field:weed' ||
+          a.id.startsWith('fruit:pick:') ||
           a.id.startsWith('gravity:') ||
           a.id.startsWith('mulch:') ||
           a.id.startsWith('lift:') ||
@@ -1015,7 +1033,8 @@ export function mount({
     if (!practice) {
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
-        if (topic !== 'mind' || c.mentalLoad) button(report, title, () => act('status:' + topic))
+        if ((topic !== 'orchard' || c.orchard) && (topic !== 'mind' || c.mentalLoad))
+          button(report, title, () => act('status:' + topic))
       const jars = panel(report, 'Rehearse preserving tomatoes')
       add(
         jars,
