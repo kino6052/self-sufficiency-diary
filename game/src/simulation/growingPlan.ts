@@ -1,3 +1,4 @@
+import { knows } from './backyard.ts'
 import { kitReport } from './gardenTech.ts'
 import { mealStock, drying, portions, ration } from './provisions.ts'
 import { weather, type State, type Settings } from './state.ts'
@@ -71,7 +72,7 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
       if (!next) break
       if (!s.seeds[next.crop] && !attempt('seed:' + next.crop)) break
       let rotated = false
-      if (s.course.skills.includes(6)) {
+      if (knows(s, 6)) {
         const same = (prev: string) =>
           prev === next.crop || (prev === 'tomato' && next.crop === 'potato')
         const current = s.beds[s.selected]
@@ -96,7 +97,17 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
     }
   }
   for (const [i, b] of s.beds.entries()) {
-    if (b.ready && s.left >= 135) attempt('lift:' + i, 'I brought in another crop.')
+    if (!b.ready || s.left < 135) continue
+    if (
+      c.backyard &&
+      s.read.includes('seedlog') &&
+      b.crop === 'bean' &&
+      !s.seeds.bean &&
+      s.beds.every((row) => row.crop || !row.cleared) &&
+      attempt('keep:' + i, 'I kept a labelled bean lot for next spring.')
+    )
+      continue
+    attempt('lift:' + i, 'I brought in another crop.')
   }
   if (s.shed && (!w.rain || !c.solar) && drying(s).kg)
     attempt('dry', 'I set aside time to protect the harvest.')

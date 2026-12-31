@@ -1,3 +1,4 @@
+import { knows } from './backyard.ts'
 import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
 import { courseActions } from './seminars.ts'
 import { kitActions } from './gardenTech.ts'
@@ -42,9 +43,9 @@ export function choices(s: State) {
     wh = 0,
     bed?: number,
   ) {
-    if (c.practicalSkills && s.mode === 'home' && s.course.skills.length) {
+    if (c.practicalSkills && s.mode === 'home' && (s.course.skills.length || s.read.length)) {
       const skill = skillFor(s, id)
-      if (skill && s.course.skills.includes(skill)) {
+      if (skill && knows(s, skill)) {
         const saved = practiceSaving(s, skill, min)
         min -= saved
         const job = work
@@ -345,7 +346,7 @@ export function choices(s: State) {
         },
         !s.compost && 'Need finished compost',
       )
-    if (b.crop && !b.ready && !b.mulch && s.course.skills.includes(3))
+    if (b.crop && !b.ready && !b.mulch && knows(s, 3))
       add(
         'mulch:' + i,
         label + 'mulch with finished compost',

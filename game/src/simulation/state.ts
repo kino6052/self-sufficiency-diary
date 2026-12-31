@@ -69,6 +69,7 @@ export const defaults = {
   weedMin: 12,
   patchChance: 6,
   annualGarden: false,
+  backyard: true,
   onlineGarden: true,
   practicalSkills: true,
   practiceDays: 2,
@@ -201,6 +202,7 @@ export const labels: Record<keyof Config, string> = {
   weedDays: 'Days between weeding',
   weedMin: 'Weeding · min per bed',
   patchChance: 'Wilting patch · daily % while growing',
+  backyard: 'Use The Self-Sufficient Backyard',
   onlineGarden: 'Study gardening online',
   practicalSkills: 'Practise garden skills',
   practiceDays: 'Reviewed workdays to master a task',
@@ -577,6 +579,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     }[],
     years: [] as { day: number; stats: ReturnType<typeof totals> }[],
     answers: [] as string[],
+    applied: [] as string[],
     read: [] as string[],
     estimate: null as null | {
       day: number

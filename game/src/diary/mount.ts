@@ -1,3 +1,4 @@
+import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
 import { symptom, weeds } from '../simulation/fieldwork.ts'
 import { largeGarden } from '../simulation/growingPlan.ts'
@@ -180,7 +181,7 @@ export function mount({
         cash: 'Income and prices',
         tank: 'Water and electricity',
         fuel: 'House and beds',
-        onlineGarden: 'Garden tools',
+        backyard: 'Garden tools',
         annualGarden: 'Annual plan',
         groceries: 'Pantry and time',
         rainChance: 'Weather and outages',
@@ -450,11 +451,25 @@ export function mount({
     search.placeholder = s.mode === 'home' ? 'Search lessons and seminars' : 'Search lessons'
     search.setAttribute('aria-label', 'Search lessons')
     const list = add(box, 'div')
-    const preferred = s.reference || (s.mode === 'home' ? 'priority' : scenarios[s.mode].lesson)
+    const home = s.mode === 'home'
+    const preferred = home
+      ? s.reference && !s.read.includes(s.reference)
+        ? s.reference
+        : readingChoice(s)?.id
+      : scenarios[s.mode].lesson
     function show() {
       list.replaceChildren()
-      const items = lessons.filter((l) =>
-        [l.title, l.need, l.system, l.intro, ...l.steps]
+      const items = (home ? bookLessons : lessons).filter((l) =>
+        [
+          l.title,
+          l.need,
+          l.system,
+          l.intro,
+          ...l.steps,
+          ...l.pages,
+          home ? notes[l.id]?.idea : '',
+          home ? notes[l.id]?.number : '',
+        ]
           .join(' ')
           .toLowerCase()
           .includes(search.value.toLowerCase()),
@@ -469,6 +484,21 @@ export function mount({
                 .includes(search.value.toLowerCase()),
             )
           : []
+      const book =
+        home && items.length
+          ? panel(
+              list,
+              'The Self-Sufficient Backyard · ' + s.read.length + '/' + bookLessons.length,
+            )
+          : null
+      if (book) {
+        book.open = true
+        add(
+          book,
+          'small',
+          'Offline study · 20 min per lesson. These are game exercises inspired by the book. Search by topic or page number.',
+        )
+      }
       if (matches.length) {
         const section = panel(list, 'Gardening seminars · ' + s.course.skills.length + '/15 solved')
         section.open = !!search.value
@@ -523,11 +553,23 @@ export function mount({
       if (!items.length && !matches.length) add(list, 'p', 'No matching notes.')
       for (const l of items) {
         const read = s.read.includes(l.id)
-        const page = panel(list, (read ? '✓ ' : '') + l.title)
+        const page = panel(book ?? list, (read ? '✓ ' : '') + l.title)
+        const link = home ? notes[l.id] : undefined
+        if (home && l.id === preferred && !read) add(page, 'small', 'Suggested for today')
+        if (link && link.idea !== l.intro)
+          add(page, 'small', 'p. ' + link.number + ' · ' + link.idea)
+        if (link && s.cfg.backyard && s.cfg.practicalSkills)
+          for (const skill of link.skills)
+            add(page, 'small', 'On the land · ' + practiceProgress(s, skill))
+        if (s.applied.includes(l.id)) add(page, 'small', 'Used on this property')
         add(page, 'p', l.intro)
         const ol = add(page, 'ol')
         for (const line of l.steps) add(ol, 'li', line)
-        add(page, 'small', 'The Self-Sufficient Backyard · pp. ' + l.pages.join(', '))
+        add(
+          page,
+          'small',
+          (home ? 'Related pages · ' : 'The Self-Sufficient Backyard · pp. ') + l.pages.join(', '),
+        )
         if (!read)
           button(page, 'Study this lesson', () => act('learn:' + l.id), '20 min').disabled =
             s.left < 20

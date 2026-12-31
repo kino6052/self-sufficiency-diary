@@ -1,3 +1,5 @@
+import { applyReading } from './backyard.ts'
+import { skillFor } from './practicalSkills.ts'
 import { preserveTrial } from './preserveTrial.ts'
 import { foodYear } from './foodYear.ts'
 import { indexLines } from './independence.ts'
@@ -34,7 +36,8 @@ function perform(s: State, a: Action) {
   s.today.push(a.id)
   const prior = s.cash + a.cost
   if (sameTask(s, a)) s.intent = null
-  const result = a.work()
+  const skill = s.cfg.backyard && s.mode === 'home' ? skillFor(s, a.id) : 0
+  const result = a.work() + (s.mode === 'home' ? applyReading(s, a.id, skill) : '')
   note(s, result, {
     kind: ['ask', 'advice'].includes(a.id) ? 'ai' : 'action',
     minutes: a.min,

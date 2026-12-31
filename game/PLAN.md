@@ -29,6 +29,10 @@ Start each increment with a failing scenario. End with a playable offline build 
 15. **Playable · fieldwork and assumptions** — Investigate wilting, test a guess, revisit the outcome and count time lost to wrong decisions. Track weed pressure and fatigue.
 16. **Next · adapting the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits.
 
+## Offline learning
+
+**Playable** — Use The Self-Sufficient Backyard as the first reference for new households. Connect a need to a page, a task and a later review. Keep online seminars available as a second route to the same skills.
+
 ## Tools worth testing
 
 - **Playable** — Compare movable drip lines and a vertical spinach rack with the same land and menu.

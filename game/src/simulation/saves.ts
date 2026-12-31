@@ -36,6 +36,7 @@ export function restore(save: Save, family: 'game' | 'practice' = 'game', start 
   const config =
     save.mode === 'home'
       ? {
+          backyard: false,
           practicalSkills: false,
           onlineGarden: false,
           fieldRisks: false,

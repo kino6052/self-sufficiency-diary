@@ -129,7 +129,7 @@ The large garden offers two runs of Lublin-18. The equipped option enables purch
 - The indoor spinach rack costs 500 zł and takes 150 minutes to assemble. Its staggered trays take six minutes, 2 L and 960 Wh per tended day. After 35 growing days, a tended rack supplies one cup per day across the household. A missed day loses one day of growth. Seed and feed cost 20 zł per 35 tended days after the starter pack. These are gameplay assumptions. The model assumes suitable room temperature and simplifies lighting, growth and losses.
 - One cup of raw spinach represents about 145 µg of vitamin K according to the [NIH food table](https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/). Only a side served with a meal counts. The rack cannot replace a staple portion or raise the four-target score. The diary tracks up to 365 days of sides separately. A perfect score leaves other dietary needs untested.
 
-With online gardening study switched off, in the third year on Lublin-18 the garden took 640.0 hours by hand and 527.8 hours equipped. Peak seven-day work fell from 55.2 to 45.4 hours. This counts direct garden actions including rack upkeep. Pumping, paid work and food processing are separate household tasks. Purchases and bills over that year rose from 3,847 to 4,153 zł. These results are specific to this seed and setup.
+With book and online gardening study switched off, in the third year on Lublin-18 the garden took 640.0 hours by hand and 527.8 hours equipped. Peak seven-day work fell from 55.2 to 45.4 hours. This counts direct garden actions including rack upkeep. Pumping, paid work and food processing are separate household tasks. Purchases and bills over that year rose from 3,847 to 4,153 zł. These results are specific to this seed and setup.
 
 ## Garden seminars
 
@@ -151,7 +151,7 @@ The pair costs 1,200 zł plus a shopping trip and 45 minutes of assembly. The pl
 
 ### Comparison on Lublin-18
 
-For this comparison, switch off practical skills. One adult starts with 1,900 zł, the large garden preset, drip lines and rack purchases enabled. Replay 1,095 goal days. The third run buys the row tools before the first day. All results are simulated.
+For this comparison, switch off practical skills and book study. One adult starts with 1,900 zł, the large garden preset, drip lines and rack purchases enabled. Replay 1,095 goal days. The third run buys the row tools before the first day. All results are simulated.
 
 | Choice | Total harvest over three years | Garden hours in year three | Peak week in year three |
 |---|---:|---:|---:|
@@ -187,4 +187,24 @@ After two successful reviews of work done on separate days, subsequent jobs take
 
 Watering, rotation, rack and soil observations use the state of the job. Other details, such as how tangled roots were, are seeded notebook exercises. Several lessons transfer a technique to another crop. The simulation still has no separate rose, orchard or berry harvest.
 
-With the same row tools, 1,900 zł and Lublin-18 seed as above, practice reduced third-year garden time from 496.6 to 450.2 hours and the peak week from 44.4 to 40.2 hours. Three-year harvest went from 1,049 to 1,050 kg. The reader mastered 11 tasks. Garden skills counts savings on all practised chores since arrival, including drying and construction. Fieldwork reports direct garden work and review time over the last 365 days. These totals cover different periods and activities.
+With book study switched off and the same row tools, 1,900 zł and Lublin-18 seed as above, practice reduced third-year garden time from 496.6 to 450.2 hours and the peak week from 44.4 to 40.2 hours. Three-year harvest went from 1,049 to 1,050 kg. The reader mastered 11 tasks. Garden skills counts savings on all practised chores since arrival, including drying and construction. Fieldwork reports direct garden work and review time over the last 365 days. These totals cover different periods and activities.
+
+## The Self-Sufficient Backyard
+
+The full game uses the 48 existing field guide lessons and six additional exercises on mulch, rotation, irrigation, cold frames, seedlings and transplanting. The original PDF stays outside the game and repository. References point to the supplied edition. The diary adapts the ideas to the simulated property. The AI, modern equipment, numeric thresholds, practice reviews and time savings are game design choices.
+
+Every third day the reader considers a 20-minute offline lesson, provided essentials are covered, fatigue is low and at least 50 minutes remain. A failed pump, wilt, harvest, covered crops and water needs can move a topic up the list. Read manually at any time with 20 minutes available. Old diaries replay with book automation disabled. New households can switch **Use The Self-Sufficient Backyard** off to reproduce the earlier rules.
+
+| Book pages | Example in the diary |
+|---|---|
+| 35, 52–53 | Check the pump service record. Leave room for rain when the household already has its reserve. |
+| 100, 128–129 | Inspect a wilting plant before guessing. Review moisture after hand watering. |
+| 108–110, 113–114 | Choose a different preceding crop where possible and use available compost for mulch. |
+| 119–125, 134 | Check trays and transplants. Lift covers when heat builds up. |
+| 175–176, 181 | Check reach from paths and practise building supports. |
+| 184–186 | Label a saved bean lot. The annual plan assumes suitable planting stock and charges one kilogram against harvest. |
+| 217, 219–220, 254 | Practise drying, lifting roots and starting compost. |
+
+All 15 practice tasks can start from the guide without downloading the online course. The two routes share progress. A completed related chore can mark a lesson once, including when the reader would have done that chore anyway. The count measures matches, not causation.
+
+Over three years on Lublin-18 with the same 1,900 zł budget, row tools, drip lines and rack, the book-only reader read 54 lessons, matched 17 to chores and mastered 12 tasks. The simulated harvest was 1,055 kg and the busiest week in year three took 40.2 hours. Adding the online course produced the same figures on this seed.

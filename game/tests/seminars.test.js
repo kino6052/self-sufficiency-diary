@@ -52,6 +52,7 @@ test('on Lublin-18 the same budget and seed produce more through field decisions
       cash: 1900,
       smartGarden: true,
       onlineGarden,
+      backyard: false,
     })
     save.path = [...(rows ? ['tech:rows'] : []), ...Array(1095).fill('book:goalDay')]
     return restore(save)

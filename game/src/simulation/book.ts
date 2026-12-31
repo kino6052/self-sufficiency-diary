@@ -1,3 +1,4 @@
+import { applyReading, readingChoice, knows } from './backyard.ts'
 import { reviewWork } from './practicalSkills.ts'
 import { eveningCourse } from './seminars.ts'
 import { tendKit } from './gardenTech.ts'
@@ -56,6 +57,17 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     attempt('givePart', n + ' needed help with a stopped pump.')
   if (s.near.due >= 0 && s.parts) attempt('repayPart', 'I had a spare again.')
   if (s.spareDue >= 0 && s.spareDue <= day && !s.parts) attempt('collectSpare')
+  if (
+    c.backyard &&
+    s.read.includes('water') &&
+    c.well &&
+    s.pump > 0 &&
+    s.pump < c.wear &&
+    s.pump <= c.serviceWarning &&
+    s.parts &&
+    s.left >= c.serviceMin + 60
+  )
+    attempt('maintain', 'I checked the pump record before the next draw.')
   if (c.well && !s.pump) {
     if (!s.diagnosed) attempt('inspect', 'The tap went quiet.')
     if (s.diagnosed && s.needsPart && !s.parts && s.spareDue < 0)
@@ -65,16 +77,29 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   if (s.near.due >= 0 && !s.parts && s.spareDue < 0)
     doFirst(['orderSpare', 'part'], 'I need to replace what I borrowed.')
   if (s.water < use + c.bedWater + c.wash) {
-    if (!attempt('pump') && s.water < use)
+    const waitForRain =
+      c.backyard &&
+      s.read.includes('barrel') &&
+      w.rain &&
+      s.water >= use + c.wash &&
+      s.water < c.tank
+    if (waitForRain) {
+      const source = applyReading(s, 'rain:wait', 0)
+      if (source)
+        stories.push('I left space for the rain. Tonight’s water is already in the tank.' + source)
+    } else if (!attempt('pump') && s.water < use)
       doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
   }
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
   if (c.fieldRisks) tend(s, w.rain, attempt)
-  if (s.course.skills.includes(5) && w.temp + 4 > 28) {
+  if (
+    (s.course.skills.includes(5) || (c.backyard && s.read.includes('shelter'))) &&
+    w.temp + 4 > 28
+  ) {
     const hot = s.beds.findIndex((b) => b.covered && b.crop && !b.ready)
     if (hot >= 0 && attempt('open:' + hot, 'The covered bed would get too hot.')) s.course.vented++
   }
-  if (s.course.skills.includes(3) && s.compost && w.temp >= 10 && s.left >= c.mulchMin + 120) {
+  if (knows(s, 3) && s.compost && w.temp >= 10 && s.left >= c.mulchMin + 120) {
     const bed = s.beds.findIndex(
       (b) =>
         b.crop &&
@@ -234,6 +259,21 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     reviewWork(s, attempt)
     eveningCourse(s, attempt)
   }
+  if (
+    c.backyard &&
+    s.day % 3 === 0 &&
+    s.left >= 50 &&
+    s.fatigue < 2 &&
+    stock(s) >= c.people &&
+    s.water >= use &&
+    s.fuel >= w.heat
+  ) {
+    const lesson = readingChoice(s)
+    if (lesson) {
+      apply(s, 'learn:' + lesson.id)
+      milestoneAction = s.last
+    }
+  }
   if (s.fatigue >= 2) attempt('film')
   else if (s.lonely >= 5) attempt('visit', 'I missed hearing a voice across the table.')
   else if (day % 4 === 2) attempt('read')
@@ -361,6 +401,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
     start = s.log.length,
     before = { ...s.totals },
     beds = s.beds.length,
+    reading = s.read.length,
     seasons = s.seasons.length
   const best = s.bestHomeDays
   const panel = s.panel
@@ -373,6 +414,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
     pivot = !!(
       s.day % 365 === 0 ||
       (s.bestHomeDays > best && [1, 7, 30, 90, 180, 365].includes(s.homeDays)) ||
+      s.read.length !== reading ||
       s.seasons.length !== seasons ||
       beds !== s.beds.length ||
       s.shed !== store ||

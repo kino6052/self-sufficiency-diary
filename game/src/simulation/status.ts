@@ -152,6 +152,14 @@ export function statusEntry(s: State, topic: string) {
       )
       break
     case 'education':
+      if (c.backyard)
+        lines.push(
+          'The Self-Sufficient Backyard · ' +
+            s.read.length +
+            ' lessons read · ' +
+            s.applied.length +
+            ' matched to chores',
+        )
       if (s.cfg.practicalSkills) {
         const p = s.practice
         const mastered = Object.values(p.passes).filter((n) => n >= c.practiceDays).length
@@ -166,7 +174,7 @@ export function statusEntry(s: State, topic: string) {
         )
         if (p.active)
           lines.push(reviewPrompt(s) || 'Tomorrow · ' + practiceProgress(s, p.active.id))
-        for (const id of s.course.skills)
+        for (const id of Object.keys(p.passes).map(Number))
           if (p.passes[id] && p.passes[id] < c.practiceDays) lines.push(practiceProgress(s, id))
         if (mastered) lines.push('See each task in the Field guide.')
       }

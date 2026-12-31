@@ -1,3 +1,4 @@
+import { knows } from './backyard.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import { retention } from './field.ts'
 import type { State } from './state.ts'
@@ -192,8 +193,7 @@ export function recordJob(s: State, id: number, saved: number, bed?: number) {
     if (prior) return ''
     return ' Practice saved ' + saved + ' min.'
   }
-  if (!id || p.active || !s.course.skills.includes(id) || (p.passes[id] ?? 0) >= s.cfg.practiceDays)
-    return ''
+  if (!id || p.active || !knows(s, id) || (p.passes[id] ?? 0) >= s.cfg.practiceDays) return ''
   const plot = bed === undefined ? undefined : s.beds[bed]
   let answer: number
   if (id === 5 && plot) answer = Number(plot.wet < retention(plot))

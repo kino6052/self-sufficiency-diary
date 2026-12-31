@@ -95,7 +95,10 @@ test('a long day of physical work leaves fatigue even with time still free', () 
 test('a diary page stops for the symptom and the reader can take over before guessing', () => {
   const save = fresh('home', 'Lublin-18')
   save.path = Array(20).fill('book:goalDay')
-  const page = step(restore(save), 'book:goal')
+  let page = restore(save)
+  // A new garden review may stop the reader before the symptom.
+  while (!page.field.issue && page.day < 27) page = step(page, 'book:goal')
+  assert.equal(page.day, 23)
   assert.ok(page.field.issue)
   assert.match(page.last, /hang low/)
   assert.equal(page.field.issue.tried, null)

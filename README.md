@@ -10,6 +10,10 @@ Use modern tools and knowledge to make a homestead manageable.
 
 Maximize the **self-sufficiency index**. Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).
 
+## Learn from The Self-Sufficient Backyard
+
+Open **Notebook → Field guide → The Self-Sufficient Backyard**. Search by topic or printed page number. Try **114** for mulching. The reader spends 20 minutes on a relevant lesson when the household can spare the time. The book works without internet or electricity. **Garden skills** shows how many lessons match work completed since reading. [How the book guides decisions](game/SIMULATION.md#the-self-sufficient-backyard).
+
 ## Learn online and practise offline
 
 Open **Notebook → Field guide → Gardening seminars**. Search by topic, such as “mulching” or “seedlings”. Download the course in the diary, study a case and choose a response under the newest entry. **Write a status entry → Garden skills** counts solved cases, retries and field applications. The game itself works offline.

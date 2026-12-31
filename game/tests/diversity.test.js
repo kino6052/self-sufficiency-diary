@@ -39,6 +39,7 @@ test('food rehearsal leaves today intact and yields two replayable years', () =>
     preserveSurplus: false,
     fieldRisks: false,
     onlineGarden: false,
+    backyard: false,
   })
   const s = restore(save)
   const report = step(s, 'foodYear:compare')

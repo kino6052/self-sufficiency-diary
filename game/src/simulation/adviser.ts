@@ -1,3 +1,4 @@
+import { notes } from './backyard.ts'
 import { fieldHint } from './fieldwork.ts'
 import { surplus } from './pantry.ts'
 import { shipment } from './supplies.ts'
@@ -92,5 +93,7 @@ export function advice(s: State) {
       ' May.'
   }
   const l = lessons.find((l) => l.id === id)!
+  if (s.mode === 'home' && s.cfg.backyard)
+    return { id, text: text + ' Backyard · p. ' + (notes[id]?.number ?? l.pages[0]) + '.' }
   return { id, text: text + ' Guide · p. ' + l.pages[0] + '.' }
 }
