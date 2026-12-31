@@ -70,7 +70,28 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
         .sort((a, b) => a.planted / a.beds - b.planted / b.beds)[0]
       if (!next) break
       if (!s.seeds[next.crop] && !attempt('seed:' + next.crop)) break
-      if (!attempt('plant:' + next.crop, 'I planted for the weekly menu.')) break
+      let rotated = false
+      if (s.course.skills.includes(6)) {
+        const same = (prev: string) =>
+          prev === next.crop || (prev === 'tomato' && next.crop === 'potato')
+        const current = s.beds[s.selected]
+        const first =
+          current.cleared && !current.crop ? current : s.beds.find((b) => b.cleared && !b.crop)
+        if (first && same(first.previous)) {
+          const other = s.beds.findIndex((b) => b.cleared && !b.crop && !same(b.previous))
+          if (other >= 0) rotated = attempt('select:' + other, 'I checked last year’s bed map.')
+        }
+      }
+      let seeded = false
+      if (next.crop === 'bean' && s.tech.rows && w.rain < 3) {
+        if (s.tech.checkedLot !== s.seedLots.bean) attempt('tech:test')
+        const before = s.tech.sown
+        if (s.tech.checkedLot === s.seedLots.bean)
+          attempt('tech:sow', 'I checked the spacing first.')
+        seeded = s.tech.sown > before
+      }
+      if (!seeded && !attempt('plant:' + next.crop, 'I planted for the weekly menu.')) break
+      if (rotated) s.course.rotated++
       next.planted++
     }
   }

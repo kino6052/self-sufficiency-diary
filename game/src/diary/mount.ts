@@ -21,6 +21,7 @@ import {
   type State,
 } from '../simulation/state.ts'
 import { actions, step, priority, review } from '../simulation/engine.ts'
+import { seminars } from '../simulation/seminars.ts'
 import { lessons } from '../simulation/school.ts'
 import { fresh as createSave, restore as replay, type Save } from '../simulation/saves.ts'
 import { landscape } from '../../../shared/world/map.ts'
@@ -178,7 +179,7 @@ export function mount({
         cash: 'Income and prices',
         tank: 'Water and electricity',
         fuel: 'House and beds',
-        smartGarden: 'Garden tools',
+        onlineGarden: 'Garden tools',
         annualGarden: 'Annual plan',
         groceries: 'Pantry and time',
         rainChance: 'Weather and outages',
@@ -238,10 +239,27 @@ export function mount({
         'small',
         'Separate diary · Lublin-18. Start with loam, compost, a 600 kg pantry, a large pump and off-grid solar. Allow up to 10 hours a day.',
       )
+      const budget = add(trial, 'select')
+      budget.setAttribute('aria-label', 'Starting investment')
+      for (const label of [
+        'Standard budget',
+        'Extra 1,500 zł · keep cash',
+        'Extra 1,500 zł · spend 1,200 on tools',
+      ])
+        add(budget, 'option', label)
       function startGarden(days: number, smartGarden = false) {
-        const diary = fresh('home', 'Lublin-18', { ...largeGarden, smartGarden })
-        diary.path = ['status:growing', ...Array(days).fill('book:goalDay')]
-        if (days) diary.path.push(smartGarden ? 'status:fieldwork' : 'status:meals')
+        const diary = fresh('home', 'Lublin-18', {
+          ...largeGarden,
+          smartGarden,
+          ...(budget.selectedIndex ? { cash: 1900 } : {}),
+        })
+        diary.path = [
+          'status:growing',
+          ...(budget.selectedIndex === 2 ? ['tech:rows'] : []),
+          ...Array(days).fill('book:goalDay'),
+        ]
+        if (days)
+          diary.path.push(smartGarden || budget.selectedIndex ? 'status:fieldwork' : 'status:meals')
         load(diary, !days)
       }
       button(trial, 'Read from the start', () => startGarden(0))
@@ -426,9 +444,9 @@ export function mount({
     }
   }
   function school() {
-    const box = panel(pages, 'Field guide · ' + s.read.length + ' read')
+    const box = panel(pages, 'Field guide · ' + (s.read.length + s.course.skills.length) + ' read')
     const search = add(box, 'input')
-    search.placeholder = 'Search 48 lessons'
+    search.placeholder = s.mode === 'home' ? 'Search lessons and seminars' : 'Search lessons'
     search.setAttribute('aria-label', 'Search lessons')
     const list = add(box, 'div')
     const preferred = s.reference || (s.mode === 'home' ? 'priority' : scenarios[s.mode].lesson)
@@ -441,7 +459,46 @@ export function mount({
           .includes(search.value.toLowerCase()),
       )
       items.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred))
-      if (!items.length) add(list, 'p', 'No matching notes.')
+      const matches =
+        s.mode === 'home'
+          ? seminars.filter((x) =>
+              [x.title, x.topic, x.idea, x.question, x.reason, ...x.choices]
+                .join(' ')
+                .toLowerCase()
+                .includes(search.value.toLowerCase()),
+            )
+          : []
+      if (matches.length) {
+        const section = panel(list, 'Gardening seminars · ' + s.course.skills.length + '/15 solved')
+        section.open = !!search.value
+        const options = actions(s)
+        function studyButton(p: HTMLElement, id: string) {
+          const a = options.find((a) => a.id === id)
+          if (a)
+            button(
+              p,
+              id.startsWith('seminar:') && id !== 'seminar:save'
+                ? 'Study and try the case'
+                : a.label,
+              () => act(id),
+              a.block || a.min + ' min · ' + a.wh + ' Wh',
+            ).disabled = !!a.block
+        }
+        studyButton(section, 'seminar:save')
+        for (const x of matches) {
+          const done = s.course.skills.includes(x.id)
+          const page = panel(section, (done ? '✓ ' : '') + x.id + ' · ' + x.title)
+          add(page, 'small', x.topic)
+          add(page, 'p', x.idea)
+          add(page, 'p', x.question)
+          if (done) add(page, 'p', x.choices[x.correct] + '. ' + x.reason)
+          else if (s.course.pending === x.id)
+            for (const a of options.filter((a) => a.id.startsWith('answer:')))
+              studyButton(page, a.id)
+          else if (s.course.saved && !s.course.pending) studyButton(page, 'seminar:' + x.id)
+        }
+      }
+      if (!items.length && !matches.length) add(list, 'p', 'No matching notes.')
       for (const l of items) {
         const read = s.read.includes(l.id)
         const page = panel(list, (read ? '✓ ' : '') + l.title)
@@ -751,6 +808,11 @@ export function mount({
         .filter(Boolean)
         .join(' · ')
       button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
+    }
+    const lessonCase = seminars.find((x) => x.id === s.course.pending)
+    if (lessonCase) {
+      add(choices, 'p', lessonCase.question)
+      for (const a of options.filter((a) => a.id.startsWith('answer:'))) action(choices, a)
     }
     const comparison = slot().path.at(-1)
     const paths = comparisons.get(comparison ?? '')

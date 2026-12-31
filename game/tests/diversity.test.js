@@ -35,7 +35,11 @@ test('one mixed trip charges household prices and requires room, shop and money'
   assert.throws(() => step(s, 'basket'))
 })
 test('food rehearsal leaves today intact and yields two replayable years', () => {
-  const save = fresh('home', 'Lublin-18', { preserveSurplus: false, fieldRisks: false })
+  const save = fresh('home', 'Lublin-18', {
+    preserveSurplus: false,
+    fieldRisks: false,
+    onlineGarden: false,
+  })
   const s = restore(save)
   const report = step(s, 'foodYear:compare')
   assert.match(report.last, /Local power · 61.6% vs 60.6%/)

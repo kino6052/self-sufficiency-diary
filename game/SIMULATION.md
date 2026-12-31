@@ -129,4 +129,34 @@ The large garden offers two runs of Lublin-18. The equipped option enables purch
 - The indoor spinach rack costs 500 zł and takes 150 minutes to assemble. Its staggered trays take six minutes, 2 L and 960 Wh per tended day. After 35 growing days, a tended rack supplies one cup per day across the household. A missed day loses one day of growth. Seed and feed cost 20 zł per 35 tended days after the starter pack. These are gameplay assumptions. The model assumes suitable room temperature and simplifies lighting, growth and losses.
 - One cup of raw spinach represents about 145 µg of vitamin K according to the [NIH food table](https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/). Only a side served with a meal counts. The rack cannot replace a staple portion or raise the four-target score. The diary tracks up to 365 days of sides separately. A perfect score leaves other dietary needs untested.
 
-In the third year on Lublin-18 the garden took 640.0 hours by hand and 527.8 hours equipped. Peak seven-day work fell from 55.2 to 45.4 hours. This counts direct garden actions including rack upkeep. Pumping, paid work and food processing are separate household tasks. Purchases and bills over that year rose from 3,847 to 4,153 zł. These results are specific to this seed and setup.
+With online gardening study switched off, in the third year on Lublin-18 the garden took 640.0 hours by hand and 527.8 hours equipped. Peak seven-day work fell from 55.2 to 45.4 hours. This counts direct garden actions including rack upkeep. Pumping, paid work and food processing are separate household tasks. Purchases and bills over that year rose from 3,847 to 4,153 zł. These results are specific to this seed and setup.
+
+## Garden seminars
+
+The guide adapts 15 Russian-language seminar handouts supplied by the project owner. The English cases summarise selected ideas. The Russian topic labels and file numbers support lookup. File 15 on berry bushes says seminar 16 inside. The guide omits advertising, medical claims, guaranteed yields and product recipes. The original Word documents stay outside the repository.
+
+A simulated internet connection and laptop power are needed to cache the course for 15 minutes of study time. Reading a saved case takes 20 minutes. Each attempt takes five more. Every step uses the configured laptop energy. The player can browse all cards freely. Only a solved case records a skill. The reader tries a case on a weekly evening with spare time, low fatigue and essential supplies. Older saves retain their original schedule unless the player starts the course manually.
+
+Three cases change field decisions. The remaining twelve teach concepts through questions and explanations. No case adds a percentage bonus to harvest.
+
+- **3 · Mulch.** One batch of finished compost and 15 minutes cover one bed. In this model the next weeding is seven days later and hot days lose one less moisture unit. A mulch layer lasts until harvest. This use of compost competes with soil improvement.
+- **5 · Shelter.** When the covered bed would exceed the game’s heat threshold, the reader spends ten minutes lifting a cover. A cooler day may make that choice costly.
+- **6 · Rotation.** The annual plan checks the preceding crop before planting. Where possible it selects another cleared bed to avoid repetition, including potatoes after tomatoes. It remembers one previous crop per bed. The ordinary growth calculation still decides the harvest.
+
+## Hand-powered row tools
+
+The [EarthWay seeder description](https://earthway.com/products/precision-garden-seeder) informs the plate choice and prepared seedbed requirement. [Illinois Extension on weeding](https://extension.illinois.edu/blogs/know-how-know-more/2015-05-21-my-tools-choice-weeding) describes wheel hoes for small weeds between rows. Prices, timings and jam probabilities are configurable game estimates. They have not been calibrated to a specific Polish supplier or measured plot.
+
+The pair costs 1,200 zł plus a shopping trip and 45 minutes of assembly. The player can test a seed lot for five minutes. An unchecked plate has a seeded 15% chance of jamming on the first strip. A failed pass costs time and leaves the beans available for another attempt. The hoe works between straight seeded bean rows on dry days with recent weeds. The work includes hand finishing. Heavy rain or saturated soil limits tool use. Both hand options remain available. The model assumes the tools last throughout the comparison and omits blade replacement and depreciation.
+
+### Comparison on Lublin-18
+
+One adult starts with 1,900 zł, the large garden preset, drip lines and rack purchases enabled. Replay 1,095 goal days. The third run buys the row tools before the first day. All results are simulated.
+
+| Choice | Total harvest over three years | Garden hours in year three | Peak week in year three |
+|---|---:|---:|---:|
+| Keep cash, skip course | 980 kg | 525.5 | 44.5 h |
+| Keep cash, study course | 1,049 kg | 525.8 | 44.4 h |
+| Buy row tools, study course | 1,049 kg | 496.6 | 44.4 h |
+
+The study run changed 31 planting sites and mulched 26 beds. Harvest includes produce that may later spoil. Garden time excludes study, pumping, paid work and processing. All three runs reached the four food targets in year three. Results depend on seed, weather, prior crops and equipment.

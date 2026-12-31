@@ -79,14 +79,37 @@ export function fieldHint(s: State) {
     : 'A limp leaf alone tells me little. I can feel the soil below the crust.'
 }
 
+function hoeBatch(s: State, due: ReturnType<typeof weeds>, rain: number) {
+  const c = s.cfg
+  const setup = s.today.includes('tech:hoe') ? 0 : c.hoeSetup
+  const limit = Math.min(6, Math.max(0, Math.floor((s.left - setup) / c.hoeMin)))
+  const beds = rain
+    ? []
+    : due
+        .filter((b) => b.row && b.wet < b.texture + 1 + b.organic && s.day - b.weedDue <= 2)
+        .slice(0, limit)
+  return { beds, min: setup + c.hoeMin * beds.length }
+}
+
 export function fieldActions(
   s: State,
+  rain: number,
   add: (id: string, label: string, min: number, work: Action['work'], why?: string | false) => void,
 ) {
   const f = s.field,
     i = f.issue,
     c = s.cfg
   const due = weeds(s)
+  if (s.tech.rows && due.length) {
+    const { beds, min } = hoeBatch(s, due, rain)
+    if (beds.length)
+      add('tech:hoe', 'Wheel hoe and hand finish · ' + beds.length + ' beds', min, () => {
+        for (const b of beds) b.weedDue = s.day + c.weedDays
+        f.weedMinutes += min
+        s.tech.hoed += beds.length
+        return 'I pushed the blade between the rows and pulled weeds beside the stems by hand.'
+      })
+  }
   if (due.length) {
     const count = Math.min(due.length, 6, Math.max(1, Math.floor(s.left / c.weedMin)))
     add('field:weed', 'Weed ' + count + ' of ' + due.length + ' due', count * c.weedMin, () => {
@@ -146,7 +169,7 @@ export function fieldActions(
   }
 }
 
-export function tend(s: State, attempt: (id: string, reason?: string) => boolean) {
+export function tend(s: State, rain: number, attempt: (id: string, reason?: string) => boolean) {
   const f = s.field,
     i = f.issue
   if (i && !i.tried) {
@@ -172,8 +195,19 @@ export function tend(s: State, attempt: (id: string, reason?: string) => boolean
         attempt('field:' + remedy, 'I followed the evidence.')
     }
   }
-  if (weeds(s).length && s.left >= s.cfg.weedMin + 30)
-    attempt('field:weed', 'I went down the rows.')
+  const due = weeds(s)
+  if (s.tech.rows && due.length) {
+    const { beds, min } = hoeBatch(s, due, rain)
+    if (
+      beds.length &&
+      beds[0] === due[0] &&
+      min < beds.length * s.cfg.weedMin &&
+      s.left >= min + 30 &&
+      attempt('tech:hoe', 'The weeds were still small.')
+    )
+      return
+  }
+  if (due.length && s.left >= s.cfg.weedMin + 30) attempt('field:weed', 'I went down the rows.')
 }
 
 export function growthBlocked(s: State, index: number) {

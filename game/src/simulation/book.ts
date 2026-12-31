@@ -1,3 +1,4 @@
+import { eveningCourse } from './seminars.ts'
 import { tendKit } from './gardenTech.ts'
 import { tend } from './fieldwork.ts'
 import { workGarden } from './growingPlan.ts'
@@ -32,7 +33,10 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       if (reason) {
         const line = reason + ' ' + s.last
         stories.push(line)
-        if (/^(tech:|keep:|lift:|plant:|expand$)/.test(id) || (id === 'store:work' && s.shed))
+        if (
+          /^(answer:|seminar:|tech:|keep:|lift:|plant:|expand$)/.test(id) ||
+          (id === 'store:work' && s.shed)
+        )
           milestoneAction = line
       }
       return true
@@ -64,7 +68,24 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
   }
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
-  if (c.fieldRisks) tend(s, attempt)
+  if (c.fieldRisks) tend(s, w.rain, attempt)
+  if (s.course.skills.includes(5) && w.temp + 4 > 28) {
+    const hot = s.beds.findIndex((b) => b.covered && b.crop && !b.ready)
+    if (hot >= 0 && attempt('open:' + hot, 'The covered bed would get too hot.')) s.course.vented++
+  }
+  if (s.course.skills.includes(3) && s.compost && w.temp >= 10 && s.left >= c.mulchMin + 120) {
+    const bed = s.beds.findIndex(
+      (b) =>
+        b.crop &&
+        !b.ready &&
+        !b.mulch &&
+        b.organic >= 1 &&
+        s.day < b.weedDue &&
+        s.day - b.planted >= 7 &&
+        s.day - b.planted < b.days / 2,
+    )
+    if (bed >= 0) attempt('mulch:' + bed, 'I tried the mulch lesson.')
+  }
   const ready = s.beds.findIndex((b) => b.ready)
   if (s.mode === 'home' && (c.smartGarden || s.tech.rack)) tendKit(s, attempt)
   if (c.annualGarden) workGarden(s, attempt)
@@ -208,6 +229,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       ],
       'I saved a little time to learn.',
     )
+  if (s.water >= use && stock(s) >= c.people && s.fuel >= w.heat) eveningCourse(s, attempt)
   if (s.fatigue >= 2) attempt('film')
   else if (s.lonely >= 5) attempt('visit', 'I missed hearing a voice across the table.')
   else if (day % 4 === 2) attempt('read')

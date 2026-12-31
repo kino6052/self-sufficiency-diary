@@ -8,6 +8,8 @@ export function ground(seed: string, c: Config, i: number) {
   const roll = stream(seed, 'soil/' + i)
   const texture = c.soil || 1 + roll(3)
   return {
+    mulch: false,
+    row: false,
     weedDue: 0,
     texture,
     fertility: 55 + roll(26),
@@ -43,6 +45,8 @@ export function finishCrop(b: Bed) {
   b.previous = b.crop ?? ''
   b.fertility = Math.max(25, b.fertility - (b.crop === 'bean' ? 3 : 12))
   b.organic = Math.max(0, b.organic - 1)
+  b.mulch = false
+  b.row = false
   b.crop = null
   b.cleared = false
   b.ready = false
@@ -61,7 +65,8 @@ export function grow(s: State, w: ReturnType<typeof weather>, events: string[]) 
     b.drained += excess
     const heat = w.temp + (b.covered ? 4 : 0)
     const wet = Math.min(incoming, cap)
-    b.wet = Math.max(0, wet - (heat >= 23 ? 2 : 1))
+    const evaporation = heat >= 23 ? 2 : 1
+    b.wet = Math.max(0, wet - evaporation + (b.mulch && heat >= 23 ? 1 : 0))
     if (!b.crop) continue
     const name = 'Bed ' + (i + 1) + ' · ' + b.crop
     if (b.ready) {

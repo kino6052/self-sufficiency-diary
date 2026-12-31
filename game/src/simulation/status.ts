@@ -19,6 +19,7 @@ export const reports = {
   land: 'Beds & building',
   world: 'Village & weather',
   meals: 'What I ate',
+  education: 'Garden skills',
   fieldwork: 'Fieldwork and mistakes',
   growing: 'A year of food',
   progress: 'Self-sufficiency so far',
@@ -149,9 +150,25 @@ export function statusEntry(s: State, topic: string) {
         ...commitments,
       )
       break
+    case 'education':
+      lines.push(
+        s.course.saved
+          ? '15 handouts saved offline'
+          : 'Download the gardening course under Study & AI.',
+        s.course.skills.length + ' cases solved · ' + s.course.errors + ' retries',
+        'Since arrival · ' +
+          s.course.mulched +
+          ' mulched beds · ' +
+          s.course.rotated +
+          ' planting sites changed · ' +
+          s.course.vented +
+          ' covers lifted for heat',
+      )
+      break
     case 'fieldwork':
       lines.push(...fieldReport(s))
-      if (s.tech.rack || s.tech.runs >= 0) lines.push(...indexLines(s).slice(1, 2), ...kitReport(s))
+      if (s.tech.rows || s.tech.rack || s.tech.runs >= 0)
+        lines.push(...indexLines(s).slice(1, 2), ...kitReport(s))
       break
     case 'growing':
       lines.push(...gardenReport(s))

@@ -10,6 +10,12 @@ Use modern tools and knowledge to make a homestead manageable.
 
 Maximize the **self-sufficiency index**. Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).
 
+## Learn online and practise offline
+
+Open **Notebook → Field guide → Gardening seminars**. Search in English or Russian. Download the course in the diary, study a case and choose a response under the newest entry. **Write a status entry → Garden skills** counts solved cases, retries and field applications. The game itself works offline.
+
+In **Large garden · one adult**, use **Starting investment** to compare keeping an extra 1,500 zł with buying a push seeder and wheel hoe from that same budget. See [the three-year comparison](game/SIMULATION.md#garden-seminars).
+
 ## When leaves droop
 
 **Pause & take over → Look closer** lets you inspect the patch or try a fix. Check the next morning’s entry. **Write a status entry → Fieldwork and mistakes** shows labour, peak weeks and failed attempts. [Field assumptions](game/SIMULATION.md#fieldwork-and-mistakes) are configurable for new households.

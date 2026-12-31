@@ -20,7 +20,7 @@ function perform(s: State, a: Action) {
   const t = s.totals
   if (
     s.mode === 'home' &&
-    (/^(soil:|amend:|plant:|lift:|keep:|tech:|field:)/.test(a.id) ||
+    (/^(soil:|amend:|plant:|lift:|keep:|mulch:|tech:|field:)/.test(a.id) ||
       ['expand', 'clear', 'compost', 'irrigate'].includes(a.id))
   )
     s.field.today += a.min

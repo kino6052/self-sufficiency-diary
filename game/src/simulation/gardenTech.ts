@@ -4,6 +4,12 @@ import { cashReserve } from './variety.ts'
 
 export function gardenKit() {
   return {
+    rows: false,
+    checkedLot: '',
+    jam: false,
+    skips: 0,
+    sown: 0,
+    hoed: 0,
     runs: -1,
     rack: false,
     growth: 0,
@@ -159,6 +165,17 @@ export function kitReport(s: State, foodOnly = false) {
   const t = s.tech,
     c = s.cfg
   return [
+    ...(!foodOnly && t.rows
+      ? [
+          'Since arrival · ' +
+            t.sown +
+            ' bean beds sown by seeder · ' +
+            t.skips +
+            ' jams · ' +
+            t.hoed +
+            ' beds wheel-hoed',
+        ]
+      : []),
     ...(!foodOnly && t.runs >= 0
       ? [
           'Drip lines · ' +

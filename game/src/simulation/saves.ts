@@ -35,7 +35,13 @@ export function restore(save: Save, family: 'game' | 'practice' = 'game', start 
   // Keep past fieldwork, shopping and storage decisions reproducible.
   const config =
     save.mode === 'home'
-      ? { fieldRisks: false, weeklyMeals: false, preserveSurplus: false, ...save.config }
+      ? {
+          onlineGarden: false,
+          fieldRisks: false,
+          weeklyMeals: false,
+          preserveSurplus: false,
+          ...save.config,
+        }
       : save.config
   const initial = start(save.mode, save.seed, config)
   if (save.mode === 'home' && save.config.weeklyMeals === undefined) initial.useWeeklyBasket = false

@@ -1,3 +1,4 @@
+import { courseActions } from './seminars.ts'
 import { kitActions } from './gardenTech.ts'
 import { fieldActions } from './fieldwork.ts'
 import { mealStock, portion, drying } from './provisions.ts'
@@ -5,7 +6,7 @@ import { preserve, surplus } from './pantry.ts'
 import { basket } from './variety.ts'
 import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
-import { ground, sample, finishCrop, yieldKg } from './field.ts'
+import { retention, ground, sample, finishCrop, yieldKg } from './field.ts'
 import { advice } from './adviser.ts'
 import { crops, foods } from './crops.ts'
 import { course, record, study, studyChoices, channel } from '../../../shared/learning/desk.ts'
@@ -330,6 +331,29 @@ export function choices(s: State) {
         },
         !s.compost && 'Need finished compost',
       )
+    if (b.crop && !b.ready && !b.mulch && s.course.skills.includes(3))
+      add(
+        'mulch:' + i,
+        label + 'mulch with finished compost',
+        c.mulchMin,
+        () => {
+          s.compost--
+          b.mulch = true
+          b.weedDue += c.mulchDays
+          s.course.mulched++
+          return label + 'I covered the soil with one batch. Less water will evaporate on hot days.'
+        },
+        !s.compost
+          ? 'Need a batch of compost'
+          : s.day >= b.weedDue
+            ? 'Weed first'
+            : w.temp < 10
+              ? 'Wait for warmer weather'
+              : '',
+        0,
+        0,
+        i,
+      )
     if (!b.framed)
       add(
         'frame:' + i,
@@ -370,11 +394,23 @@ export function choices(s: State) {
   }
   if (s.mode === 'home' && c.fieldRisks) {
     group = 'Field checks'
-    fieldActions(s, add)
+    fieldActions(s, w.rain, add)
   }
   if (s.mode === 'home') {
     group = 'Garden tools'
     kitActions(s, add)
+    if (!s.tech.rows)
+      add(
+        'tech:rows',
+        'Buy and assemble a bean seeder and wheel hoe',
+        w.trip + c.rowFit,
+        () => {
+          s.tech.rows = true
+          return 'I bought two push tools. I’ll test the plate against each seed lot and leave space between rows.'
+        },
+        shop,
+        c.rowPrice,
+      )
   }
   group = 'Beds & harvest'
   const plots = [s.beds[s.selected], ...s.beds.filter((_, i) => i !== s.selected)]
@@ -397,32 +433,80 @@ export function choices(s: State) {
   const ready = plots.find((b) => !b.crop && b.cleared)
   if (ready)
     for (const crop of crops) {
+      const block = !w.window
+        ? '17 Apr – ' + c.plantingEnd + ' May'
+        : !s.seeds[crop]
+          ? 'No seed lot'
+          : ''
+      const index = s.beds.indexOf(ready)
+      const plant = (row = false) => {
+        t.planted++
+        const lot = s.seedLots[crop]
+        s.seeds[crop]--
+        Object.assign(ready, {
+          crop,
+          lot,
+          weedDue: s.day + c.weedDays,
+          planted: s.day,
+          wet: Math.max(ready.wet, 1),
+          days: Math.max(
+            1,
+            c.cropDays + { potato: 0, bean: -12, carrot: 5, tomato: 15, sunflower: 20 }[crop],
+          ),
+        })
+        ready.row = row
+        return 'Planted ' + crop + ' from lot ' + lot + '. I’ll check moisture tomorrow.'
+      }
       add(
         'plant:' + crop,
-        'Plant ' + crop + ' · bed ' + (s.beds.indexOf(ready) + 1),
+        'Plant ' + crop + ' · bed ' + (index + 1),
         40,
-        () => {
-          t.planted++
-          const lot = s.seedLots[crop]
-          s.seeds[crop]--
-          Object.assign(ready, {
-            crop,
-            lot,
-            weedDue: s.day + c.weedDays,
-            planted: s.day,
-            wet: Math.max(ready.wet, 1),
-            days: Math.max(
-              1,
-              c.cropDays + { potato: 0, bean: -12, carrot: 5, tomato: 15, sunflower: 20 }[crop],
-            ),
-          })
-          return 'Planted ' + crop + ' from lot ' + lot + '. I’ll check moisture tomorrow.'
-        },
-        !w.window ? '17 Apr – ' + c.plantingEnd + ' May' : !s.seeds[crop] ? 'No seed lot' : '',
+        () => plant(),
+        block,
         0,
         0,
-        s.beds.indexOf(ready),
+        index,
       )
+      if (s.mode === 'home' && crop === 'bean' && s.tech.rows) {
+        const r = s.tech,
+          lot = s.seedLots.bean
+        const checked = r.checkedLot === lot
+        if (!checked && s.seeds.bean)
+          add(
+            'tech:test',
+            r.jam ? 'Clear jam and test bean plate' : 'Check bean spacing over a tray',
+            c.testMin,
+            () => {
+              r.checkedLot = lot
+              r.jam = false
+              return 'I matched the plate to this lot. The beans now drop one at a time.'
+            },
+          )
+        add(
+          'tech:sow',
+          'Push seeder · bean rows · bed ' + (index + 1) + (checked ? '' : ' · unchecked'),
+          c.sowMin,
+          () => {
+            if (
+              !checked &&
+              stream(s.world.seed, 'seeder/' + lot + '/' + r.sown)(100) < c.skipChance
+            ) {
+              r.skips++
+              r.jam = true
+              return 'No beans dropped on the first strip. I tipped them back into the bag. I need to check the plate.'
+            }
+            r.sown++
+            plant(true)
+            return 'I sowed straight bean rows with room for the wheel hoe.'
+          },
+          block ||
+            (r.jam && 'Clear the jam first') ||
+            ((w.rain >= 3 || ready.wet >= retention(ready)) && 'Seedbed too wet'),
+          0,
+          0,
+          index,
+        )
+      }
       if (!s.seeds[crop])
         add(
           'seed:' + crop,
@@ -884,6 +968,7 @@ export function choices(s: State) {
       return 'I let the work wait for a chapter.'
     })
   group = 'Study & AI'
+  if (s.mode === 'home') courseActions(s, w.signal, add)
   const access = { network: w.signal, power: w.grid || s.charge >= c.laptopWh }
   if (!once('advice'))
     add(
