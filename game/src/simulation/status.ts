@@ -15,6 +15,7 @@ import { date, stock, weather, type State } from './state.ts'
 
 export const reports = {
   overview: 'Whole property',
+  balance: 'Is the work worth it?',
   mind: 'What’s on my mind',
   house: 'Home & supplies',
   equipment: 'Equipment & spares',
@@ -222,7 +223,49 @@ export function statusEntry(s: State, topic: string) {
         )
       break
     }
+    case 'balance': {
+      const report = indexLines(s)
+      lines.push(
+        s.beds.length + ' beds · ' + (c.restFirst ? 'Protect evenings' : 'Full effort'),
+        ...report.slice(0, 2),
+        ...fieldReport(s).slice(0, 2),
+      )
+      if (s.day) lines.push(report.at(-1)!)
+      lines.push(
+        'Since arrival · ' +
+          Math.round(t.work / 60) +
+          ' h working · ' +
+          Math.round(t.leisure / 60) +
+          ' h of leisure',
+      )
+      if (c.mentalLoad)
+        lines.push(
+          s.mind.quietDays +
+            ' quiet evenings out of ' +
+            s.day +
+            ' · ' +
+            s.mind.highDays +
+            ' high-stress days',
+        )
+      lines.push(
+        t.short + ' kg food short · ' + t.thirst + ' L water short · ' + t.cold + ' cold nights',
+      )
+      break
+    }
     case 'progress':
+      if (c.restFirst) {
+        lines.push(
+          'Since arrival · ' +
+            Math.round(t.leisure / 60) +
+            ' h of leisure · ' +
+            Math.round(t.unplanned / 60) +
+            ' h unplanned',
+        )
+        if (c.mentalLoad)
+          lines.push(
+            s.mind.quietDays + ' quiet evenings · ' + s.mind.highDays + ' high-stress days',
+          )
+      }
       lines.push(
         ...indexLines(s),
         'Days fed entirely from my beds · ' + s.homeDays + ' in a row, best ' + s.bestHomeDays,

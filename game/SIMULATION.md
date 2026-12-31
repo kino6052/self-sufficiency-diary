@@ -224,3 +224,25 @@ Two pressure points raise stress by one and four raise it by two. Even with litt
 At stress 3 or higher the reader postpones optional study and new improvement projects, and tries to leave time for a break. Essential chores and the annual food plan continue. The suggested manual action can also be a novel when urgent concerns are clear. The health line previews what happens if the player ends the day now.
 
 Settings control whether to track mental load, the number of responsibilities, the free minutes and the number of busy evenings. Existing saves without these settings replay with mental load off. In a three-year Lublin-18 run with the row tools, rack and drip lines, 893 of 1,095 evenings were quiet and seven days reached high stress.
+
+## Protecting evenings
+
+New households default to protecting evenings. A high score is useful only if the household can sustain the work. The index still measures local supply. It gives no extra points for resting. Use **Is the work worth it?** to compare the outcomes together.
+
+The reader pauses optional upgrades for a need once local coverage reaches 95%. Optional projects also wait if fatigue or stress reaches 2, if fewer than five of the last seven evenings were quiet, or if the job would take the reserved evening time. When stress looks likely to rise, the reader can take a break before optional study. Ordinary food, water and heating actions still run. These rules apply to discretionary projects, not every chore. The threshold and evening reserve are configurable. Older saves retain their previous schedule.
+
+The large garden starts with a 60-bed limit and uses the shop for shortfalls. Select the full annual plan to replay the earlier 93-bed strategy. Both use the same menu and nutritional targets. The limit is an example chosen from trial runs, not a universal optimum or guaranteed level of coverage.
+
+On Lublin-18 with 1,900 zł, row tools, drip lines and the spinach rack, the two policies produced these simulated results.
+
+| Measure | Full plan | Protect evenings |
+|---|---:|---:|
+| Year-three local food coverage | 100% | 95% |
+| Year-three garden hours | 450.3 | 308.5 |
+| Peak week in year three | 40.2 h | 30.1 h |
+| Year-three purchases and bills | 4,207 zł | 3,079 zł |
+| Quiet evenings over three years | 893 | 1,071 |
+| High-stress days over three years | 7 | 0 |
+| Recorded leisure over three years | 153 h | 250 h |
+
+Both the plot limit and the reading policy change in this comparison. Recorded leisure includes films and novels. Unscheduled minutes and time with neighbours are separate.

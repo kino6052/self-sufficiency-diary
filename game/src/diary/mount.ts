@@ -2,8 +2,8 @@ import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
 import { symptom, weeds } from '../simulation/fieldwork.ts'
-import { largeGarden } from '../simulation/growingPlan.ts'
-import { indexLines, improvements } from '../simulation/independence.ts'
+import { largeGarden, balancedGarden } from '../simulation/growingPlan.ts'
+import { indexLines, improvements, pauseProjects } from '../simulation/independence.ts'
 import { reader } from './reader.ts'
 import { shipment } from '../simulation/supplies.ts'
 import { debugFields } from '../simulation/debug.ts'
@@ -242,6 +242,10 @@ export function mount({
         'small',
         'Separate diary · Lublin-18. Start with loam, compost, a 600 kg pantry, a large pump and off-grid solar. Allow up to 10 hours a day.',
       )
+      const pace = add(trial, 'select')
+      pace.setAttribute('aria-label', 'Garden plan')
+      add(pace, 'option', 'Protect evenings · up to 60 beds')
+      add(pace, 'option', 'Full annual plan · 93 beds')
       const budget = add(trial, 'select')
       budget.setAttribute('aria-label', 'Starting investment')
       for (const label of [
@@ -252,7 +256,7 @@ export function mount({
         add(budget, 'option', label)
       function startGarden(days: number, smartGarden = false) {
         const diary = fresh('home', 'Lublin-18', {
-          ...largeGarden,
+          ...(pace.selectedIndex ? largeGarden : balancedGarden),
           smartGarden,
           ...(budget.selectedIndex ? { cash: 1900 } : {}),
         })
@@ -261,8 +265,7 @@ export function mount({
           ...(budget.selectedIndex === 2 ? ['tech:rows'] : []),
           ...Array(days).fill('book:goalDay'),
         ]
-        if (days)
-          diary.path.push(smartGarden || budget.selectedIndex ? 'status:fieldwork' : 'status:meals')
+        if (days) diary.path.push('status:balance')
         load(diary, !days)
       }
       button(trial, 'Read from the start', () => startGarden(0))
@@ -789,13 +792,20 @@ export function mount({
       progress.className = 'condition'
       for (const line of detail) add(progress, 'small', line)
       const suggestion = improvements(s, w.window).find((item) =>
-        actions(s).some((a) => a.id === item.id && !a.block),
+        actions(s).some(
+          (a) => a.id === item.id && !a.block && (!c.restFirst || a.min + c.quietMin <= s.left),
+        ),
       )
       if (suggestion) add(progress, 'small', suggestion.why)
+      else if (pauseProjects(s)) add(progress, 'small', pauseProjects(s))
       add(
         progress,
         'small',
-        'Goal · 100. Average the unrounded percentages supplied here over the last 365 completed days, or since arrival.',
+        c.restFirst
+          ? 'Optional upgrades can wait at ' +
+              c.enoughPercent +
+              '% per need. Food, water, heat and time off come first.'
+          : 'Average local supply over up to 365 days.',
       )
       add(
         progress,

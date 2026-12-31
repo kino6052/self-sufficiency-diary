@@ -5,6 +5,7 @@ import { weather, type State, type Settings } from './state.ts'
 import { cashReserve } from './variety.ts'
 
 export const largeGarden: Settings = {
+  restFirst: false,
   annualGarden: true,
   plotLimit: 96,
   minutes: 600,
@@ -20,6 +21,7 @@ export const largeGarden: Settings = {
   charge: 0,
   dryBatch: 8,
 }
+export const balancedGarden: Settings = { ...largeGarden, restFirst: true, plotLimit: 60 }
 // Planning estimates in kg per bed. The field model determines actual yields.
 const harvest = { bean: 2, sunflower: 3, carrot: 18, potato: 22 }
 type Staple = keyof typeof harvest
@@ -132,6 +134,15 @@ export function gardenReport(s: State) {
   const { weeks, missing } = mealStock(s)
   return [
     ...kitReport(s),
+    ...(s.cfg.restFirst && s.cfg.plotLimit < total
+      ? [
+          'I’ll limit the garden to ' +
+            s.cfg.plotLimit +
+            (s.cfg.shop
+              ? ' beds and buy the shortfall.'
+              : ' beds. I need a backup for any shortfall.'),
+        ]
+      : []),
     'For one year · ' +
       total +
       ' beds estimated, ' +
@@ -139,7 +150,7 @@ export function gardenReport(s: State) {
       ' marked, ' +
       s.cfg.plotLimit +
       ' allowed',
-    ...rows.map((r) => r.crop + ' · ' + r.kg + ' kg target · ' + r.beds + ' beds'),
+    ...rows.map((r) => r.crop + ' · ' + r.kg + ' kg for a full year · ' + r.beds + ' beds'),
     'Assumes 12% extra for losses. Yields depend on soil and weather.',
     'On hand · ' + (s.portions + weeks * portions) + ' portions before further spoilage',
     'Per batch · 3 kg carrots, 2 kg beans, 1 kg potatoes and 1 kg kernels.',

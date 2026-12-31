@@ -8,7 +8,7 @@ Use modern tools and knowledge to make a homestead manageable.
 
 ## Goal
 
-Maximize the **self-sufficiency index**. Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).
+Meet essential needs while leaving time and attention for life outside the property. Use **Write a status entry → Is the work worth it?** to weigh independence against labour, spending, shortages and stress. [Compare both garden plans](game/SIMULATION.md#protecting-evenings). Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).
 
 ## Can I switch off?
 
@@ -32,7 +32,7 @@ In **Large garden · one adult**, use **Starting investment** to compare keeping
 
 ## Grow a year of food
 
-Open **Notebook → New household → Large garden · one adult**. Read from arrival or replay to the third anniversary. The preset starts with substantial equipment and space. It uses the usual nutrition targets. **Write a status entry → A year of food** shows the bed estimates and what is missing for the next batch. See [the assumptions](game/SIMULATION.md#annual-garden).
+Open **Notebook → New household → Large garden · one adult**. Choose **Protect evenings** (60 beds by default) or **Full annual plan** (93 beds). Read from arrival or replay to the third anniversary. The preset starts with substantial equipment and space. It uses the usual nutrition targets. **Write a status entry → A year of food** shows the bed estimates and what is missing for the next batch. See [the assumptions](game/SIMULATION.md#annual-garden).
 
 Choose **Year three with garden tools** to compare the same property with drip irrigation and a lit vertical spinach rack. **Fieldwork and mistakes** counts time spent on both. [Garden tools](game/SIMULATION.md#garden-tools) explains what the comparison measures.
 

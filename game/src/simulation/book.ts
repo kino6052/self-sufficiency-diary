@@ -8,7 +8,7 @@ import { workGarden } from './growingPlan.ts'
 import { mealLine } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
 import { cashReserve, variety } from './variety.ts'
-import { improvements, indexLines } from './independence.ts'
+import { improvements, indexLines, pauseProjects, independence } from './independence.ts'
 import { choices } from './actions.ts'
 import { sameTask } from './plans.ts'
 import { date, note, stock, weather, type State } from './state.ts'
@@ -214,6 +214,10 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   if (
     !overloaded &&
     !c.annualGarden &&
+    (!c.restFirst ||
+      (!pauseProjects(s) &&
+        s.left >= c.markMin + c.quietMin &&
+        (independence(s).shares.food ?? 0) * 100 < c.enoughPercent)) &&
     w.month >= 7 &&
     w.month <= 9 &&
     s.totals.harvest > 0 &&
@@ -237,20 +241,23 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   ) {
     for (const project of improvements(s, w.window)) {
       const a = choices(s).find((x) => x.id === project.id)
-      if (a && a.min + 30 <= s.left && attempt(a.id, project.why)) {
+      if (a && a.min + (c.restFirst ? c.quietMin : 30) <= s.left && attempt(a.id, project.why)) {
         milestoneAction = stories.at(-1)
         break
       }
     }
   }
-  if (overloaded) {
+  const evening = c.restFirst && c.mentalLoad ? outlook(s) : null
+  const unwind =
+    overloaded || !!(evening && !evening.quiet && !evening.urgent.length && evening.tomorrow >= 1)
+  if (unwind) {
     const view = outlook(s)
     if (view.open.length && !view.plan && s.left >= 55)
       attempt('think', 'I wrote down one thing for tomorrow.')
     if (!view.rest)
       doFirst(['read', 'film', 'visit'], 'I needed a little time away from the property.')
   }
-  if (!overloaded && (s.day % 7 === 1 || s.day === 0))
+  if (!unwind && (s.day % 7 === 1 || s.day === 0))
     doFirst(
       [
         'study:syllabus',
@@ -266,12 +273,12 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       ],
       'I saved a little time to learn.',
     )
-  if (!overloaded && s.water >= use && stock(s) >= c.people && s.fuel >= w.heat) {
+  if (!unwind && s.water >= use && stock(s) >= c.people && s.fuel >= w.heat) {
     reviewWork(s, attempt)
     eveningCourse(s, attempt)
   }
   if (
-    !overloaded &&
+    !unwind &&
     c.backyard &&
     s.day % 3 === 0 &&
     s.left >= 50 &&
@@ -286,7 +293,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       milestoneAction = s.last
     }
   }
-  if (!overloaded) {
+  if (!unwind) {
     if (s.fatigue >= 2) attempt('film')
     else if (s.lonely >= 5) attempt('visit', 'I missed hearing a voice across the table.')
     else if (day % 4 === 2) attempt('read')

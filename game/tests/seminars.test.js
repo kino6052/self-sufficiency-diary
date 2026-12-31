@@ -38,7 +38,8 @@ test('mulch takes material and time and protects a growing bed', () => {
   assert.throws(() => step(b, 'mulch:0'))
 })
 test('autopilot learns over spare evenings and saves replay without free skill credit', () => {
-  const s = run(start(), Array(120).fill('book:goalDay'))
+  // A protected evening may push a weekly lesson back.
+  const s = run(start(), Array(150).fill('book:goalDay'))
   assert.equal(s.course.skills.length, 15)
   assert.equal(s.course.saved, true)
   assert.ok(s.totals.study >= 390)

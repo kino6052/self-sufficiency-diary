@@ -137,9 +137,21 @@ export function indexLines(s: State) {
   ]
 }
 
+export function pauseProjects(s: State) {
+  if (!s.cfg.restFirst) return ''
+  if (s.left < s.cfg.quietMin || s.fatigue >= 2) return 'I’ll leave the rest of today free.'
+  const week = s.mind.evenings.slice(-7)
+  if (
+    s.cfg.mentalLoad &&
+    (s.mind.stress >= 2 || (week.length === 7 && week.filter(Boolean).length < 5))
+  )
+    return 'I need a few quiet evenings before adding another job.'
+  return ''
+}
 // Rank feasible improvements by the uncovered share of each need. The
 // caller applies the ordinary action checks again before spending anything.
 export function improvements(s: State, windowOpen: boolean) {
+  if (pauseProjects(s)) return []
   const { shares } = independence(s)
   // Keep the old priority order while replaying older diaries.
   if (!s.useWeeklyBasket && s.coverage.days.length)
@@ -150,6 +162,7 @@ export function improvements(s: State, windowOpen: boolean) {
   function offer(key: Category, id: string, why: string) {
     const share = shares[key]
     if (share === null || share >= 1 - 1e-9) return
+    if (c.restFirst && share * 100 >= c.enoughPercent) return
     candidates.push({ id, why, gap: 1 - share })
   }
   const reserve = cashReserve(s)
