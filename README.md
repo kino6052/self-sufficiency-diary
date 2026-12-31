@@ -14,6 +14,8 @@ Maximize the **self-sufficiency index**. Tap the score under the latest entry to
 
 Open **Notebook → Field guide → Gardening seminars**. Search by topic, such as “mulching” or “seedlings”. Download the course in the diary, study a case and choose a response under the newest entry. **Write a status entry → Garden skills** counts solved cases, retries and field applications. The game itself works offline.
 
+Once you solve a case, try the task listed on its guide page. The next morning, check your notes or trust your first impression. Two successful reviews on separate workdays earn mastery. **Garden skills** compares time spent reviewing with minutes saved. [How practice works](game/SIMULATION.md#practical-skills).
+
 In **Large garden · one adult**, use **Starting investment** to compare keeping an extra 1,500 zł with buying a push seeder and wheel hoe from that same budget. See [the three-year comparison](game/SIMULATION.md#garden-seminars).
 
 ## When leaves droop

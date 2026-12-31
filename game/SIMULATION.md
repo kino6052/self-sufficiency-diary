@@ -135,9 +135,9 @@ With online gardening study switched off, in the third year on Lublin-18 the gar
 
 The guide adapts 15 Russian-language seminar handouts supplied by the project owner. The English cases summarise selected ideas. English topic labels support search. The original file numbers link each case to its handout. File 15 on berry bushes says seminar 16 inside. The guide omits advertising, medical claims, guaranteed yields and product recipes. The original Word documents stay outside the repository.
 
-A simulated internet connection and laptop power are needed to cache the course for 15 minutes of study time. Reading a saved case takes 20 minutes. Each attempt takes five more. Every step uses the configured laptop energy. The player can browse all cards freely. Only a solved case records a skill. The reader tries a case on a weekly evening with spare time, low fatigue and essential supplies. Older saves retain their original schedule unless the player starts the course manually.
+A simulated internet connection and laptop power are needed to cache the course for 15 minutes of study time. Reading a saved case takes 20 minutes. Each attempt takes five more. Every step uses the configured laptop energy. The player can browse all cards freely. Solving a case unlocks practice. The reader tries a case on a weekly evening with spare time, low fatigue and essential supplies. Older saves retain their original schedule unless the player starts the course manually.
 
-Three cases change field decisions. The remaining twelve teach concepts through questions and explanations. No case adds a percentage bonus to harvest.
+Three cases change the reader’s field decisions immediately. All fifteen also lead to practical tasks. Harvest still depends on field conditions.
 
 - **3 · Mulch.** One batch of finished compost and 15 minutes cover one bed. In this model the next weeding is seven days later and hot days lose one less moisture unit. A mulch layer lasts until harvest. This use of compost competes with soil improvement.
 - **5 · Shelter.** When the covered bed would exceed the game’s heat threshold, the reader spends ten minutes lifting a cover. A cooler day may make that choice costly.
@@ -151,7 +151,7 @@ The pair costs 1,200 zł plus a shopping trip and 45 minutes of assembly. The pl
 
 ### Comparison on Lublin-18
 
-One adult starts with 1,900 zł, the large garden preset, drip lines and rack purchases enabled. Replay 1,095 goal days. The third run buys the row tools before the first day. All results are simulated.
+For this comparison, switch off practical skills. One adult starts with 1,900 zł, the large garden preset, drip lines and rack purchases enabled. Replay 1,095 goal days. The third run buys the row tools before the first day. All results are simulated.
 
 | Choice | Total harvest over three years | Garden hours in year three | Peak week in year three |
 |---|---:|---:|---:|
@@ -160,3 +160,31 @@ One adult starts with 1,900 zł, the large garden preset, drip lines and rack pu
 | Buy row tools, study course | 1,049 kg | 496.6 | 44.4 h |
 
 The study run changed 31 planting sites and mulched 26 beds. Harvest includes produce that may later spoil. Garden time excludes study, pumping, paid work and processing. All three runs reached the four food targets in year three. Results depend on seed, weather, prior crops and equipment.
+
+## Practical skills
+
+After a solved seminar, the first eligible job opens a field note. One note stays open until reviewed. The next morning you can check it for five minutes or make a decision from memory. Each decision takes ten minutes. A mistake reveals the clue and leaves the review open. The reader tries a first impression and learns to inspect after a mistake. Reviews wait when the household lacks supplies or the reader is tired.
+
+After two successful reviews of work done on separate days, subsequent jobs take 15% less active time, rounded to whole minutes with a one-minute minimum for tasks that take time. These are adjustable game assumptions. The same material, energy and growth requirements still apply. New households enable practice by default. Diaries saved before this feature keep the previous rules when replayed.
+
+| Seminar | Task to practise |
+|---|---|
+| 1 · Natural gardening | Spread compost |
+| 2 · Soil and compost | Start a compost batch |
+| 3 · Weeds and mulch | Mulch a planted bed |
+| 4 · Green manure | Clear old cover from a bed |
+| 5 · Shelter and irrigation | Water by hand |
+| 6 · Rotation | Sow beans by hand |
+| 7 · Rose garden layout | Mark out a bed with room for access |
+| 8 · Seedlings | Tend the lit spinach rack |
+| 9 · Tomato supports | Build a frame |
+| 10 · Peppers and aubergines | Handle tomato planting stock |
+| 11 · Onions and garlic | Load a drying batch |
+| 12 · Strawberry runners | Weed by hand |
+| 13 · Potatoes | Plant potatoes |
+| 14 · Fruit tree roots | Lift carrots or potatoes |
+| 15 · Berry sites | Check soil texture |
+
+Watering, rotation, rack and soil observations use the state of the job. Other details, such as how tangled roots were, are seeded notebook exercises. Several lessons transfer a technique to another crop. The simulation still has no separate rose, orchard or berry harvest.
+
+With the same row tools, 1,900 zł and Lublin-18 seed as above, practice reduced third-year garden time from 496.6 to 450.2 hours and the peak week from 44.4 to 40.2 hours. Three-year harvest went from 1,049 to 1,050 kg. The reader mastered 11 tasks. Garden skills counts savings on all practised chores since arrival, including drying and construction. Fieldwork reports direct garden work and review time over the last 365 days. These totals cover different periods and activities.

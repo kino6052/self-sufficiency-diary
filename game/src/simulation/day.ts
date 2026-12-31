@@ -1,3 +1,4 @@
+import { reviewPrompt } from './practicalSkills.ts'
 import { closeKit } from './gardenTech.ts'
 import { closeField } from './fieldwork.ts'
 import { power, withdraw, recharge, finishCoverage } from './independence.ts'
@@ -117,6 +118,10 @@ export function close(s: State) {
   if (problems.length) note(s, problems.join(' '))
   if (w.bill) closeSeason(s, w.month, w.year)
   s.day++
+  const practice = s.practice
+  const prompt = practice.active?.day === s.day - 1 ? reviewPrompt(s) : ''
+  practice.news = practice.feedback || prompt
+  practice.feedback = ''
   s.left = c.minutes - lostMinutes(s.fatigue, c.minutes)
   const forecast = s.forecast
   s.forecast = null
@@ -173,7 +178,15 @@ export function close(s: State) {
       correction += Math.abs(diff) + ' °C ' + (diff > 0 ? 'warmer' : 'cooler') + ' than forecast. '
     if (!correction) correction = 'The forecast held. '
   }
-  note(s, (s.field.news ? s.field.news + '\n' : '') + delivery + correction + message, {
-    kind: 'morning',
-  })
+  note(
+    s,
+    (s.field.news ? s.field.news + '\n' : '') +
+      (prompt ? prompt + '\n' : '') +
+      delivery +
+      correction +
+      message,
+    {
+      kind: 'morning',
+    },
+  )
 }

@@ -1,3 +1,4 @@
+import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
 import { symptom, weeds } from '../simulation/fieldwork.ts'
 import { largeGarden } from '../simulation/growingPlan.ts'
 import { indexLines, improvements } from '../simulation/independence.ts'
@@ -484,6 +485,16 @@ export function mount({
               a.block || a.min + ' min · ' + a.wh + ' Wh',
             ).disabled = !!a.block
         }
+        if (s.cfg.practicalSkills)
+          add(
+            section,
+            'small',
+            'Solve a case, do the task and review it the next morning. After ' +
+              s.cfg.practiceDays +
+              ' reviews on separate days, the task takes about ' +
+              s.cfg.practicePercent +
+              '% less time.',
+          )
         studyButton(section, 'seminar:save')
         for (const x of matches) {
           const done = s.course.skills.includes(x.id)
@@ -491,8 +502,19 @@ export function mount({
           add(page, 'small', x.topic)
           add(page, 'p', x.idea)
           add(page, 'p', x.question)
-          if (done) add(page, 'p', x.choices[x.correct] + '. ' + x.reason)
-          else if (s.course.pending === x.id)
+          if (done) {
+            add(page, 'p', x.choices[x.correct] + '. ' + x.reason)
+            if (s.cfg.practicalSkills)
+              add(
+                page,
+                'small',
+                'Practise on the land · ' +
+                  practiceProgress(s, x.id) +
+                  (s.practice.savedByTask[x.id]
+                    ? ' · ' + s.practice.savedByTask[x.id] + ' min saved'
+                    : ''),
+              )
+          } else if (s.course.pending === x.id)
             for (const a of options.filter((a) => a.id.startsWith('answer:')))
               studyButton(page, a.id)
           else if (s.course.saved && !s.course.pending) studyButton(page, 'seminar:' + x.id)
@@ -813,6 +835,14 @@ export function mount({
     if (lessonCase) {
       add(choices, 'p', lessonCase.question)
       for (const a of options.filter((a) => a.id.startsWith('answer:'))) action(choices, a)
+    }
+    const practiceQuestion = reviewPrompt(s)
+    if (practiceQuestion) {
+      const review = panel(choices, 'Review a garden task')
+      review.open = true
+      if (!s.last.includes(practiceQuestion) && !practiceQuestion.endsWith(s.last))
+        add(review, 'p', practiceQuestion)
+      for (const a of options.filter((a) => a.id.startsWith('try:'))) action(review, a)
     }
     const comparison = slot().path.at(-1)
     const paths = comparisons.get(comparison ?? '')

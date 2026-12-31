@@ -34,5 +34,6 @@ Start each increment with a failing scenario. End with a playable offline build 
 - **Playable** — Compare movable drip lines and a vertical spinach rack with the same land and menu.
 - **Playable** — Try a push seeder and wheel hoe on bean rows. Account for assembly, seed plate checks, jams, hand finishing and weather.
 - **Playable** — Save a gardening course, solve 15 cases and apply mulch, ventilation and rotation in the diary.
+- **Playable** — Review work from each seminar on separate days. Compare time saved with review time in Garden skills.
 - **Water experiment** — Compare a moisture sensor with a hand check. Let a misplaced probe mislead the diary and the local AI.
 - **Storage experiment** — Schedule drying around forecast solar surplus. Count spoiled food when the forecast fails and charge the battery for overnight needs first.

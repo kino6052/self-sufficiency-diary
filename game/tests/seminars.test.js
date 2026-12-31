@@ -62,6 +62,10 @@ test('on Lublin-18 the same budget and seed produce more through field decisions
   assert.equal(before.course.skills.length, 0)
   assert.ok(learned.course.rotated > 0 && learned.course.mulched > 0)
   assert.ok(learned.totals.harvest > before.totals.harvest)
+  assert.ok(tools.practice.errors > 0)
+  assert.ok(tools.practice.saved > tools.practice.spent)
+  assert.ok(Object.values(tools.practice.passes).some((n) => n === tools.cfg.practiceDays))
+  assert.equal(before.practice.saved, 0)
   assert.ok(tools.tech.sown > 0 && tools.tech.hoed > 0)
   const hours = (s) => s.field.minutes.reduce((a, b) => a + b, 0) / 60
   assert.ok(hours(tools) < hours(learned))

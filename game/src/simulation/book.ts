@@ -1,3 +1,4 @@
+import { reviewWork } from './practicalSkills.ts'
 import { eveningCourse } from './seminars.ts'
 import { tendKit } from './gardenTech.ts'
 import { tend } from './fieldwork.ts'
@@ -34,7 +35,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
         const line = reason + ' ' + s.last
         stories.push(line)
         if (
-          /^(answer:|seminar:|tech:|keep:|lift:|plant:|expand$)/.test(id) ||
+          /^(try:|answer:|seminar:|tech:|keep:|lift:|plant:|expand$)/.test(id) ||
           (id === 'store:work' && s.shed)
         )
           milestoneAction = line
@@ -229,7 +230,10 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       ],
       'I saved a little time to learn.',
     )
-  if (s.water >= use && stock(s) >= c.people && s.fuel >= w.heat) eveningCourse(s, attempt)
+  if (s.water >= use && stock(s) >= c.people && s.fuel >= w.heat) {
+    reviewWork(s, attempt)
+    eveningCourse(s, attempt)
+  }
   if (s.fatigue >= 2) attempt('film')
   else if (s.lonely >= 5) attempt('visit', 'I missed hearing a voice across the table.')
   else if (day % 4 === 2) attempt('read')
@@ -264,6 +268,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   const milestone = s.bestHomeDays > previousBest && [1, 7, 30, 90, 180, 365].includes(s.homeDays)
   const main =
     s.field.news ||
+    s.practice.news ||
     (delta('fromJars')
       ? 'I opened the tomatoes I put up earlier. ' + shelf(s).stored + ' kg still in jars.'
       : milestone
@@ -373,6 +378,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
       s.shed !== store ||
       s.panel !== panel ||
       s.field.news ||
+      s.practice.news ||
       t.harvest !== before.harvest ||
       t.preserved !== before.preserved ||
       t.fromJars !== before.fromJars ||

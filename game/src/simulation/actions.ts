@@ -1,3 +1,4 @@
+import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
 import { courseActions } from './seminars.ts'
 import { kitActions } from './gardenTech.ts'
 import { fieldActions } from './fieldwork.ts'
@@ -41,6 +42,19 @@ export function choices(s: State) {
     wh = 0,
     bed?: number,
   ) {
+    if (c.practicalSkills && s.mode === 'home' && s.course.skills.length) {
+      const skill = skillFor(s, id)
+      if (skill && s.course.skills.includes(skill)) {
+        const saved = practiceSaving(s, skill, min)
+        min -= saved
+        const job = work
+        work = () => {
+          const result = job()
+          if (id === 'field:weed') s.field.weedMinutes -= saved
+          return result + recordJob(s, skill, saved, skill === 15 ? Number(id.slice(5)) : bed)
+        }
+      }
+    }
     const block =
       why ||
       (min > s.left
@@ -1040,5 +1054,9 @@ export function choices(s: State) {
       0,
       c.laptopWh,
     )
+  if (s.mode === 'home' && s.practice.active) {
+    group = 'Garden practice'
+    practicalActions(s, add)
+  }
   return list
 }

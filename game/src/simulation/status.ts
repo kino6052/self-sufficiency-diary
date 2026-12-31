@@ -1,3 +1,4 @@
+import { practiceProgress, reviewPrompt } from './practicalSkills.ts'
 import { kitReport } from './gardenTech.ts'
 import { fieldReport } from './fieldwork.ts'
 import { gardenReport } from './growingPlan.ts'
@@ -151,6 +152,24 @@ export function statusEntry(s: State, topic: string) {
       )
       break
     case 'education':
+      if (s.cfg.practicalSkills) {
+        const p = s.practice
+        const mastered = Object.values(p.passes).filter((n) => n >= c.practiceDays).length
+        const elapsed = (m: number) => (m < 60 ? m + ' min' : (m / 60).toFixed(1) + ' h')
+        lines.push(
+          mastered +
+            (mastered === 1 ? ' task' : ' tasks') +
+            ' mastered · ' +
+            p.errors +
+            (p.errors === 1 ? ' practice mistake' : ' practice mistakes'),
+          elapsed(p.spent) + ' reviewing · ' + elapsed(p.saved) + ' saved on chores',
+        )
+        if (p.active)
+          lines.push(reviewPrompt(s) || 'Tomorrow · ' + practiceProgress(s, p.active.id))
+        for (const id of s.course.skills)
+          if (p.passes[id] && p.passes[id] < c.practiceDays) lines.push(practiceProgress(s, id))
+        if (mastered) lines.push('See each task in the Field guide.')
+      }
       lines.push(
         s.course.saved
           ? '15 handouts saved offline'
