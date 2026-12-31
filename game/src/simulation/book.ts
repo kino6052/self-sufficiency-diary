@@ -115,7 +115,8 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     if (bed >= 0) attempt('mulch:' + bed, 'I tried the mulch lesson.')
   }
   const ready = s.beds.findIndex((b) => b.ready)
-  if (s.mode === 'home' && (c.smartGarden || s.tech.rack)) tendKit(s, attempt)
+  if (s.mode === 'home' && (c.smartGarden || s.tech.rack || (c.ogorod && c.gardenHours > 0)))
+    tendKit(s, attempt)
   if (c.annualGarden) workGarden(s, attempt)
   else if (ready >= 0)
     doFirst(

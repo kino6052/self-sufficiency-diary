@@ -112,49 +112,61 @@ export function plotActions(s: State, add: Add) {
     }
     const weed = p.strips.find((b) => b.crop === crop && due(s, b))
     if (weed)
-      add('plot:hoe:' + crop, 'Hoe ' + weed.area + ' m² of ' + crop, 10 + weed.area, () => {
+      add('plot:hoe:' + crop, 'Hoe ' + weed.area + ' m² of ' + crop, hoeMinutes(weed), () => {
         weed.tended = true
         return 'I cleared weeds between the ' + crop + ' rows.'
       })
     const b = p.strips.find((x) => x.crop === crop && ready(s, x))
     if (b)
-      add(
-        'plot:lift:' + crop,
-        'Harvest ' + kg(b) + ' kg of ' + crop,
-        10 + b.area * info.lift,
-        () => {
-          const harvest = kg(b)
-          const kept = put(
-            s,
-            crop,
-            harvest,
-            'home',
-            'rows-' + crop + '-' + s.day + '-' + s.totals.harvest,
-          )
-          s.totals.harvest += harvest
-          p.harvest[crop] += harvest
-          s.totals.spoiled += harvest - kept
-          p.strips.splice(p.strips.indexOf(b), 1)
-          return (
-            'Open rows · ' +
-            kept +
-            ' kg of ' +
-            crop +
-            ' stored. ' +
-            (harvest - kept) +
-            ' kg beyond capacity.'
-          )
-        },
-      )
+      add('plot:lift:' + crop, 'Harvest ' + kg(b) + ' kg of ' + crop, liftMinutes(b), () => {
+        const harvest = kg(b)
+        const kept = put(
+          s,
+          crop,
+          harvest,
+          'home',
+          'rows-' + crop + '-' + s.day + '-' + s.totals.harvest,
+        )
+        s.totals.harvest += harvest
+        p.harvest[crop] += harvest
+        s.totals.spoiled += harvest - kept
+        p.strips.splice(p.strips.indexOf(b), 1)
+        return (
+          'Open rows · ' +
+          kept +
+          ' kg of ' +
+          crop +
+          ' stored. ' +
+          (harvest - kept) +
+          ' kg beyond capacity.'
+        )
+      })
   }
+}
+function liftMinutes(b: Strip) {
+  return 10 + b.area * spec[b.crop].lift
+}
+function hoeMinutes(b: Strip) {
+  return 10 + b.area
 }
 export function tendRows(s: State, attempt: (id: string, why?: string) => boolean) {
   const p = s.plot,
     w = weather(s)
-  const ripe = p.strips.find((b) => ready(s, b))
-  if (ripe) attempt('plot:lift:' + ripe.crop, 'I brought in one section.')
+  // Use the preceding six days plus today. Leave room for beds and watering.
+  const recent = s.field.minutes.slice(-6).reduce((sum, m) => sum + m, 0)
+  const fits = (minutes: number) =>
+    !s.cfg.gardenHours || recent + s.field.today + minutes <= s.cfg.gardenHours * 60 * 0.85
+  const waiting = p.strips
+    .filter((b) => ready(s, b))
+    .sort((a, b) => a.day + spec[a.crop].days - b.day - spec[b.crop].days)
+  const ripe = s.cfg.gardenHours ? waiting[0] : p.strips.find((b) => ready(s, b))
+  if (
+    ripe &&
+    (fits(liftMinutes(ripe)) || age(s, ripe) - spec[ripe.crop].days + waiting.length >= 20)
+  )
+    attempt('plot:lift:' + ripe.crop, 'I brought in one section.')
   const weed = p.strips.find((b) => due(s, b))
-  if (weed) attempt('plot:hoe:' + weed.crop)
+  if (weed && (fits(hoeMinutes(weed)) || age(s, weed) >= 33)) attempt('plot:hoe:' + weed.crop)
   if (!w.window) return
   const areas = land(s).areas
   // Spread planting over the spring window, leaving four catch-up days.
@@ -167,7 +179,13 @@ export function tendRows(s: State, attempt: (id: string, why?: string) => boolea
   )
     return
   const next = kinds.find((k) => (w.year === p.year ? p.sown[k] : 0) < areas[k])
-  if (next) attempt('plot:sow:' + next, 'I worked one section today.')
+  if (next) {
+    const area = Math.min(s.cfg.rowBatch, areas[next] - (p.year === w.year ? p.sown[next] : 0))
+    const remaining = sections - (p.year === w.year ? planted : 0)
+    if (!fits(10 + area * spec[next].plant) && 14 + s.cfg.plantingEnd - elapsed > remaining + 1)
+      return
+    attempt('plot:sow:' + next, 'I worked one section today.')
+  }
 }
 export function plotLines(s: State) {
   const a = land(s),

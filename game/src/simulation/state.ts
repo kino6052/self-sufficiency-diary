@@ -106,6 +106,7 @@ export const defaults = {
   homeM2: 400,
   bedM2: 10,
   ogorod: false,
+  gardenHours: 0,
   rowsM2: 600,
   rowBatch: 50,
   plotLimit: 12,
@@ -251,6 +252,7 @@ export const labels: Record<keyof Config, string> = {
   homeM2: 'House and access · m²',
   bedM2: 'Bed with paths · m²',
   ogorod: 'Open rows and up to 20 beds per person',
+  gardenHours: 'Open rows · garden hours per week (0 disables pacing)',
   rowsM2: 'Open rows per person · m²',
   rowBatch: 'Row section · m²',
   plotLimit: 'Bed expansion limit',
@@ -298,6 +300,7 @@ export const labels: Record<keyof Config, string> = {
 export function limits(k: keyof Config) {
   const max: Partial<Record<keyof Config, number>> = {
     people: 10,
+    gardenHours: 168,
     minutes: 900,
     spareDays: 365,
     bedCount: 12,

@@ -256,8 +256,13 @@ export function mount({
         'Extra 1,500 zł · spend 1,200 on tools',
       ])
         add(budget, 'option', label)
+      const paceLabel = add(trial, 'label', 'Aim for 20 h/week · buy drip lines when affordable')
+      const paced = add(paceLabel, 'input')
+      paced.type = 'checkbox'
+      paced.checked = true
       function updateBudget() {
         const rows = pace.selectedIndex < 2
+        paceLabel.style.display = rows ? '' : 'none'
         if (rows && budget.selectedIndex === 2) budget.selectedIndex = 0
         budget.options[2].disabled = rows
       }
@@ -270,6 +275,7 @@ export function mount({
             : pace.selectedIndex === 2
               ? balancedGarden
               : largeGarden),
+          gardenHours: pace.selectedIndex < 2 && paced.checked ? 20 : 0,
           smartGarden,
           ...(budget.selectedIndex ? { cash: 1900 } : {}),
         })

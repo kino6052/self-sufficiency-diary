@@ -97,6 +97,17 @@ The comparison runs the same household and weather twice until the morning of 1 
 
 In **Notebook → New household → Garden plans · 2,000 m²**, choose 1 or 2 residents and **See year three**. Both plans use the equipment described below and one worker. The shop fills food gaps. The 80% goal applies to the food score over the last 365 days.
 
+**Aim for 20 h/week** starts checked for open rows. Autopilot buys movable drip lines for 280 zł when cash reserves allow. They water beds only and need filter flushing. The optional spinach rack remains a separate choice. Bed planting follows the fraction of spring elapsed. Before each open-row job, the worker checks the last six days plus today and leaves 15% of the weekly target for bed care. Imminent deadlines override that budget. Custom households can change the target or enter zero to disable pacing. Existing diaries keep their previous schedule.
+
+| Lublin-18, year three | Food | Garden hours | Peak week | Days without gardening |
+|---|---:|---:|---:|---:|
+| One resident, paced | 86% | 168.5 | 17.4 h | 246 |
+| Two residents, paced | 86% | 319.4 | 30.3 h | 212 |
+
+Across Lublin-17 through Lublin-21, one resident reached 86–88% food with peaks of 16.7–18.1 h. Two residents reached 86–89% with peaks of 28.6–31.3 h. The same person does all the work. A day without gardening can still involve other chores. In Lublin-18 pacing added 17 garden-free days for one resident and cost two for two residents.
+
+**Original schedule** with pacing unchecked
+
 | Residents | Beds including paths | Open rows | House and access | Free | Year-three food | Garden hours per year | Peak week |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 16 × 10 m² | 510 m² | 400 m² | 930 m² | 87% | 206.1 | 27.1 h |

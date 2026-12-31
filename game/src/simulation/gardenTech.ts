@@ -143,13 +143,14 @@ export function closeKit(s: State, served: number) {
 export function tendKit(s: State, attempt: (id: string, reason?: string) => boolean) {
   const c = s.cfg,
     t = s.tech
-  if (c.smartGarden) {
+  if (c.smartGarden || (c.ogorod && c.gardenHours > 0)) {
     const price = t.runs < 0 ? c.dripPrice : !t.rack ? c.rackPrice : 0
     if (price && c.shop && !c.annualGarden && s.cash < cashReserve(s) + price)
       attempt('work', 'I set money aside for garden tools.')
     if (s.cash >= cashReserve(s) + price) {
       if (t.runs < 0) attempt('tech:lines', 'I wanted to save time on watering.')
-      else if (!t.rack) attempt('tech:rack', 'I wanted fresh leaves through winter.')
+      else if (c.smartGarden && !t.rack)
+        attempt('tech:rack', 'I wanted fresh leaves through winter.')
     }
   }
   if (

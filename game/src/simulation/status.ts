@@ -242,6 +242,16 @@ export function statusEntry(s: State, topic: string) {
         ...report.slice(0, 2),
         ...fieldReport(s).slice(0, 2),
       )
+      if (c.ogorod && c.gardenHours && s.field.minutes.length) {
+        lines.push(
+          'Goal · ' +
+            c.gardenHours +
+            ' h/week · ' +
+            s.field.minutes.filter((m) => !m).length +
+            ' days without garden work in ' +
+            s.field.minutes.length,
+        )
+      }
       if (s.day) lines.push(report.at(-1)!)
       lines.push(
         'Since arrival · ' +

@@ -75,7 +75,15 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
   if (w.window && s.beds.length >= limit) {
     const daysLeft = w.month === 3 ? 30 - w.day + 1 + c.plantingEnd : c.plantingEnd - w.day + 1
     const empty = s.beds.filter((b) => b.cleared && !b.crop).length
-    for (let i = 0; i < Math.ceil(empty / daysLeft); i++) {
+    const spread =
+      c.ogorod && c.gardenHours > 0
+        ? Math.max(
+            0,
+            Math.ceil((limit * (15 + c.plantingEnd - daysLeft)) / (14 + c.plantingEnd)) -
+              (s.beds.length - empty),
+          )
+        : empty
+    for (let i = 0; i < Math.min(spread, Math.ceil(empty / daysLeft)); i++) {
       const next = rows
         .filter((r) => r.planted < r.beds)
         .sort((a, b) => a.planted / a.beds - b.planted / b.beds)[0]
@@ -143,6 +151,15 @@ export function gardenReport(s: State) {
   if (s.cfg.ogorod)
     return [
       ...plotLines(s),
+      ...(s.cfg.gardenHours
+        ? [
+            'Aim for ' +
+              s.cfg.gardenHours +
+              ' h/week. I’ll spread planting and fit drip lines (' +
+              s.cfg.dripPrice +
+              ' zł). Harvest deadlines come first.',
+          ]
+        : []),
       s.beds.length + ' of ' + s.cfg.plotLimit + ' beds marked for carrots and sunflower kernels.',
       'Aim · 80% food coverage. Buy the shortfall.',
       'Rain-fed rows · plant in spring, hoe after three weeks, harvest each section once.',
