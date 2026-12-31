@@ -18,7 +18,7 @@ export const seminars = [
   lesson(
     1,
     'Natural gardening',
-    'Природное земледелие',
+    'Natural farming and soil fertility',
     'Follow what leaves the plot with each harvest. Keep a route for organic matter to return to the soil.',
     'Where should clean plant trimmings go?',
     'Set aside for compost',
@@ -29,7 +29,7 @@ export const seminars = [
   lesson(
     2,
     'Soil work and compost',
-    'Обработка почвы. Компост. Ферментация',
+    'Soil cultivation, composting and fermentation',
     'The seminar distinguishes an open compost heap from sealed fermentation. For the heap, alternate moist scraps and dry material.',
     'The heap is dense and wet. What is missing?',
     'A tight lid',
@@ -40,7 +40,7 @@ export const seminars = [
   lesson(
     3,
     'Weeds and mulch',
-    'Сорняки. Мульчирование. Целина. Газоны',
+    'Weed control, mulching, breaking new ground and lawns',
     'Keep paths separate from permanent beds. Let the ground warm and remove established weeds before covering exposed soil.',
     'A bed has warmed and the weeds are small. What comes first?',
     'Clear weeds, then mulch',
@@ -51,7 +51,7 @@ export const seminars = [
   lesson(
     4,
     'Green manure',
-    'Сидераты. Зеленые удобрения',
+    'Cover crops and green manure',
     'Look for gaps between the harvest and the next sowing. A short summer gap and an overwintering cover need different crops.',
     'A bed is free for only a few weeks. What should guide the choice?',
     'The tallest mature crop',
@@ -62,7 +62,7 @@ export const seminars = [
   lesson(
     5,
     'Shelter, irrigation and heat',
-    'Теплые грядки. Теплицы. Полив. Защита от ветра',
+    'Warm beds, greenhouses, watering and wind protection',
     'A sheltered bed gains heat but a closed cover can trap it. Check ventilation, water access and wind exposure when planning the bed.',
     'The covered bed is overheating. What should I check first?',
     'Airflow through the cover',
@@ -73,7 +73,7 @@ export const seminars = [
   lesson(
     6,
     'Crop rotation and neighbours',
-    'Биопрепараты. Севооборот. Совместные посадки. Защита растений',
+    'Biological treatments, crop rotation, companion planting and crop protection',
     'Draw last year’s crops on the bed map. Check the crop family before choosing a new occupant or a companion.',
     'Last year this bed grew potatoes. Which changes family?',
     'Tomatoes',
@@ -84,7 +84,7 @@ export const seminars = [
   lesson(
     7,
     'Planning a rose garden',
-    'Розы. Розарий',
+    'Growing roses and designing a rose garden',
     'Map afternoon light and cold winds. Allow room for the mature habit of the rose and access for care.',
     'Two sites have equal light. Which deserves a trial?',
     'A sheltered site with room',
@@ -95,7 +95,7 @@ export const seminars = [
   lesson(
     8,
     'Strong seedlings',
-    'Рассада. Освещение',
+    'Raising seedlings under lights',
     'Early sowing can leave young plants in warm rooms with too little light. Record the light available and the planned transplant date.',
     'Seedlings are stretching. What should I review?',
     'Sow even earlier',
@@ -106,7 +106,7 @@ export const seminars = [
   lesson(
     9,
     'Tomatoes and supports',
-    'Томаты. Подвязка',
+    'Growing and tying up tomatoes',
     'Check the growth habit on the variety label. A continuously growing tomato needs a support plan before it fills the shelter.',
     'A tall tomato is outgrowing its space. What did I overlook?',
     'Support height and access',
@@ -117,7 +117,7 @@ export const seminars = [
   lesson(
     10,
     'Peppers and aubergines',
-    'Перцы и баклажаны',
+    'Peppers and eggplants',
     'Watch the root ball as seedlings outgrow a small container. Prepare the next pot before moving the plant.',
     'Roots are emerging from a plug. How should I move it?',
     'Shake the roots bare',
@@ -128,7 +128,7 @@ export const seminars = [
   lesson(
     11,
     'Onions and garlic',
-    'Лук и чеснок',
+    'Growing onions and garlic',
     'Choose a sunny, loose bed. Watch onion tops for natural lodging and allow space and time for drying the crop.',
     'An onion bed is still upright. What should I do?',
     'Wait for natural lodging',
@@ -139,7 +139,7 @@ export const seminars = [
   lesson(
     12,
     'Strawberries',
-    'Земляника садовая. Клубника',
+    'Garden strawberries and runners',
     'Spread roots under the soil while keeping the growing heart exposed. Decide which plants will supply runners and which will carry fruit.',
     'After watering, soil covers the crown. What needs correcting?',
     'Bury it deeper',
@@ -150,7 +150,7 @@ export const seminars = [
   lesson(
     13,
     'Potatoes and planting stock',
-    'Картофель. Проращивание',
+    'Sprouting seed potatoes',
     'Compare maturity groups and inspect the eyes of planting tubers. Keep each lot labelled through harvest.',
     'How can I compare two potato lots fairly?',
     'Compare similar areas and record both yields',
@@ -161,7 +161,7 @@ export const seminars = [
   lesson(
     14,
     'Fruit trees and shelter',
-    'Плодовые деревья. Ветрозащита',
+    'Fruit trees and windbreaks',
     'Plan for the mature crown and wind exposure. Locate the root collar before setting the planting depth.',
     'Roots fold back against the planting hole. What should change?',
     'Push the tree deeper',
@@ -172,7 +172,7 @@ export const seminars = [
   lesson(
     15,
     'Berry bushes',
-    'Ягодные кустарники. Голубика · семинар №16',
+    'Berry bushes and blueberries · Seminar 16',
     'Blueberries need acidic soil. Check the site separately from the vegetable beds and estimate the ongoing work of maintaining it.',
     'Before buying blueberries, what should I find out?',
     'Soil acidity and upkeep',

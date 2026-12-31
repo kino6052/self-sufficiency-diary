@@ -12,7 +12,7 @@ Maximize the **self-sufficiency index**. Tap the score under the latest entry to
 
 ## Learn online and practise offline
 
-Open **Notebook → Field guide → Gardening seminars**. Search in English or Russian. Download the course in the diary, study a case and choose a response under the newest entry. **Write a status entry → Garden skills** counts solved cases, retries and field applications. The game itself works offline.
+Open **Notebook → Field guide → Gardening seminars**. Search by topic, such as “mulching” or “seedlings”. Download the course in the diary, study a case and choose a response under the newest entry. **Write a status entry → Garden skills** counts solved cases, retries and field applications. The game itself works offline.
 
 In **Large garden · one adult**, use **Starting investment** to compare keeping an extra 1,500 zł with buying a push seeder and wheel hoe from that same budget. See [the three-year comparison](game/SIMULATION.md#garden-seminars).
 

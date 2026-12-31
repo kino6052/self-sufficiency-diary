@@ -133,7 +133,7 @@ With online gardening study switched off, in the third year on Lublin-18 the gar
 
 ## Garden seminars
 
-The guide adapts 15 Russian-language seminar handouts supplied by the project owner. The English cases summarise selected ideas. The Russian topic labels and file numbers support lookup. File 15 on berry bushes says seminar 16 inside. The guide omits advertising, medical claims, guaranteed yields and product recipes. The original Word documents stay outside the repository.
+The guide adapts 15 Russian-language seminar handouts supplied by the project owner. The English cases summarise selected ideas. English topic labels support search. The original file numbers link each case to its handout. File 15 on berry bushes says seminar 16 inside. The guide omits advertising, medical claims, guaranteed yields and product recipes. The original Word documents stay outside the repository.
 
 A simulated internet connection and laptop power are needed to cache the course for 15 minutes of study time. Reading a saved case takes 20 minutes. Each attempt takes five more. Every step uses the configured laptop energy. The player can browse all cards freely. Only a solved case records a skill. The reader tries a case on a weekly evening with spare time, low fatigue and essential supplies. Older saves retain their original schedule unless the player starts the course manually.
 

@@ -67,3 +67,10 @@ test('on Lublin-18 the same budget and seed produce more through field decisions
   assert.ok(hours(tools) < hours(learned))
   assert.equal(tools.totals.short + tools.totals.thirst, 0)
 })
+
+test('all seminar labels, questions and feedback use English text', () => {
+  for (const lesson of seminars) {
+    assert.doesNotMatch(JSON.stringify(lesson), /\p{Script=Cyrillic}/u, lesson.title)
+  }
+  assert.match(seminars[2].topic, /mulching/i)
+})
