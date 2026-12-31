@@ -208,3 +208,19 @@ Every third day the reader considers a 20-minute offline lesson, provided essent
 All 15 practice tasks can start from the guide without downloading the online course. The two routes share progress. A completed related chore can mark a lesson once, including when the reader would have done that chore anyway. The count measures matches, not causation.
 
 Over three years on Lublin-18 with the same 1,900 zł budget, row tools, drip lines and rack, the book-only reader read 54 lessons, matched 17 to chores and mastered 12 tasks. The simulated harvest was 1,055 kg and the busiest week in year three took 40.2 hours. Adding the online course produced the same figures on this seed.
+
+## Mental load
+
+A household can meet every food and energy target while the owner spends every evening thinking about the property. The diary tracks stress separately on a 0–5 scale. **What’s on my mind** shows the last 30 evenings and days at stress 3 or above since arrival. These are game assumptions, independent of health and the self-sufficiency score.
+
+At day close the simulation checks three sources of pressure.
+
+- Immediate worries include a stopped pump, shortages, unpaid bills, a promise due today or unexplained wilting. Each adds two points of pressure.
+- Open jobs add one point per concern. A single weeding round across many beds counts once. A plan can set one nonurgent concern aside.
+- Four different responsibilities in one day or three days on call without a break add two points once. A growing crop, the spinach rack or a stopped well pump keeps the owner on call. This approximates attention demands even if the player skips a day. Planning can ease the pressure of repeated checks for one night.
+
+Two pressure points raise stress by one and four raise it by two. Even with little immediate pressure, three consecutive busy evenings can raise stress. A quiet evening requires no urgent worries, at most one pending concern and either a real break or an hour left without divided attention. It lowers stress by one. Reading fiction, watching a film or visiting resets the on-call streak and lowers stress by two on a quiet evening or one otherwise. Recovery and pressure can occur together.
+
+At stress 3 or higher the reader postpones optional study and new improvement projects, and tries to leave time for a break. Essential chores and the annual food plan continue. The suggested manual action can also be a novel when urgent concerns are clear. The health line previews what happens if the player ends the day now.
+
+Settings control whether to track mental load, the number of responsibilities, the free minutes and the number of busy evenings. Existing saves without these settings replay with mental load off. In a three-year Lublin-18 run with the row tools, rack and drip lines, 893 of 1,095 evenings were quiet and seven days reached high stress.

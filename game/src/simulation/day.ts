@@ -1,3 +1,4 @@
+import { closeMind } from './mind.ts'
 import { reviewPrompt } from './practicalSkills.ts'
 import { closeKit } from './gardenTech.ts'
 import { closeField } from './fieldwork.ts'
@@ -14,6 +15,7 @@ export function close(s: State) {
     w = weather(s),
     t = s.totals
   const problems: string[] = []
+  if (s.mode === 'home' && c.mentalLoad) closeMind(s)
   const tonight = condition(s)
   const spare = s.left
   t.unplanned += spare
@@ -180,7 +182,8 @@ export function close(s: State) {
   }
   note(
     s,
-    (s.field.news ? s.field.news + '\n' : '') +
+    (s.mind.news ? s.mind.news + '\n' : '') +
+      (s.field.news ? s.field.news + '\n' : '') +
       (prompt ? prompt + '\n' : '') +
       delivery +
       correction +

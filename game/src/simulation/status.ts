@@ -1,3 +1,4 @@
+import { mindLines } from './mind.ts'
 import { practiceProgress, reviewPrompt } from './practicalSkills.ts'
 import { kitReport } from './gardenTech.ts'
 import { fieldReport } from './fieldwork.ts'
@@ -14,6 +15,7 @@ import { date, stock, weather, type State } from './state.ts'
 
 export const reports = {
   overview: 'Whole property',
+  mind: 'What’s on my mind',
   house: 'Home & supplies',
   equipment: 'Equipment & spares',
   neighbour: 'Next door',
@@ -51,7 +53,11 @@ export function statusEntry(s: State, topic: string) {
   const balances = food + ' kg food · ' + s.water + ' L water · ' + s.fuel + ' fuel bundles'
   const lines: string[] = []
   switch (topic) {
+    case 'mind':
+      lines.push(...(c.mentalLoad ? mindLines(s) : ['Mental load is off for this diary.']))
+      break
     case 'overview':
+      if (c.mentalLoad) lines.push(mindLines(s)[0])
       lines.push(
         village + ' · ' + now.weather + ' · ' + s.cash + ' zł',
         balances,

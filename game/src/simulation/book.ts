@@ -1,3 +1,4 @@
+import { outlook } from './mind.ts'
 import { applyReading, readingChoice, knows } from './backyard.ts'
 import { reviewWork } from './practicalSkills.ts'
 import { eveningCourse } from './seminars.ts'
@@ -19,6 +20,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   const c = s.cfg,
     w = weather(s),
     n = s.world.settings.neighbour
+  const overloaded = c.mentalLoad && s.mind.stress >= 3
   const start = s.log.length,
     day = s.day,
     before = { ...s.totals }
@@ -210,6 +212,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     }
   }
   if (
+    !overloaded &&
     !c.annualGarden &&
     w.month >= 7 &&
     w.month <= 9 &&
@@ -223,6 +226,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       'I checked how little of my food came from here. I can try a little more ground next spring.',
     )
   if (
+    !overloaded &&
     maximize &&
     day > 0 &&
     s.fatigue < 2 &&
@@ -239,7 +243,14 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       }
     }
   }
-  if (s.day % 7 === 1 || s.day === 0)
+  if (overloaded) {
+    const view = outlook(s)
+    if (view.open.length && !view.plan && s.left >= 55)
+      attempt('think', 'I wrote down one thing for tomorrow.')
+    if (!view.rest)
+      doFirst(['read', 'film', 'visit'], 'I needed a little time away from the property.')
+  }
+  if (!overloaded && (s.day % 7 === 1 || s.day === 0))
     doFirst(
       [
         'study:syllabus',
@@ -255,11 +266,12 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       ],
       'I saved a little time to learn.',
     )
-  if (s.water >= use && stock(s) >= c.people && s.fuel >= w.heat) {
+  if (!overloaded && s.water >= use && stock(s) >= c.people && s.fuel >= w.heat) {
     reviewWork(s, attempt)
     eveningCourse(s, attempt)
   }
   if (
+    !overloaded &&
     c.backyard &&
     s.day % 3 === 0 &&
     s.left >= 50 &&
@@ -274,9 +286,11 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       milestoneAction = s.last
     }
   }
-  if (s.fatigue >= 2) attempt('film')
-  else if (s.lonely >= 5) attempt('visit', 'I missed hearing a voice across the table.')
-  else if (day % 4 === 2) attempt('read')
+  if (!overloaded) {
+    if (s.fatigue >= 2) attempt('film')
+    else if (s.lonely >= 5) attempt('visit', 'I missed hearing a voice across the table.')
+    else if (day % 4 === 2) attempt('read')
+  }
   if (!stories.length && s.scraps >= 7 && !s.batch && s.compost < c.bedCount)
     attempt('compost', 'The kitchen scraps were piling up.')
   if (!stories.length && s.fuel < Math.max(6, w.heat * 3))
@@ -308,6 +322,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   const milestone = s.bestHomeDays > previousBest && [1, 7, 30, 90, 180, 365].includes(s.homeDays)
   const main =
     s.field.news ||
+    s.mind.news ||
     s.practice.news ||
     (delta('fromJars')
       ? 'I opened the tomatoes I put up earlier. ' + shelf(s).stored + ' kg still in jars.'
@@ -420,6 +435,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
       s.shed !== store ||
       s.panel !== panel ||
       s.field.news ||
+      s.mind.news ||
       s.practice.news ||
       t.harvest !== before.harvest ||
       t.preserved !== before.preserved ||

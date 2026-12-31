@@ -1,3 +1,4 @@
+import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
 import { symptom, weeds } from '../simulation/fieldwork.ts'
@@ -808,9 +809,16 @@ export function mount({
       )
       const stats = panel(
         info,
-        'Health ' + s.health + '/5   ·   Fatigue ' + s.fatigue + '/5   ·   ' + today.weather,
+        'Health ' +
+          s.health +
+          '/5   ·   Fatigue ' +
+          s.fatigue +
+          '/5   ·   ' +
+          (c.mentalLoad ? 'Stress ' + s.mind.stress + '/5 · ' : '') +
+          today.weather,
       )
       stats.className = 'condition'
+      if (c.mentalLoad) for (const line of mindLines(s)) add(stats, 'small', line)
       add(
         stats,
         'small',
@@ -937,7 +945,7 @@ export function mount({
     if (!practice) {
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
-        button(report, title, () => act('status:' + topic))
+        if (topic !== 'mind' || c.mentalLoad) button(report, title, () => act('status:' + topic))
       const jars = panel(report, 'Rehearse preserving tomatoes')
       add(
         jars,

@@ -1,3 +1,4 @@
+import { outlook } from './mind.ts'
 import { applyReading } from './backyard.ts'
 import { skillFor } from './practicalSkills.ts'
 import { preserveTrial } from './preserveTrial.ts'
@@ -236,6 +237,7 @@ export function review(s: State) {
 export function priority(s: State) {
   const w = weather(s),
     c = s.cfg
+  const attention = s.mode === 'home' && c.mentalLoad && s.mind.stress >= 3 ? outlook(s) : null
   const keys = [
     s.priority,
     s.near.due >= 0 && s.near.due <= s.day ? 'repayPart' : '',
@@ -254,6 +256,7 @@ export function priority(s: State) {
     s.drill && s.shed ? 'return' : '',
     s.order >= 0 ? 'door' : '',
     s.order >= 0 ? 'collect' : '',
+    attention && !attention.rest && !attention.urgent.length ? 'read' : '',
     s.desk.model === 'downloaded' ? 'study:test' : '',
     s.desk.model === 'maintenance' ? 'study:restore' : '',
     s.desk.notes.some((x) => !x.verified) ? 'study:verify' : '',

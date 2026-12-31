@@ -1,0 +1,111 @@
+import { stock, weather, type State } from './state.ts'
+
+const responsibilities: [string, RegExp][] = [
+  ['water', /^(pump|water|carry|inspect|fix|maintain|part|valve|service|tech:flush)$/],
+  ['heating', /^(wood|fuel|seal)$/],
+  [
+    'beds',
+    /^(clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
+  ],
+  ['spinach rack', /^tech:(tend|rack)$/],
+  ['pantry', /^(dry|portion|preserve|jars|shop:|basket)/],
+  ['building', /^(store:|build|order|collect|borrow|return|frame:|cover:|open:)/],
+  ['paid work', /^work$/],
+  ['promises', /^(promise|help|trade|repayPart)$/],
+  ['planning', /^(advice|forecast|study:|seminar:|try:|answer:)/],
+]
+// Group related chores into one concern. Only visible conditions enter the diary.
+export function outlook(s: State) {
+  const c = s.cfg,
+    m = s.mind,
+    w = weather(s)
+  const urgent: string[] = [],
+    open: string[] = []
+  if (stock(s) < c.people) urgent.push('food for tonight')
+  if (s.water < c.use * c.people) urgent.push('water for tonight')
+  if (s.fuel < w.heat) urgent.push('heat tonight')
+  if (c.well && !s.pump) urgent.push('the stopped pump')
+  else if (c.well && s.pump < c.wear && s.pump <= c.serviceWarning) open.push('pump service')
+  if (s.arrears || (w.bill && s.cash < c.bill)) urgent.push('unpaid bills')
+  if (s.field.issue && !s.field.issue.tried) urgent.push('wilting plants')
+  if (s.promise === s.day || (s.drill && s.due <= s.day)) urgent.push('a promise due today')
+  else if (s.promise > s.day || s.drill || s.near.due >= 0) open.push('a commitment')
+  if (s.storeLeft || s.order >= 0) open.push('the unfinished store')
+  if (s.beds.some((b) => b.ready)) open.push('the harvest')
+  if (
+    s.beds.some(
+      (b) => b.crop && !b.ready && ((!b.wet && !w.rain) || (c.fieldRisks && s.day >= b.weedDue)),
+    )
+  )
+    open.push('bed care')
+  if (s.tech.rack && !s.tech.tended) open.push('the spinach rack')
+  if (s.tech.runs === 0 || s.valve === 0) open.push('irrigation maintenance')
+  const rest = s.today.some((id) => ['film', 'visit', 'read'].includes(id))
+  const plan = s.today.includes('think') || !!(s.intent && s.intent.due > s.day)
+  // A written plan can put one nonurgent concern aside. Leisure never erases a shortage.
+  const pending = Math.max(0, open.length - Number(plan))
+  const domains = responsibilities
+    .filter(([, pattern]) => s.today.some((id) => pattern.test(id)))
+    .map(([name]) => name)
+  const crowded = domains.length >= c.attentionLimit
+  // No time off from daily checks can keep a small system on my mind, too.
+  const watching = s.tech.rack || s.beds.some((b) => b.crop && !b.ready) || (s.pump === 0 && c.well)
+  const watchDays = watching && !rest ? m.watchDays + 1 : 0
+  const alwaysOn = watchDays >= c.strainDays && !plan
+  const burden = urgent.length * 2 + pending + ((crowded && !rest) || alwaysOn ? 2 : 0)
+  const quiet =
+    !urgent.length && pending <= 1 && (rest || (!crowded && !alwaysOn && s.left >= c.quietMin))
+  const pressure = burden >= 4 ? 2 : burden >= 2 ? 1 : 0
+  const recovery = quiet ? (rest ? 2 : 1) : Number(rest)
+  const strain = !quiet && !rest && m.streak >= c.strainDays - 1 && pressure === 0 ? 1 : 0
+  const tomorrow = Math.max(0, Math.min(5, m.stress + pressure + strain - recovery))
+  return { urgent, open, domains, watchDays, alwaysOn, quiet, plan, rest, tomorrow }
+}
+export function closeMind(s: State) {
+  const m = s.mind
+  const { urgent, open, quiet, tomorrow, watchDays } = outlook(s)
+  m.watchDays = watchDays
+  m.news = ''
+  if (m.stress < 3 && tomorrow >= 3)
+    m.news =
+      'I was still thinking about ' +
+      (urgent[0] ?? open[0] ?? 'tomorrow’s chores') +
+      ' when I went to bed.'
+  else if (m.stress >= 3 && tomorrow < 3 && quiet)
+    m.news = 'For once I stopped rehearsing tomorrow’s jobs. The evening felt like mine.'
+  if (tomorrow >= 3) m.highDays++
+  if (quiet) m.quietDays++
+  m.stress = tomorrow
+  m.streak = quiet ? 0 : m.streak + 1
+  m.evenings.push(quiet)
+  if (m.evenings.length > 30) m.evenings.shift()
+}
+export function mindLines(s: State) {
+  const m = s.mind
+  const v = outlook(s)
+  const lines = ['Stress ' + m.stress + '/5 · ' + v.tomorrow + '/5 tomorrow if I stop here']
+  if (v.domains.length >= s.cfg.attentionLimit)
+    lines.push('Attention split between ' + v.domains.join(', ') + '.')
+  if (v.alwaysOn) lines.push('Days on call without a break · ' + v.watchDays)
+  if (v.urgent.length) lines.push('Needs attention · ' + v.urgent.join(', '))
+  if (v.open.length) lines.push('On my mind · ' + v.open.join(', '))
+  if (m.evenings.length)
+    lines.push(
+      'Evenings I switched off · ' + m.evenings.filter(Boolean).length + ' of ' + m.evenings.length,
+    )
+  if (s.day) lines.push('High-stress days since arrival · ' + m.highDays + ' / ' + s.day)
+  lines.push(
+    v.quiet
+      ? 'I can put the property out of mind tonight.'
+      : v.urgent.length
+        ? 'I’ll start with ' + v.urgent[0] + '.'
+        : v.alwaysOn
+          ? 'I could switch off for a chapter of my novel.'
+          : !v.plan && v.open.length
+            ? 'One written plan can take a job off my mind.'
+            : v.rest
+              ? 'I took a break, but I’m still thinking about the work.'
+              : 'I could leave time for a book, a film or a visit.',
+  )
+  return lines
+}
