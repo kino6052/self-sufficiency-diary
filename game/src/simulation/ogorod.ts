@@ -41,8 +41,8 @@ export function land(s: State) {
   }
 }
 const age = (s: State, b: Strip) => s.day - b.day
-export function ready(s: State, b: Strip) {
-  return age(s, b) >= spec[b.crop].days
+export function ready(s: State, b: Strip, daysAhead = 0) {
+  return age(s, b) + daysAhead >= spec[b.crop].days
 }
 const due = (s: State, b: Strip) => !b.tended && age(s, b) >= 21 && !ready(s, b)
 function kg(b: Strip) {

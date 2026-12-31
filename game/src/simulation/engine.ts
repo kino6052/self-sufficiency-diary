@@ -1,3 +1,4 @@
+import { trip } from './away.ts'
 import { outlook } from './mind.ts'
 import { applyReading } from './backyard.ts'
 import { skillFor } from './practicalSkills.ts'
@@ -47,6 +48,7 @@ function perform(s: State, a: Action) {
   })
 }
 function apply(s: State, id: string) {
+  if (id.startsWith('away:')) return trip(s, id)
   if (id === 'book:goal') return readPage(s, apply, true)
   if (id === 'book:goalDay') return readDay(s, apply, true)
   if (id === 'book:page') return readPage(s, apply)

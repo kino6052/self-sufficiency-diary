@@ -11,15 +11,31 @@ import { closeSeason } from './seasons.ts'
 import { grow } from './field.ts'
 import { note, remove, stock, weather, type State } from './state.ts'
 
-export function close(s: State) {
+import { emptyMeal } from './crops.ts'
+import { basket } from './variety.ts'
+function travelMeals(s: State) {
+  const meal = {
+    opened: 0,
+    home: 0,
+    gift: 0,
+    shop: s.cfg.people,
+    opening: 0,
+    eaten: emptyMeal(),
+    grown: emptyMeal(),
+  }
+  for (const { crop, kg } of basket(s.cfg, true).items) meal.eaten[crop] = kg / 7
+
+  return meal
+}
+export function close(s: State, away = false) {
   const c = s.cfg,
     w = weather(s),
     t = s.totals
   const problems: string[] = []
-  if (s.mode === 'home' && c.mentalLoad) closeMind(s)
+  if (s.mode === 'home' && c.mentalLoad) closeMind(s, away)
   const tonight = condition(s)
   const spare = s.left
-  t.unplanned += spare
+  if (!away) t.unplanned += spare
   const target = s.beds.find((b) => b.crop && !b.ready && b.wet === 0)
   if (
     s.valve > 0 &&
@@ -36,8 +52,16 @@ export function close(s: State) {
     note(s, 'Valve · ' + c.bedWater + ' L to ' + target.crop + '.')
     if (!s.valve) problems.push('The valve needs a spare.')
   }
-  const served = Math.min(c.people, stock(s))
-  const { home: fromGarden, gift, shop, opening, opened, eaten, grown } = remove(s, served)
+  const served = away ? c.people : Math.min(c.people, stock(s))
+  const {
+    home: fromGarden,
+    gift,
+    shop,
+    opening,
+    opened,
+    eaten,
+    grown,
+  } = away ? travelMeals(s) : remove(s, served)
   s.jars += opened
   t.fromJars += opened
   if (opened) note(s, 'I opened ' + opened + ' kg of tomatoes from my own harvest.')
@@ -48,25 +72,25 @@ export function close(s: State) {
   s.homeDays = fromGarden === c.people ? s.homeDays + 1 : 0
   s.bestHomeDays = Math.max(s.homeDays, s.bestHomeDays)
   if (s.mode === 'home') closeKit(s, served)
-  s.scraps += served
+  if (!away) s.scraps += served
   t.meals += served
   t.short += c.people - served
   if (served < c.people) problems.push('Food short by ' + (c.people - served) + ' kg.')
-  const use = c.people * c.use
+  const use = away ? 0 : c.people * c.use
   const draw = Math.min(use, s.water)
   const localWater = withdraw(s, 'water', draw)
   t.water += draw
   t.thirst += use - draw
   if (draw < use) problems.push('I ran ' + (use - draw) + ' L short.')
-  const fire = Math.min(w.heat, s.fuel)
+  const fire = away ? 0 : Math.min(w.heat, s.fuel)
   const localFire = withdraw(s, 'fuel', fire)
   t.heat += fire
-  if (fire < w.heat) {
+  if (!away && fire < w.heat) {
     t.cold++
     problems.push('Not enough fuel tonight.')
   }
-  s.dirt += c.people
-  if (s.dirt > 4) {
+  if (!away) s.dirt += c.people
+  if (!away && s.dirt > 4) {
     t.dirty++
     if (s.dirt === 5) problems.push('The washing is piling up.')
   }
@@ -106,19 +130,21 @@ export function close(s: State) {
   s.water = Math.min(c.tank, s.water + collected)
   recharge(s, w)
   finishCoverage(s, fromGarden, localWater, localFire, w.heat, eaten, grown)
-  s.fatigue = tonight.tomorrow
-  s.missed = tonight.missed
+  s.fatigue = away ? Math.max(0, s.fatigue - 1) : tonight.tomorrow
+  s.missed = away ? [] : tonight.missed
   s.health = Math.min(5, Math.max(0, s.health + (s.missed.length ? -s.missed.length : 1)))
-  s.lonely = s.today.some((id) =>
-    ['visit', 'help', 'trade', 'gift', 'borrowPart', 'repayPart', 'givePart'].includes(id),
-  )
-    ? 0
-    : s.lonely + 1
+  s.lonely = away
+    ? s.lonely
+    : s.today.some((id) =>
+          ['visit', 'help', 'trade', 'gift', 'borrowPart', 'repayPart', 'givePart'].includes(id),
+        )
+      ? 0
+      : s.lonely + 1
   if (s.day % 30 === 29 && s.desk.model === 'ready') {
     s.desk.model = 'maintenance'
     problems.push('The local model failed its monthly check.')
   }
-  if (spare === c.minutes) note(s, 'I left the day open.')
+  if (!away && spare === c.minutes) note(s, 'I left the day open.')
   if (problems.length) note(s, problems.join(' '))
   if (w.bill) closeSeason(s, w.month, w.year)
   s.day++

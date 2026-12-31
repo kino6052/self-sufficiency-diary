@@ -86,3 +86,7 @@ Open **Write a status entry → Equipment & spares** for the wear and service re
 ## Spare deliveries
 
 Under **Choose another task → Water & power**, buy locally or order a spare by phone. Track it under **Write a status entry → Equipment & spares**. If mud stops the van, collect it at the bridge or wait for a clear morning. **Rehearse spare deliveries** compares ordering ahead and waiting for a diagnosis.
+
+## Take a trip
+
+Choose **Pause & take over → Plan a break or repeat chores**. Check a 7- or 14-day trip, prepare the property or leave. The diary shows what happened and suggests a first task on return. [Trip assumptions](game/SIMULATION.md#leaving-the-property)

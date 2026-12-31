@@ -1,3 +1,4 @@
+import { tripLengths, tripPlan, firstJob } from '../simulation/away.ts'
 import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
@@ -903,7 +904,7 @@ export function mount({
     const choicesTitle = add(choices, 'h2', 'What next?', 'choice-title')
     add(choicesTitle, 'small', s.left + ' min left')
     const options = actions(s),
-      pick = priority(s)
+      pick = (slot().path.at(-1)?.startsWith('away:go:') ? firstJob(s) : undefined) ?? priority(s)
     function action(p: Element, a: (typeof options)[number]) {
       const cost = [a.min + ' min', a.cost ? a.cost + ' zł' : '', a.wh ? a.wh + ' Wh' : '']
         .filter(Boolean)
@@ -924,6 +925,36 @@ export function mount({
       for (const a of options.filter((a) => a.id.startsWith('try:'))) action(review, a)
     }
     const comparison = slot().path.at(-1)
+    if (!practice && comparison?.startsWith('away:check:')) {
+      const days = Number(comparison.split(':')[2])
+      const { blocked, cost } = tripPlan(s, days)
+      button(
+        choices,
+        'Leave for ' + days + ' days',
+        () => act('away:go:' + days),
+        blocked || cost + ' zł',
+      ).disabled = !!blocked
+      const prep = panel(choices, 'Prepare before leaving')
+      for (const a of options) {
+        if (
+          a.id !== pick?.id &&
+          (a.id.startsWith('lift:') ||
+            a.id.startsWith('plot:lift:') ||
+            [
+              'return',
+              'help',
+              'pump',
+              'service',
+              'install',
+              'irrigate',
+              'tech:run',
+              'dry',
+            ].includes(a.id))
+        )
+          action(prep, a)
+      }
+      add(prep, 'small', 'Check again after preparing.')
+    }
     const paths = comparisons.get(comparison ?? '')
     if (!practice && paths) {
       const when =
@@ -1081,7 +1112,21 @@ export function mount({
     if (!pending && !s.beds.some((b) => b.ready))
       button(skip, 'Work ahead until a decision', () => act('until'), 'up to 30 days')
     button(skip, 'Repeat for seven days', () => act('routine7'))
-    button(skip, 'Take seven days off', () => act('week'))
+    button(skip, practice ? 'Take seven days off' : 'Stay home · seven days off', () => act('week'))
+    if (!practice) {
+      add(
+        skip,
+        'small',
+        'Everyone leaves. Meals and water come from outside. No chores or heating. Only the automatic valve can water beds.',
+      )
+      for (const days of tripLengths)
+        button(
+          skip,
+          'Check a ' + days + '-day trip',
+          () => act('away:check:' + days),
+          'No time used',
+        )
+    }
     if (!practice) debugPanel()
     balances()
     notebook()

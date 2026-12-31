@@ -67,9 +67,11 @@ export function outlook(s: State) {
   const tomorrow = Math.max(0, Math.min(5, m.stress + pressure + strain - recovery))
   return { urgent, open, domains, watchDays, alwaysOn, quiet, plan, rest, tomorrow }
 }
-export function closeMind(s: State) {
+export function closeMind(s: State, away = false) {
   const m = s.mind
-  const { urgent, open, quiet, tomorrow, watchDays } = outlook(s)
+  const { urgent, open, quiet, tomorrow, watchDays } = away
+    ? { urgent: [], open: [], quiet: true, tomorrow: Math.max(0, m.stress - 1), watchDays: 0 }
+    : outlook(s)
   m.watchDays = watchDays
   m.news = ''
   if (m.stress < 3 && tomorrow >= 3)

@@ -276,3 +276,13 @@ On Lublin-18 with 1,900 zł, row tools, drip lines and the spinach rack, the two
 | Recorded leisure over three years | 153 h | 250 h |
 
 Both the plot limit and the reading policy change in this comparison. Recorded leisure includes films and novels. Unscheduled minutes and time with neighbours are separate.
+
+## Leaving the property
+
+Pause playback and open **Plan a break or repeat chores**. Check a seven- or fourteen-day trip. The check uses current planting dates, commitments and pantry expiries. It costs no time and cannot predict the weather. Use **Prepare before leaving** to do ordinary tasks at their normal cost, then check again. Choose **Leave** to advance the diary.
+
+Everyone travels together. The household pays for a mixed food basket per person per week before departure. Meals and water are external and earn no home coverage. Travel, lodging and off-site utilities have no separate price. Each night away counts as a quiet evening and relieves one point each of stress and fatigue. The model assumes a restful trip.
+
+Nobody pumps, washes, waters by hand, heats the house or picks crops. Rain, solar charging, the automatic valve, food expiry, bills and missed promises still count. The valve needs power and water above the household reserve. Movable drip lines require a person. Cold nights reduce heating coverage but do not harm absent residents. The model omits freezing damage to the building and pipes.
+
+The return entry shows losses, ready crops and a suggested job. **Daily record** keeps events from the trip. Growth loss adds up across beds. For instance, four beds stalled for two days each lose eight growing days. This measures delayed growth separately from kilograms left unpicked.
