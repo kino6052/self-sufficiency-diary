@@ -1,4 +1,6 @@
-# On the land
+# Aeroaquaponic
+
+Use modern tools and knowledge to make a homestead manageable.
 
 **Play** — Open `dist/index.html` after running `npm ci` and `npm run build` with Node.js 24. The file itself is the offline game. No server required.
 
@@ -15,6 +17,8 @@ Maximize the **self-sufficiency index**. Tap the score under the latest entry to
 ## Grow a year of food
 
 Open **Notebook → New household → Large garden · one adult**. Read from arrival or replay to the third anniversary. The preset starts with substantial equipment and space. It uses the usual nutrition targets. **Write a status entry → A year of food** shows the bed estimates and what is missing for the next batch. See [the assumptions](game/SIMULATION.md#annual-garden).
+
+Choose **Year three with garden tools** to compare the same property with drip irrigation and a lit vertical spinach rack. **Fieldwork and mistakes** counts time spent on both. [Garden tools](game/SIMULATION.md#garden-tools) explains what the comparison measures.
 
 ## Read or play
 

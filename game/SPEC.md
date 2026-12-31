@@ -1,4 +1,4 @@
-# On the land · Living specification
+# Aeroaquaponic · Living specification
 
 ## Clarity on every screen
 

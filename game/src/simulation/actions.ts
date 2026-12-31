@@ -1,3 +1,4 @@
+import { kitActions } from './gardenTech.ts'
 import { fieldActions } from './fieldwork.ts'
 import { mealStock, portion, drying } from './provisions.ts'
 import { preserve, surplus } from './pantry.ts'
@@ -370,6 +371,10 @@ export function choices(s: State) {
   if (s.mode === 'home' && c.fieldRisks) {
     group = 'Field checks'
     fieldActions(s, add)
+  }
+  if (s.mode === 'home') {
+    group = 'Garden tools'
+    kitActions(s, add)
   }
   group = 'Beds & harvest'
   const plots = [s.beds[s.selected], ...s.beds.filter((_, i) => i !== s.selected)]

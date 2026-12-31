@@ -1,3 +1,4 @@
+import { tendKit } from './gardenTech.ts'
 import { tend } from './fieldwork.ts'
 import { workGarden } from './growingPlan.ts'
 import { mealLine } from './nutrition.ts'
@@ -31,7 +32,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       if (reason) {
         const line = reason + ' ' + s.last
         stories.push(line)
-        if (/^(keep:|lift:|plant:|expand$)/.test(id) || (id === 'store:work' && s.shed))
+        if (/^(tech:|keep:|lift:|plant:|expand$)/.test(id) || (id === 'store:work' && s.shed))
           milestoneAction = line
       }
       return true
@@ -65,6 +66,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
   if (c.fieldRisks) tend(s, attempt)
   const ready = s.beds.findIndex((b) => b.ready)
+  if (s.mode === 'home' && (c.smartGarden || s.tech.rack)) tendKit(s, attempt)
   if (c.annualGarden) workGarden(s, attempt)
   else if (ready >= 0)
     doFirst(
@@ -90,8 +92,15 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     if (stock(s) < c.people * (c.shop ? 1 : 3))
       attempt('trade', 'I couldn’t cover meals from the shop. I asked ' + n + ' about work.')
   }
-  if (s.water >= use + c.bedWater && s.beds.some((b) => b.crop && !b.ready && !b.wet))
-    attempt('irrigate', 'The soil was dry under my fingers.')
+  if (
+    (!w.rain || s.tech.runs < 0) &&
+    s.water >= use + c.bedWater &&
+    s.beds.some((b) => b.crop && !b.ready && !b.wet)
+  ) {
+    if (!c.annualGarden && s.tech.runs === 0) attempt('tech:flush')
+    if (s.water >= use + c.bedWater && !(s.tech.runs > 0 && attempt('tech:run')))
+      attempt('irrigate', 'The soil was dry under my fingers.')
+  }
   if (
     s.preserving &&
     s.fuel >= w.heat + c.jarFuel &&

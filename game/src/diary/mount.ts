@@ -57,7 +57,7 @@ export function mount({
   const practice = !!extension
   const family = practice ? 'practice' : 'game'
   const key = 'on-the-land-' + family + '-v1'
-  const title = (mode: Mode) => (mode === 'home' ? 'On the land' : scenarios[mode].title)
+  const title = (mode: Mode) => (mode === 'home' ? 'Aeroaquaponic' : scenarios[mode].title)
   const names = ['home', ...Object.keys(scenarios)] as Mode[]
   const option = (m: Mode) =>
     m === 'home' ? 'My household' : 48 + names.indexOf(m) + ' · ' + title(m)
@@ -178,6 +178,8 @@ export function mount({
         cash: 'Income and prices',
         tank: 'Water and electricity',
         fuel: 'House and beds',
+        smartGarden: 'Garden tools',
+        annualGarden: 'Annual plan',
         groceries: 'Pantry and time',
         rainChance: 'Weather and outages',
       }
@@ -236,14 +238,21 @@ export function mount({
         'small',
         'Separate diary · Lublin-18. Start with loam, compost, a 600 kg pantry, a large pump and off-grid solar. Allow up to 10 hours a day.',
       )
-      function startGarden(days: number) {
-        const diary = fresh('home', 'Lublin-18', largeGarden)
+      function startGarden(days: number, smartGarden = false) {
+        const diary = fresh('home', 'Lublin-18', { ...largeGarden, smartGarden })
         diary.path = ['status:growing', ...Array(days).fill('book:goalDay')]
-        if (days) diary.path.push('status:meals')
+        if (days) diary.path.push(smartGarden ? 'status:fieldwork' : 'status:meals')
         load(diary, !days)
       }
       button(trial, 'Read from the start', () => startGarden(0))
       button(trial, 'See year three', () => startGarden(365 * 3), 'Replay from arrival')
+      add(
+        trial,
+        'small',
+        'Same land with drip lines and a vertical spinach rack. I’ll buy them as I can afford them.',
+      )
+      button(trial, 'Start with garden tools', () => startGarden(0, true))
+      button(trial, 'Year three with garden tools', () => startGarden(1095, true))
     }
   }
   function entryFeed() {

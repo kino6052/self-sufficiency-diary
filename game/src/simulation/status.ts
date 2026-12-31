@@ -1,3 +1,4 @@
+import { kitReport } from './gardenTech.ts'
 import { fieldReport } from './fieldwork.ts'
 import { gardenReport } from './growingPlan.ts'
 import { nutritionLines } from './nutrition.ts'
@@ -150,6 +151,7 @@ export function statusEntry(s: State, topic: string) {
       break
     case 'fieldwork':
       lines.push(...fieldReport(s))
+      if (s.tech.rack || s.tech.runs >= 0) lines.push(...indexLines(s).slice(1, 2), ...kitReport(s))
       break
     case 'growing':
       lines.push(...gardenReport(s))
@@ -166,6 +168,7 @@ export function statusEntry(s: State, topic: string) {
             .map((crop) => foods[crop].name + ' · ' + Math.round(eaten[crop] * 10) / 10 + ' kg'),
           line,
           ...nutritionLines(s),
+          ...kitReport(s, true),
         )
       break
     }

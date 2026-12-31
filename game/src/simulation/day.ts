@@ -1,3 +1,4 @@
+import { closeKit } from './gardenTech.ts'
 import { closeField } from './fieldwork.ts'
 import { power, withdraw, recharge, finishCoverage } from './independence.ts'
 import { neighbourDay } from './neighbour.ts'
@@ -42,6 +43,7 @@ export function close(s: State) {
   t.home += fromGarden
   s.homeDays = fromGarden === c.people ? s.homeDays + 1 : 0
   s.bestHomeDays = Math.max(s.homeDays, s.bestHomeDays)
+  if (s.mode === 'home') closeKit(s, served)
   s.scraps += served
   t.meals += served
   t.short += c.people - served

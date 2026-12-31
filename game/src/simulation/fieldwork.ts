@@ -252,7 +252,11 @@ export function fieldReport(s: State) {
   const due = weeds(s).length
   return [
     f.minutes.length
-      ? 'Last ' + f.minutes.length + ' days · ' + hrs(total) + ' on the beds'
+      ? 'Last ' +
+        f.minutes.length +
+        ' days · ' +
+        hrs(total) +
+        (s.tech.rack ? ' in the garden' : ' on the beds')
       : 'No completed field days yet.',
     'Last 7 days · ' + hrs(rolling) + ' · peak week ' + hrs(peak),
     'Today · ' +
