@@ -1,3 +1,4 @@
+import { workGarden } from './growingPlan.ts'
 import { mealLine } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
 import { cashReserve, variety } from './variety.ts'
@@ -62,7 +63,8 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   }
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
   const ready = s.beds.findIndex((b) => b.ready)
-  if (ready >= 0)
+  if (c.annualGarden) workGarden(s, attempt)
+  else if (ready >= 0)
     doFirst(
       ['keep:' + ready, 'lift:' + ready],
       'I lifted the ' + s.beds[ready].crop + ' from bed ' + (ready + 1) + '.',
@@ -107,7 +109,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   if (day === 0) {
     attempt('think', 'I put the long list aside and counted what I had.')
     attempt('advice')
-  } else if (w.window && s.beds.some((b) => !b.crop)) {
+  } else if (!c.annualGarden && w.window && s.beds.some((b) => !b.crop)) {
     const plot = s.beds.findIndex((b) => !b.crop && b.cleared)
     const i = plot >= 0 ? plot : s.beds.findIndex((b) => !b.crop)
     const bed = s.beds[i]
@@ -150,6 +152,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     }
   }
   if (
+    !c.annualGarden &&
     w.month >= 7 &&
     w.month <= 9 &&
     s.totals.harvest > 0 &&

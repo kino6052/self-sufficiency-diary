@@ -1,3 +1,4 @@
+import { mealStock, portion, drying } from './provisions.ts'
 import { preserve, surplus } from './pantry.ts'
 import { basket } from './variety.ts'
 import { withdraw } from './independence.ts'
@@ -478,6 +479,28 @@ export function choices(s: State) {
   })
   group = 'Pantry & work'
   if (s.mode === 'home') {
+    if (s.food.some((f) => f.source === 'home')) {
+      const meals = mealStock(s)
+      if (!s.portions)
+        add(
+          'portion',
+          'Plan seven homegrown portions',
+          15,
+          () => portion(s, meals.lots),
+          !meals.weeks && 'Need ' + meals.missing.join(', '),
+        )
+      const batch = drying(s)
+      if (batch.kg)
+        add(
+          'dry',
+          'Dry and pack ' + batch.kg + ' kg',
+          c.dryMin,
+          batch.work,
+          !s.shed ? 'Build the food store' : once('dry') ? 'Dryer busy today' : false,
+          batch.kg * c.dryCost,
+          batch.kg * c.dryWh,
+        )
+    }
     const losses = surplus(s)
     const risk = losses.reduce((n, x) => n + x.kg, 0)
     if (risk) {

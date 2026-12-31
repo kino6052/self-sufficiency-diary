@@ -8,6 +8,10 @@
 
 Maximize the **self-sufficiency index**. Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).
 
+## Grow a year of food
+
+Open **Notebook → New household → Large garden · one adult**. Read from arrival or replay to the third anniversary. The preset starts with substantial equipment and space. It uses the usual nutrition targets. **Write a status entry → A year of food** shows the bed estimates and what is missing for the next batch. See [the assumptions](game/SIMULATION.md#annual-garden).
+
 ## Read or play
 
 New diaries open in **autopilot**. Pick a reading speed or use **Next page**. The first fortnight advances one day at a time. Later pages can cover up to seven quiet days. Expand **Daily record** for actual actions, costs and events. Reading pauses when you open the notebook or inspect an entry. Reloaded diaries wait for **Read on**.

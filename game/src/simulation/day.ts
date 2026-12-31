@@ -117,6 +117,10 @@ export function close(s: State) {
   s.today = []
   s.priority = ''
   const before = stock(s)
+  if (s.portionExpiry <= s.day) {
+    s.portions = 0
+    s.portionExpiry = Number.MAX_SAFE_INTEGER
+  }
   for (const f of s.food) if (f.release !== undefined && f.expires <= s.day) s.jars += f.kg
   s.food = s.food.filter((f) => f.expires > s.day)
   const spoiled = before - stock(s)

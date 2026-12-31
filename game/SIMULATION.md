@@ -90,3 +90,22 @@ The default game budget is one reusable jar per kilogram, 2 zł per new jar, 60 
 Autopilot shops around the winter reserve. The household can open jars early to avoid hunger or expiry. From December it eats perishable food first, then released jars, then longer-lived stocks. Eating or discarding the contents returns the jar. A jar given away goes with the food.
 
 The comparison runs the same household and weather twice until the morning of 1 March. Both copies keep existing jars. Winter meals count from 1 December or today if winter has already started. The other amounts cover the entire rehearsal. Purchases exclude bills. The score keeps its usual rolling window.
+
+## Annual garden
+
+The default household still has room for 12 beds. Household setup allows up to 120. Enable **Grow for a full year** for a planting plan that works back from a fixed menu. The plan assumes the standard nutrition targets even when the player edits them. It estimates the following amounts for 53 seven-portion batches for one adult. Bed estimates include 12% extra for losses, rounded up. The field simulation determines actual yields.
+
+| Crop | kg per batch | Annual kg | Estimated kg per bed | Beds |
+|---|---:|---:|---:|---:|
+| Dry beans | 2 | 106 | 2 | 60 |
+| Sunflower kernels | 1 | 53 | 3 | 20 |
+| Carrots | 3 | 159 | 18 | 10 |
+| Potatoes | 1 | 53 | 22 | 3 |
+
+Under **Pantry & work**, planning portions takes 15 minutes. It reserves actual homegrown lots with enough shelf life for seven portions. The ingredients remain in pantry capacity, keep the earliest expiry and count toward the index only as each portion is eaten. The four modeled targets omit micronutrients and dietary variety beyond these crops.
+
+Drying requires the food store. The game assumes the store includes a dryer. It accepts homegrown carrots, potatoes and sunflower kernels once per lot portion. A batch takes 45 minutes of work, 1,200 Wh and 2 zł per kg, at most once a day. The 450-day shelf life is a game assumption. The simulation tracks fresh-weight equivalents and ignores processing losses. These rules do not establish safe storage times.
+
+**Large garden · one adult** uses village seed Lublin-18. It starts with space for 96 beds, loam, 192 compost batches, a 600 kg pantry, a 600 L tank, a 400 L pump using 800 Wh per run, an empty 24 kWh battery and 12 kWh of solar generation per dry day. The grid is disconnected. The time budget is 600 minutes per day and the dryer takes up to 8 kg per batch. Starting infrastructure has no acquisition cost in this on-land scenario.
+
+The household prepares 93 beds, earns planting money, builds the store and starts sowing the following spring. It staggers planting, waters dry beds and schedules drying on sunny days. The year-three shortcut replays 1,095 ordinary autopilot days. A full year of homegrown meals can still require purchased seed, equipment, paid work and bills. Subsequent harvests depend on fertility, weather, labour and storage.

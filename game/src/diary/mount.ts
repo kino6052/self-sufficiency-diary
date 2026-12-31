@@ -1,3 +1,4 @@
+import { largeGarden } from '../simulation/growingPlan.ts'
 import { indexLines, improvements } from '../simulation/independence.ts'
 import { reader } from './reader.ts'
 import { shipment } from '../simulation/supplies.ts'
@@ -227,6 +228,22 @@ export function mount({
         err.textContent = (e as Error).message
       }
     })
+    if (!practice) {
+      const trial = panel(box, 'Large garden · one adult')
+      add(
+        trial,
+        'small',
+        'Separate diary · Lublin-18. Start with loam, compost, a 600 kg pantry, a large pump and off-grid solar. Allow up to 10 hours a day.',
+      )
+      function startGarden(days: number) {
+        const diary = fresh('home', 'Lublin-18', largeGarden)
+        diary.path = ['status:growing', ...Array(days).fill('book:goalDay')]
+        if (days) diary.path.push('status:meals')
+        load(diary, !days)
+      }
+      button(trial, 'Read from the start', () => startGarden(0))
+      button(trial, 'See year three', () => startGarden(365 * 3), 'Replay from arrival')
+    }
   }
   function entryFeed() {
     const feed = add(main, 'section', '', 'entries')
@@ -464,12 +481,13 @@ export function mount({
       stock(s) + ' / ' + c.storage + ' kg · ' + c.people + ' kg needed today',
     ])
       add(b, 'p', line)
+    if (s.portions) add(b, 'small', s.portions + ' homegrown portions set aside')
     for (const x of s.food)
       add(
         b,
         'small',
         x.crop +
-          (x.release === undefined ? '' : ' in jars') +
+          (x.dried ? ' · dried' : x.release === undefined ? '' : ' in jars') +
           ' · ' +
           x.kg +
           ' kg · ' +

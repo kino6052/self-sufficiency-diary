@@ -40,6 +40,7 @@ export function variety(s: State) {
       week.clear()
     }
   }
+  for (const crop of crops) eaten[crop] = Math.round(eaten[crop] * 1000) / 1000
   const main = crops.reduce((a, b) => (eaten[a] >= eaten[b] ? a : b))
   const total = crops.reduce((n, k) => n + eaten[k], 0)
   const share = total

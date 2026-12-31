@@ -1,8 +1,9 @@
+import { ration, portions } from './provisions.ts'
 import { ledger } from './independence.ts'
 import { ground } from './field.ts'
 import { generate, configure, stream } from '../../../shared/world/generate.ts'
 import { emptyDesk } from '../../../shared/learning/desk.ts'
-import { foods, emptyMeal, type Crop } from './crops.ts'
+import { crops, foods, emptyMeal, type Crop } from './crops.ts'
 
 export type Mode = string
 export const defaults = {
@@ -58,6 +59,7 @@ export const defaults = {
   serviceWarning: 2,
   serviceMin: 30,
   bedCount: 2,
+  annualGarden: false,
   plotLimit: 12,
   markMin: 70,
   soil: 0,
@@ -71,6 +73,11 @@ export const defaults = {
   bedWater: 10,
   groceries: 14,
   storage: 80,
+  dryBatch: 12,
+  dryDays: 450,
+  dryMin: 45,
+  dryWh: 1200,
+  dryCost: 2,
   weeklyMeals: true,
   dailyKcal: 2000,
   dailyProtein: 50,
@@ -149,6 +156,7 @@ export const labels: Record<keyof Config, string> = {
   serviceWarning: 'Pump warning · runs left',
   serviceMin: 'Preventive service · min',
   bedCount: 'Starting beds',
+  annualGarden: 'Grow for a full year',
   plotLimit: 'Bed expansion limit',
   markMin: 'Mark another bed · min',
   soil: 'Soil · 0 varied, 1 sand, 2 loam, 3 clay',
@@ -173,6 +181,11 @@ export const labels: Record<keyof Config, string> = {
   jarMin: 'Preserving · min/batch',
   jarFuel: 'Preserving · bundles/batch',
   jarDays: 'Preserved shelf life · game days',
+  dryBatch: 'Dryer batch · kg',
+  dryDays: 'Dried shelf life · game days',
+  dryMin: 'Drying work · min/batch',
+  dryWh: 'Drying · Wh/kg',
+  dryCost: 'Drying and packing · zł/kg',
   storage: 'Pantry room · kg',
   help: 'Help a neighbour · min',
   rest: 'Film length · min',
@@ -186,7 +199,7 @@ export function limits(k: keyof Config) {
     minutes: 900,
     spareDays: 365,
     bedCount: 12,
-    plotLimit: 24,
+    plotLimit: 120,
     soil: 3,
     plantingEnd: 31,
     outage: 100,
@@ -233,6 +246,10 @@ export function limits(k: keyof Config) {
       'jarBatch',
       'jarMin',
       'jarDays',
+      'dryBatch',
+      'dryDays',
+      'dryMin',
+      'dryWh',
       'dailyKcal',
       'dailyProtein',
       'dailyFat',
@@ -278,6 +295,7 @@ export type Food = {
   kg: number
   expires: number
   release?: number
+  dried?: boolean
   source: 'home' | 'shop' | 'gift' | 'opening'
   lot: string
 }
@@ -399,6 +417,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     batch: 0,
     parts: cfg.parts,
     food,
+    portions: 0,
+    portionExpiry: Number.MAX_SAFE_INTEGER,
     beds,
     selected: 0,
     seeds: { potato: 1, bean: 1, carrot: 1, tomato: 1, sunflower: 0 },
@@ -522,7 +542,7 @@ export function weather(s: State) {
   }
 }
 export function stock(s: State) {
-  return s.food.reduce((n, x) => n + x.kg, 0)
+  return s.portions + s.food.reduce((n, x) => n + x.kg, 0)
 }
 export type Entry = {
   day: number
@@ -563,6 +583,15 @@ export function remove(s: State, kg: number) {
     gift: 0,
     shop: 0,
     opening: 0,
+  }
+  if (s.portions) {
+    const used = Math.min(kg, s.portions)
+    removed.home += used
+    for (const crop of crops)
+      removed.eaten[crop] = removed.grown[crop] = (used * ration[crop]) / portions
+    s.portions -= used
+    kg -= used
+    if (!s.portions) s.portionExpiry = Number.MAX_SAFE_INTEGER
   }
   // Eat perishable crops before released jars and longer-lived stocks.
   // Held jars are always available in a shortage.

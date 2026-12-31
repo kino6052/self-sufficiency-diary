@@ -1,0 +1,112 @@
+import { mealStock, drying, portions, ration } from './provisions.ts'
+import { weather, type State, type Settings } from './state.ts'
+import { cashReserve } from './variety.ts'
+
+export const largeGarden: Settings = {
+  annualGarden: true,
+  plotLimit: 96,
+  minutes: 600,
+  storage: 600,
+  compost: 192,
+  soil: 2,
+  tank: 600,
+  pumpL: 400,
+  pumpWh: 800,
+  solar: 12000,
+  capacity: 24000,
+  grid: false,
+  charge: 0,
+  dryBatch: 8,
+}
+// Planning estimates in kg per bed. The field model determines actual yields.
+const harvest = { bean: 2, sunflower: 3, carrot: 18, potato: 22 }
+type Staple = keyof typeof harvest
+const staples = Object.keys(harvest) as Staple[]
+export function growingPlan(s: State) {
+  const weeks = Math.ceil((365 * s.cfg.people) / portions)
+  const rows = staples.map((crop) => {
+    const kg = weeks * ration[crop]
+    const beds = Math.ceil((kg * 1.12) / harvest[crop])
+    return { crop, kg, beds, planted: s.beds.filter((b) => b.crop === crop).length }
+  })
+  return { rows, total: rows.reduce((n, r) => n + r.beds, 0) }
+}
+
+export function workGarden(s: State, attempt: (id: string, reason?: string) => boolean) {
+  const c = s.cfg,
+    w = weather(s),
+    { rows, total } = growingPlan(s)
+  const limit = Math.min(total, c.plotLimit)
+  const growing = s.beds.some((b) => b.crop)
+  if (!s.shed) {
+    if (s.order >= 0) attempt('door') || attempt('collect')
+    else if (s.boards < c.storeBoards) attempt('order', 'I’ll need a store before harvest.')
+    else if (s.left >= c.storeFrameMin + c.storeHandMin + 50) {
+      if (!s.drill) attempt('borrow')
+      if (s.drill && attempt('build', 'I put up the food store.')) attempt('return')
+    }
+  }
+  // While the beds are empty, put money aside for the next sowing window.
+  if (s.cash < cashReserve(s) + limit * 35 && !growing)
+    attempt('work', 'I put aside money for planting stock.')
+  if (s.beds.length < limit) attempt('expand', 'I marked out another bed for next spring.')
+  if (!s.batch && s.scraps >= 7) attempt('compost')
+  if (!growing || !w.window) {
+    const i = s.beds.findIndex((b) => !b.checked)
+    if (i >= 0) attempt('soil:' + i)
+    const k = s.beds.findIndex((b) => !b.crop && b.organic < 2)
+    if (k >= 0 && s.compost) attempt('amend:' + k)
+    if (s.beds.some((b) => !b.crop && !b.cleared) && s.left > c.clearMin + 100)
+      attempt('clear', 'I cleared a bed before planting season.')
+  }
+  // Spread planting across the days still available. Fill the least complete crop first.
+  if (w.window && s.beds.length >= limit) {
+    const daysLeft = w.month === 3 ? 30 - w.day + 1 + c.plantingEnd : c.plantingEnd - w.day + 1
+    const empty = s.beds.filter((b) => b.cleared && !b.crop).length
+    for (let i = 0; i < Math.ceil(empty / daysLeft); i++) {
+      const next = rows
+        .filter((r) => r.planted < r.beds)
+        .sort((a, b) => a.planted / a.beds - b.planted / b.beds)[0]
+      if (!next) break
+      if (!s.seeds[next.crop] && !attempt('seed:' + next.crop)) break
+      if (!attempt('plant:' + next.crop, 'I planted for the weekly menu.')) break
+      next.planted++
+    }
+  }
+  for (const [i, b] of s.beds.entries()) {
+    if (b.ready && s.left >= 135) attempt('lift:' + i, 'I brought in another crop.')
+  }
+  if (s.shed && (!w.rain || !c.solar) && drying(s).kg)
+    attempt('dry', 'I set aside time to protect the harvest.')
+  if (!s.portions && mealStock(s).weeks) attempt('portion', 'I have enough of all four crops.')
+  if (c.well && s.pump <= Math.min(3, c.wear - 1)) {
+    if (!s.parts) attempt('part')
+    if (s.pump) attempt('maintain')
+  }
+  if (!w.rain) {
+    while (s.left >= 60 && s.beds.some((b) => b.crop && !b.ready && !b.wet)) {
+      if (s.water < c.bedWater + c.use * c.people && !attempt('pump')) break
+      if (s.water < c.bedWater + c.use * c.people || !attempt('irrigate')) break
+    }
+  }
+}
+
+export function gardenReport(s: State) {
+  const { rows, total } = growingPlan(s)
+  const { weeks, missing } = mealStock(s)
+  return [
+    'For one year · ' +
+      total +
+      ' beds estimated, ' +
+      s.beds.length +
+      ' marked, ' +
+      s.cfg.plotLimit +
+      ' allowed',
+    ...rows.map((r) => r.crop + ' · ' + r.kg + ' kg target · ' + r.beds + ' beds'),
+    'Assumes 12% extra for losses. Yields depend on soil and weather.',
+    'On hand · ' + (s.portions + weeks * portions) + ' portions before further spoilage',
+    'Per batch · 3 kg carrots, 2 kg beans, 1 kg potatoes and 1 kg kernels.',
+    ...(missing.length ? ['Still needed · ' + missing.join(', ')] : []),
+    'Drying needs a store, power, time and cash.',
+  ]
+}

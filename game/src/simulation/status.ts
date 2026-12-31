@@ -1,3 +1,4 @@
+import { gardenReport } from './growingPlan.ts'
 import { nutritionLines } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
 import { variety } from './variety.ts'
@@ -16,6 +17,7 @@ export const reports = {
   land: 'Beds & building',
   world: 'Village & weather',
   meals: 'What I ate',
+  growing: 'A year of food',
   progress: 'Self-sufficiency so far',
 }
 
@@ -144,6 +146,9 @@ export function statusEntry(s: State, topic: string) {
         ...commitments,
       )
       break
+    case 'growing':
+      lines.push(...gardenReport(s))
+      break
     case 'meals': {
       const { eaten, line } = variety(s)
       const days = s.coverage.days.length
@@ -153,7 +158,7 @@ export function statusEntry(s: State, topic: string) {
           'Last ' + days + (days === 1 ? ' day' : ' days'),
           ...crops
             .filter((crop) => eaten[crop])
-            .map((crop) => foods[crop].name + ' · ' + eaten[crop] + ' kg'),
+            .map((crop) => foods[crop].name + ' · ' + Math.round(eaten[crop] * 10) / 10 + ' kg'),
           line,
           ...nutritionLines(s),
         )
