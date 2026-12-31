@@ -1,3 +1,4 @@
+import { gravityLine } from '../simulation/gravity.ts'
 import { tripLengths, tripPlan, firstJob } from '../simulation/away.ts'
 import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
@@ -111,9 +112,10 @@ export function mount({
     book?.set(autoplay && !s.debug)
     render(save.path.length === 0)
   }
-  function act(id: string) {
+  function act(id: string, recheck?: string) {
     const text = slot().notes[s.day]?.trim()
     const ids = text && !id.startsWith('note:') ? ['note:' + text, id] : [id]
+    if (recheck) ids.push(recheck)
     const day = s.day
     s = ids.reduce(step, s)
     delete slot().notes[day]
@@ -609,7 +611,8 @@ export function mount({
     const w = weather(s),
       c = s.cfg
     for (const line of [
-      s.valve < 0 ? 'Manual irrigation' : s.valve + ' automatic runs until service',
+      ...(s.gravity.beds.length ? [gravityLine(s)] : []),
+      s.valve < 0 ? 'No powered valve' : s.valve + ' automatic runs until service',
       s.water +
         ' / ' +
         c.tank +
@@ -905,11 +908,11 @@ export function mount({
     add(choicesTitle, 'small', s.left + ' min left')
     const options = actions(s),
       pick = (slot().path.at(-1)?.startsWith('away:go:') ? firstJob(s) : undefined) ?? priority(s)
-    function action(p: Element, a: (typeof options)[number]) {
+    function action(p: Element, a: (typeof options)[number], recheck?: string) {
       const cost = [a.min + ' min', a.cost ? a.cost + ' zł' : '', a.wh ? a.wh + ' Wh' : '']
         .filter(Boolean)
         .join(' · ')
-      button(p, a.label, () => act(a.id), a.block || cost).disabled = !!a.block
+      button(p, a.label, () => act(a.id, recheck), a.block || cost).disabled = !!a.block
     }
     const lessonCase = seminars.find((x) => x.id === s.course.pending)
     if (lessonCase) {
@@ -935,25 +938,31 @@ export function mount({
         blocked || cost + ' zł',
       ).disabled = !!blocked
       const prep = panel(choices, 'Prepare before leaving')
+      if (
+        c.backyard &&
+        !s.read.includes('mulch') &&
+        s.beds.some((b) => b.crop && !b.ready && !b.mulch)
+      )
+        button(
+          prep,
+          'Study mulch · Backyard p. 114',
+          () => act('learn:mulch', comparison),
+          '20 min',
+        ).disabled = s.left < 20
       for (const a of options) {
         if (
-          a.id !== pick?.id &&
-          (a.id.startsWith('lift:') ||
-            a.id.startsWith('plot:lift:') ||
-            [
-              'return',
-              'help',
-              'pump',
-              'service',
-              'install',
-              'irrigate',
-              'tech:run',
-              'dry',
-            ].includes(a.id))
+          a.id === 'field:weed' ||
+          a.id.startsWith('gravity:') ||
+          a.id.startsWith('mulch:') ||
+          a.id.startsWith('lift:') ||
+          a.id.startsWith('plot:lift:') ||
+          ['return', 'help', 'pump', 'service', 'install', 'irrigate', 'tech:run', 'dry'].includes(
+            a.id,
+          )
         )
-          action(prep, a)
+          action(prep, a, comparison)
       }
-      add(prep, 'small', 'Check again after preparing.')
+      add(prep, 'small', 'The trip check updates after each task.')
     }
     const paths = comparisons.get(comparison ?? '')
     if (!practice && paths) {
@@ -976,7 +985,8 @@ export function mount({
       const patch = panel(choices, 'Look closer · wilting leaves')
       patch.open = true
       for (const a of options)
-        if (a.group === 'Field checks' && a.id !== 'field:weed') action(patch, a)
+        if (a.group === 'Field checks' && a.id !== 'field:weed' && a.id !== pick?.id)
+          action(patch, a)
     }
     if (pick) action(choices, pick)
     if (s.storeLeft) {
@@ -1117,7 +1127,7 @@ export function mount({
       add(
         skip,
         'small',
-        'Everyone leaves. Meals and water come from outside. No chores or heating. Only the automatic valve can water beds.',
+        'Everyone leaves. Meals and water come from outside. No chores or heating. Only the valve and gravity kit can water beds.',
       )
       for (const days of tripLengths)
         button(

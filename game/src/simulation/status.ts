@@ -1,3 +1,4 @@
+import { gravityLine } from './gravity.ts'
 import { land, plotLines } from './ogorod.ts'
 import { mindLines } from './mind.ts'
 import { practiceProgress, reviewPrompt } from './practicalSkills.ts'
@@ -99,6 +100,7 @@ export function statusEntry(s: State, topic: string) {
       )
       break
     case 'equipment':
+      if (s.gravity.beds.length) lines.push(gravityLine(s))
       if (s.panel || c.solar)
         lines.push('Solar · ' + (c.solar + (s.panel ? c.panelWh : 0)) + ' Wh per dry day')
       if (s.spareDue >= 0) lines.push(shipment(s))
@@ -108,7 +110,11 @@ export function statusEntry(s: State, topic: string) {
           : s.pump
             ? 'Pump · ' + s.pump + '/' + c.wear + ' runs left'
             : 'Pump stopped · ' + (s.diagnosed ? 'service needed' : 'check the record'),
-        s.valve < 0 ? 'Manual irrigation' : 'Valve · ' + s.valve + '/' + c.valveRuns + ' runs left',
+        s.valve < 0
+          ? s.gravity.beds.length
+            ? 'No powered valve'
+            : 'Manual irrigation'
+          : 'Valve · ' + s.valve + '/' + c.valveRuns + ' runs left',
         s.parts +
           ' spares shared · ' +
           (s.drill ? 'drill due ' + date(s, s.due) : 'no borrowed drill'),

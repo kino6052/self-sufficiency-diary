@@ -96,6 +96,7 @@ export function grow(s: State, w: ReturnType<typeof weather>, events: string[]) 
             : excess && b.texture === 3
               ? 'saturated'
               : obstacle
+    if (cause === 'dry') s.field.dryDays++
     if (cause === 'wilting') s.field.stalled++
     if (cause && cause !== 'weeds') {
       b.stress++

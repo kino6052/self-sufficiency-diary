@@ -1,3 +1,4 @@
+import { gravityActions } from './gravity.ts'
 import { plotActions } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
@@ -275,6 +276,7 @@ export function choices(s: State) {
       shop,
       c.panelPrice,
     )
+  if (s.mode === 'home') gravityActions(s, add)
   if (s.valve === -1)
     add(
       'install',

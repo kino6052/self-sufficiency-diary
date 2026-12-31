@@ -1,3 +1,4 @@
+import { gravityLine } from './gravity.ts'
 import { close } from './day.ts'
 import { date, note, stock, weather, type State } from './state.ts'
 import { basket } from './variety.ts'
@@ -31,8 +32,16 @@ export function tripPlan(s: State, days: number) {
         ' growing beds · ' +
         (s.valve > 0
           ? 'valve checks one dry bed each night · ' + s.valve + ' runs left'
-          : 'no automatic watering'),
+          : s.gravity.beds.length
+            ? 'gravity only'
+            : 'no automatic watering'),
     )
+  if (s.gravity.beds.length) risks.push(gravityLine(s))
+  if (active) {
+    const mulched = s.beds.filter((b) => b.crop && !b.ready && b.mulch).length
+    if (mulched < active)
+      risks.push(active - mulched + ' beds without mulch · faster drying in heat.')
+  }
   if (s.plot.strips.length) risks.push('Open rows depend on rain.')
   if (s.tech.rack) risks.push('The spinach rack needs daily care.')
   if (s.cash - cost < s.arrears + s.cfg.bill) risks.push('Less than one bill in reserve.')
@@ -47,9 +56,14 @@ export function firstJob(s: State) {
     s.arrears ? 'work' : '',
     'plot:lift:',
     'lift:',
+    'field:probe',
+    'field:look',
+    s.gravity.litres < s.cfg.bedWater ? 'gravity:fill' : '',
+    s.gravity.doses === 0 ? 'gravity:flush' : '',
     'tech:run',
     'irrigate',
     'plot:hoe:',
+    'field:weed',
     'wash',
   ]
   const options = choices(s)
@@ -83,6 +97,7 @@ export function trip(s: State, id: string) {
   const start = s.log.length,
     t = s.totals,
     before = { ...t },
+    dry = s.field.dryDays,
     stalled = s.field.stalled,
     lost = s.plot.lost
   s.cash -= cost
@@ -110,6 +125,8 @@ export function trip(s: State, id: string) {
         harvest(s) +
         ' ready to pick',
       t.irrigated - before.irrigated + ' L automatic watering · ' + s.water + ' L left',
+      ...(s.gravity.beds.length ? [gravityLine(s)] : []),
+      ...(s.field.dryDays > dry ? [s.field.dryDays - dry + ' dry days summed across beds.'] : []),
       ...(s.field.stalled > stalled
         ? [s.field.stalled - stalled + ' growing days lost across beds to weeds or wilting.']
         : []),

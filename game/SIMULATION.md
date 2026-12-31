@@ -286,3 +286,13 @@ Everyone travels together. The household pays for a mixed food basket per person
 Nobody pumps, washes, waters by hand, heats the house or picks crops. Rain, solar charging, the automatic valve, food expiry, bills and missed promises still count. The valve needs power and water above the household reserve. Movable drip lines require a person. Cold nights reduce heating coverage but do not harm absent residents. The model omits freezing damage to the building and pipes.
 
 The return entry shows losses, ready crops and a suggested job. **Daily record** keeps events from the trip. Growth loss adds up across beds. For instance, four beds stalled for two days each lose eight growing days. This measures delayed growth separately from kilograms left unpicked.
+
+### Watering during a break
+
+Choose **Prepare before leaving** after a trip check. Each task uses normal time and materials and updates the check. Study the mulch lesson from *The Self-Sufficient Backyard* (p. 114), clear weeds and use one finished compost batch per bed. In the game mulch delays the next weeding and slows drying on hot days.
+
+The optional gravity kit costs 320 zł and takes 90 minutes to fit. Its outlets stay on the first four growing beds until moved. Transfer water from the house tank while leaving one day's household allowance. Each dry connected bed can receive a 10 L dose before the powered valve runs. Exposed beds skip watering in rain. The 160 L reservoir needs manual refilling. After 16 doses the filter clogs. Cleaning takes 15 minutes and 5 L from the reservoir. Check **House, pantry & beds** for remaining water and doses.
+
+These adjustable game assumptions represent a low-pressure system with moisture-sensitive outlets. The simulation omits elevation, pressure variation, leaks and uneven flow. The kit cannot irrigate open rows.
+
+In a 14-day Lublin-18 trip starting on day 800, all 16 beds already had mulch. The comparison used the same paid work before both trips. Fitting and filling the kit reduced dry bed-days from 48 to 36. Four beds used 40 L and 120 L stayed in the reservoir. A dry bed-day means one growing bed had no moisture for one simulated day. Weeds and wilting still cost 80.5 growing days across beds in both runs.

@@ -6,7 +6,7 @@ const responsibilities: [string, RegExp][] = [
   ['heating', /^(wood|fuel|seal)$/],
   [
     'beds',
-    /^(plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
+    /^(gravity:|plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
   ],
   ['spinach rack', /^tech:(tend|rack)$/],
   ['pantry', /^(dry|portion|preserve|jars|shop:|basket)/],

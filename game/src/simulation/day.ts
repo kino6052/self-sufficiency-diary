@@ -1,3 +1,4 @@
+import { waterByGravity } from './gravity.ts'
 import { growRows } from './ogorod.ts'
 import { closeMind } from './mind.ts'
 import { reviewPrompt } from './practicalSkills.ts'
@@ -36,6 +37,7 @@ export function close(s: State, away = false) {
   const tonight = condition(s)
   const spare = s.left
   if (!away) t.unplanned += spare
+  waterByGravity(s, w.rain, problems)
   const target = s.beds.find((b) => b.crop && !b.ready && b.wet === 0)
   if (
     s.valve > 0 &&

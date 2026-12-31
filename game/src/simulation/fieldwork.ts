@@ -38,6 +38,7 @@ export function fieldJournal() {
     wastedWater: 0,
     weedMinutes: 0,
     stalled: 0,
+    dryDays: 0,
     events: 0,
     news: '',
     today: 0,
