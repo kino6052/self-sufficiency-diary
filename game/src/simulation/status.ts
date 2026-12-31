@@ -1,3 +1,4 @@
+import { fieldReport } from './fieldwork.ts'
 import { gardenReport } from './growingPlan.ts'
 import { nutritionLines } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
@@ -17,6 +18,7 @@ export const reports = {
   land: 'Beds & building',
   world: 'Village & weather',
   meals: 'What I ate',
+  fieldwork: 'Fieldwork and mistakes',
   growing: 'A year of food',
   progress: 'Self-sufficiency so far',
 }
@@ -145,6 +147,9 @@ export function statusEntry(s: State, topic: string) {
         neighbour + (w.available ? ' is free today.' : ' is away today.'),
         ...commitments,
       )
+      break
+    case 'fieldwork':
+      lines.push(...fieldReport(s))
       break
     case 'growing':
       lines.push(...gardenReport(s))

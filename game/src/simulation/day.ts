@@ -1,3 +1,4 @@
+import { closeField } from './fieldwork.ts'
 import { power, withdraw, recharge, finishCoverage } from './independence.ts'
 import { neighbourDay } from './neighbour.ts'
 import { deliverSpare } from './supplies.ts'
@@ -88,6 +89,9 @@ export function close(s: State) {
       problems.push('Bills paid · ' + pay + ' zł. Still due · ' + s.arrears + ' zł.')
   }
   grow(s, w, problems)
+  if (s.mode === 'home') {
+    closeField(s, w.rain)
+  }
   const collected = w.rain * 4
   t.rain += collected
   t.overflow += Math.max(0, s.water + collected - c.tank)
@@ -167,5 +171,7 @@ export function close(s: State) {
       correction += Math.abs(diff) + ' °C ' + (diff > 0 ? 'warmer' : 'cooler') + ' than forecast. '
     if (!correction) correction = 'The forecast held. '
   }
-  note(s, delivery + correction + message, { kind: 'morning' })
+  note(s, (s.field.news ? s.field.news + '\n' : '') + delivery + correction + message, {
+    kind: 'morning',
+  })
 }

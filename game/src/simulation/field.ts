@@ -1,3 +1,4 @@
+import { growthBlocked } from './fieldwork.ts'
 import { foods } from './crops.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import type { Config, State, weather } from './state.ts'
@@ -7,6 +8,7 @@ export function ground(seed: string, c: Config, i: number) {
   const roll = stream(seed, 'soil/' + i)
   const texture = c.soil || 1 + roll(3)
   return {
+    weedDue: 0,
     texture,
     fertility: 55 + roll(26),
     checked: false,
@@ -71,6 +73,14 @@ export function grow(s: State, w: ReturnType<typeof weather>, events: string[]) 
       }
       continue
     }
+    const obstacle =
+      s.mode === 'home' && s.cfg.fieldRisks
+        ? growthBlocked(s, i)
+          ? 'wilting'
+          : s.day >= b.weedDue + 3
+            ? 'weeds'
+            : ''
+        : ''
     const cause =
       wet === 0
         ? 'dry'
@@ -80,13 +90,19 @@ export function grow(s: State, w: ReturnType<typeof weather>, events: string[]) 
             ? 'too hot'
             : excess && b.texture === 3
               ? 'saturated'
-              : ''
-    if (cause) {
+              : obstacle
+    if (cause === 'wilting') s.field.stalled++
+    if (cause && cause !== 'weeds') {
       b.stress++
       if (cause !== b.cause) events.push(name + ' · ' + cause + '.')
     } else {
       const repeat = b.previous === b.crop ? 10 : 0
-      b.growth += Math.max(10, b.fertility - repeat) / 100
+      const crowded = cause === 'weeds'
+      if (crowded) {
+        s.field.stalled += 0.5
+        if (b.cause !== cause) events.push(name + ' · weeds are slowing growth.')
+      }
+      b.growth += Math.max(10, b.fertility - repeat) / (crowded ? 200 : 100)
     }
     b.cause = cause
     if (s.day + 1 - b.planted >= b.days) {

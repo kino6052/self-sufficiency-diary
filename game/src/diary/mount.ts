@@ -1,3 +1,4 @@
+import { symptom, weeds } from '../simulation/fieldwork.ts'
 import { largeGarden } from '../simulation/growingPlan.ts'
 import { indexLines, improvements } from '../simulation/independence.ts'
 import { reader } from './reader.ts'
@@ -707,9 +708,12 @@ export function mount({
           ' Wh',
       )
     }
+    const weedCount = weeds(s).length
     const due = [
       shipment(s),
       ...today.trouble,
+      !practice && s.field.issue && !s.last.includes(symptom(s)) && symptom(s),
+      weedCount ? 'Weeding due · ' + weedCount + (weedCount === 1 ? ' bed' : ' beds') : '',
       s.near.due >= 0 ? 'Spare owed · ' + date(s, s.near.due) : '',
       s.near.waiting ? s.world.settings.neighbour + ' needs a spare' : '',
       s.promise === s.day ? 'Help due' : '',
@@ -756,6 +760,12 @@ export function mount({
           load(branch)
         })
       }
+    }
+    if (!practice && s.field.issue && !s.field.issue.tried) {
+      const patch = panel(choices, 'Look closer · wilting leaves')
+      patch.open = true
+      for (const a of options)
+        if (a.group === 'Field checks' && a.id !== 'field:weed') action(patch, a)
     }
     if (pick) action(choices, pick)
     if (s.storeLeft) {

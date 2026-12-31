@@ -8,6 +8,10 @@
 
 Maximize the **self-sufficiency index**. Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).
 
+## When leaves droop
+
+**Pause & take over → Look closer** lets you inspect the patch or try a fix. Check the next morning’s entry. **Write a status entry → Fieldwork and mistakes** shows labour, peak weeks and failed attempts. [Field assumptions](game/SIMULATION.md#fieldwork-and-mistakes) are configurable for new households.
+
 ## Grow a year of food
 
 Open **Notebook → New household → Large garden · one adult**. Read from arrival or replay to the third anniversary. The preset starts with substantial equipment and space. It uses the usual nutrition targets. **Write a status entry → A year of food** shows the bed estimates and what is missing for the next batch. See [the assumptions](game/SIMULATION.md#annual-garden).

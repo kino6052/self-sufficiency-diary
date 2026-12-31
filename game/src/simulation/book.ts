@@ -1,3 +1,4 @@
+import { tend } from './fieldwork.ts'
 import { workGarden } from './growingPlan.ts'
 import { mealLine } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
@@ -62,6 +63,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
   }
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
+  if (c.fieldRisks) tend(s, attempt)
   const ready = s.beds.findIndex((b) => b.ready)
   if (c.annualGarden) workGarden(s, attempt)
   else if (ready >= 0)
@@ -229,19 +231,21 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     'I thought about the next bill. I have ' + s.cash + ' zł left.',
   ]
   const milestone = s.bestHomeDays > previousBest && [1, 7, 30, 90, 180, 365].includes(s.homeDays)
-  const main = delta('fromJars')
-    ? 'I opened the tomatoes I put up earlier. ' + shelf(s).stored + ' kg still in jars.'
-    : milestone
-      ? s.homeDays === 1
-        ? 'Yesterday, for the first time, every meal came from my own beds.'
-        : 'I counted twice. ' + s.homeDays + ' days in a row eating entirely from the garden.'
-      : delta('breakdowns')
-        ? 'The pump stopped. I have ' + s.water + ' L in the tank and need ' + use + ' L tonight.'
-        : (receipts.find((e) => e.kind === 'event' && e.text.includes(n))?.text ??
-          milestoneAction ??
-          stories[0] ??
-          receipts.find((e) => e.kind === 'action')?.text ??
-          quiet[day % quiet.length])
+  const main =
+    s.field.news ||
+    (delta('fromJars')
+      ? 'I opened the tomatoes I put up earlier. ' + shelf(s).stored + ' kg still in jars.'
+      : milestone
+        ? s.homeDays === 1
+          ? 'Yesterday, for the first time, every meal came from my own beds.'
+          : 'I counted twice. ' + s.homeDays + ' days in a row eating entirely from the garden.'
+        : delta('breakdowns')
+          ? 'The pump stopped. I have ' + s.water + ' L in the tank and need ' + use + ' L tonight.'
+          : (receipts.find((e) => e.kind === 'event' && e.text.includes(n))?.text ??
+            milestoneAction ??
+            stories[0] ??
+            receipts.find((e) => e.kind === 'action')?.text ??
+            quiet[day % quiet.length]))
   const yearReview = s.day % 365 === 0 ? annualEntry(s) : ''
   const outcome =
     delta('short') || delta('thirst') || delta('cold')
@@ -337,6 +341,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
       beds !== s.beds.length ||
       s.shed !== store ||
       s.panel !== panel ||
+      s.field.news ||
       t.harvest !== before.harvest ||
       t.preserved !== before.preserved ||
       t.fromJars !== before.fromJars ||

@@ -1,3 +1,4 @@
+import { fieldActions } from './fieldwork.ts'
 import { mealStock, portion, drying } from './provisions.ts'
 import { preserve, surplus } from './pantry.ts'
 import { basket } from './variety.ts'
@@ -366,6 +367,10 @@ export function choices(s: State) {
         return label + 'rain can reach the bed again. I kept the sheet.'
       })
   }
+  if (s.mode === 'home' && c.fieldRisks) {
+    group = 'Field checks'
+    fieldActions(s, add)
+  }
   group = 'Beds & harvest'
   const plots = [s.beds[s.selected], ...s.beds.filter((_, i) => i !== s.selected)]
   const free = plots.find((b) => !b.crop && !b.cleared)
@@ -398,6 +403,7 @@ export function choices(s: State) {
           Object.assign(ready, {
             crop,
             lot,
+            weedDue: s.day + c.weedDays,
             planted: s.day,
             wet: Math.max(ready.wet, 1),
             days: Math.max(

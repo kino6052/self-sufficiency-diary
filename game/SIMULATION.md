@@ -109,3 +109,14 @@ Drying requires the food store. The game assumes the store includes a dryer. It 
 **Large garden · one adult** uses village seed Lublin-18. It starts with space for 96 beds, loam, 192 compost batches, a 600 kg pantry, a 600 L tank, a 400 L pump using 800 Wh per run, an empty 24 kWh battery and 12 kWh of solar generation per dry day. The grid is disconnected. The time budget is 600 minutes per day and the dryer takes up to 8 kg per batch. Starting infrastructure has no acquisition cost in this on-land scenario.
 
 The household prepares 93 beds, earns planting money, builds the store and starts sowing the following spring. It staggers planting, waters dry beds and schedules drying on sunny days. The year-three shortcut replays 1,095 ordinary autopilot days. A full year of homegrown meals can still require purchased seed, equipment, paid work and bills. Subsequent harvests depend on fertility, weather, labour and storage.
+
+## Fieldwork and mistakes
+
+New households include field risks and exertion. Older saves replay with these effects disabled. Practice scenarios stay separate. These numbers are adjustable game estimates.
+
+- Each growing bed needs a weeding round every 14 days. Up to six beds can be weeded at once at 12 minutes per bed. After three days overdue, weeds halve growth on otherwise productive days. The reader does at most one round per day.
+- On eligible days there is a seeded 6% chance of a wilting patch. It can affect up to six neighbouring beds after ten days of growth and before the final six days. Only one patch is active at once. Rain and clay favour trapped water. Other possibilities are runoff above dry roots or pests.
+- The first observation looks the same. A five-minute soil or leaf check reveals evidence. The offline adviser uses only checked observations. A separate 15-minute reading teaches the inspection routine. One targeted intervention is possible per day. Routine surface irrigation does not resolve the underlying patch problem.
+- The next morning reports the outcome. A wrong intervention spends the full labour and any water. Unresolved wilting stops otherwise productive growth without delaying harvest. The growing-day loss is summed over affected beds. A day already lost to weather is counted only once.
+- An inexperienced reader may assume thirst or repeat the last successful treatment. A failed attempt prompts reading and checks. The simulation simplifies this learning process and assumes reliable checks and one underlying problem per patch.
+- Six hours of direct fieldwork adds two fatigue points before normal recovery and rest. Field hours include marking, checking soil, clearing, compost, planting, irrigation, inspection, field reading, treatment, weeding and lifting. They exclude supply trips, general pumping, equipment, processing and paid work. The peak week is the busiest seven consecutive days in the last 365 completed days.

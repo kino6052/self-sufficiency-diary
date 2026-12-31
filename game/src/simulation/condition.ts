@@ -27,11 +27,14 @@ export function condition(s: State) {
   if (w.muddy) trouble.push('Muddy road +30 min')
   if (s.dirt > 4) trouble.push('Washing piled up')
   if (s.lonely >= 7) trouble.push(s.lonely + ' days alone')
+  const heavy = s.mode === 'home' && c.fieldRisks && s.field.today >= c.heavyMin
+  if (heavy) trouble.push('Heavy field day · extra fatigue')
   const tomorrow = Math.max(
     0,
     Math.min(
       5,
       s.fatigue +
+        (heavy ? 2 : 0) +
         (s.left < 30 ? 1 : -1) +
         (s.dirt + c.people > 4 ? 1 : 0) +
         (missed.length ? 1 : 0) -

@@ -60,7 +60,7 @@ test('adjustable targets, missed meals and expiry of the rolling year', () => {
   assert.throws(() => home({ dailyFat: 0 }))
 })
 test('sunflower kernels can be grown from purchased stock and count only after eating', () => {
-  const s = home({ soil: 2, cropDays: 30, rainChance: 100 })
+  const s = home({ soil: 2, cropDays: 30, rainChance: 100, fieldRisks: false })
   const ready = run(s, ['clear', 'seed:sunflower', 'plant:sunflower', ...Array(50).fill('end')])
   const lifted = step(ready, 'lift:0')
   assert.ok(lifted.totals.harvest > 0)

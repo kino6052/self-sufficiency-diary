@@ -1,3 +1,4 @@
+import { fieldJournal } from './fieldwork.ts'
 import { ration, portions } from './provisions.ts'
 import { ledger } from './independence.ts'
 import { ground } from './field.ts'
@@ -59,6 +60,11 @@ export const defaults = {
   serviceWarning: 2,
   serviceMin: 30,
   bedCount: 2,
+  fieldRisks: true,
+  heavyMin: 360,
+  weedDays: 14,
+  weedMin: 12,
+  patchChance: 6,
   annualGarden: false,
   plotLimit: 12,
   markMin: 70,
@@ -156,6 +162,11 @@ export const labels: Record<keyof Config, string> = {
   serviceWarning: 'Pump warning · runs left',
   serviceMin: 'Preventive service · min',
   bedCount: 'Starting beds',
+  fieldRisks: 'Field risks and exertion',
+  heavyMin: 'Heavy field day · min',
+  weedDays: 'Days between weeding',
+  weedMin: 'Weeding · min per bed',
+  patchChance: 'Wilting patch · daily % while growing',
   annualGarden: 'Grow for a full year',
   plotLimit: 'Bed expansion limit',
   markMin: 'Mark another bed · min',
@@ -204,6 +215,7 @@ export function limits(k: keyof Config) {
     plantingEnd: 31,
     outage: 100,
     signalLoss: 100,
+    patchChance: 100,
     rainChance: 100,
     cropDays: 240,
   }
@@ -229,6 +241,9 @@ export function limits(k: keyof Config) {
       'serviceMin',
       'serviceWarning',
       'bedCount',
+      'weedDays',
+      'weedMin',
+      'heavyMin',
       'plotLimit',
       'markMin',
       'frameBoards',
@@ -406,6 +421,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     useWeeklyBasket: true,
     preserving: mode === 'home' && cfg.preserveSurplus,
     jars: cfg.jars,
+    field: fieldJournal(),
     coverage: ledger(),
     panel: false,
     cash: cfg.cash,

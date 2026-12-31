@@ -18,6 +18,12 @@ export const actions = (s: State) => choices(s).map(({ work, ...view }) => view)
 function perform(s: State, a: Action) {
   if (a.block) throw Error(a.block)
   const t = s.totals
+  if (
+    s.mode === 'home' &&
+    (/^(soil:|amend:|plant:|lift:|keep:|field:)/.test(a.id) ||
+      ['expand', 'clear', 'compost', 'irrigate'].includes(a.id))
+  )
+    s.field.today += a.min
   if (['inspect', 'fix', 'maintain'].includes(a.id)) t.pumpMinutes += a.min
   s.left -= a.min
   s.cash -= a.cost
@@ -105,7 +111,7 @@ function apply(s: State, id: string) {
   }
   if (id === 'until') {
     for (let days = 0; days < 30; days++) {
-      if (s.beds.some((b) => b.ready) || (s.intent && s.intent.due <= s.day)) break
+      if (s.field.issue || s.beds.some((b) => b.ready) || (s.intent && s.intent.due <= s.day)) break
       const due = s.spareDue
       apply(s, 'routine')
       if (
@@ -118,7 +124,8 @@ function apply(s: State, id: string) {
         s.water < s.cfg.use * s.cfg.people ||
         stock(s) < s.cfg.people ||
         weather(s).day === 1 ||
-        s.diagnosed
+        s.diagnosed ||
+        s.field.issue
       )
         break
     }
@@ -259,6 +266,7 @@ export function priority(s: State) {
     s.preserving ? 'preserve' : '',
     s.preserving ? 'jars' : '',
     s.dirt >= 4 ? 'wash' : '',
+    'field:weed',
     s.beds.some((b) => b.ready) ? 'lift:' : '',
     s.beds.some((b) => b.crop && !b.wet) ? 'irrigate' : '',
     s.fatigue > 1 ? 'film' : '',

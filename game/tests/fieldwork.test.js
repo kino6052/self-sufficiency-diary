@@ -1,0 +1,103 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { begin, weather } from '../src/simulation/state.ts'
+import { actions, step, run } from '../src/simulation/engine.ts'
+import { fresh, restore } from '../src/simulation/saves.ts'
+import { advice } from '../src/simulation/adviser.ts'
+const cfg = {
+  patchChance: 100,
+  minutes: 600,
+  bedCount: 1,
+  soil: 2,
+  rainChance: 100,
+  tank: 300,
+  water: 280,
+  groceries: 40,
+}
+function planted(seed = 'Lublin-18') {
+  return run(begin('home', seed, cfg), ['clear', 'plant:potato', ...Array(14).fill('end')])
+}
+test('identical symptoms hide different causes until inspection, including from AI', () => {
+  const dry = planted()
+  const wet = structuredClone(dry)
+  dry.field.issue.cause = 'soak'
+  wet.field.issue.cause = 'drain'
+  assert.deepEqual(actions(dry), actions(wet))
+  assert.deepEqual(advice(dry), advice(wet))
+  assert.notEqual(step(dry, 'field:probe').last, step(wet, 'field:probe').last)
+  const guess = step(wet, 'field:soak')
+  assert.equal(guess.water, wet.water - wet.cfg.bedWater)
+  assert.equal(guess.field.mistakes, 0)
+  assert.throws(() => step(guess, 'field:drain'))
+  const wrong = step(guess, 'end')
+  const right = run(wet, ['field:probe', 'field:drain', 'end'])
+  assert.equal(wrong.field.mistakes, 1)
+  assert.equal(wrong.field.wastedMin, 15)
+  assert.equal(wrong.field.wastedWater, wet.cfg.bedWater)
+  assert.ok(wrong.field.issue)
+  assert.equal(right.field.issue, null)
+  assert.equal(right.field.solved, 1)
+  assert.ok(right.beds[0].growth > wrong.beds[0].growth)
+  assert.equal(weather(right).rain, weather(wrong).rain)
+  assert.match(step(wrong, 'status:fieldwork').last, /1 mistake/)
+})
+test('weeding costs labour, neglect reduces growth, repeated rounds are due', () => {
+  const s = planted()
+  const tidy = step(s, 'field:weed')
+  assert.equal(tidy.left, s.left - s.cfg.weedMin)
+  assert.throws(() => step(tidy, 'field:weed'))
+  const later = run(tidy, Array(15).fill('end'))
+  assert.ok(actions(later).some((a) => a.id === 'field:weed'))
+  assert.ok(later.field.weedMinutes > 0)
+})
+test('a visible problem replays without new rolls, old saves keep their old rules', () => {
+  const save = fresh('home', 'Lublin-18', cfg)
+  save.path = ['clear', 'plant:potato', ...Array(14).fill('end')]
+  const s = restore(save)
+  assert.ok(s.field.issue)
+  assert.deepEqual(s, restore(JSON.parse(JSON.stringify(save))))
+  delete save.config.fieldRisks
+  const legacy = restore(save)
+  assert.equal(legacy.field.issue, null)
+  assert.ok(!actions(legacy).some((a) => a.id.startsWith('field:')))
+})
+
+test('weeds halve otherwise productive days after the grace period', () => {
+  const s = planted()
+  s.field.issue = null
+  s.cfg.patchChance = 0
+  const late = run(s, Array(3).fill('end'))
+  const neglected = step(late, 'end')
+  const tended = run(late, ['field:weed', 'end'])
+  assert.ok(neglected.beds[0].growth > late.beds[0].growth)
+  assert.ok(tended.beds[0].growth > neglected.beds[0].growth)
+  assert.equal(neglected.field.stalled - tended.field.stalled, 0.5)
+})
+test('the reader can overgeneralize, then learns to check first', () => {
+  const s = planted()
+  s.field.lastFix = 'drain'
+  s.field.issue.cause = 'pests'
+  const wrong = step(s, 'book:goalDay')
+  assert.match(wrong.last, /repeated the last fix/)
+  const corrected = step(wrong, 'book:goalDay')
+  assert.ok(corrected.field.studied)
+  assert.equal(corrected.field.solved, 1)
+  assert.equal(corrected.field.lastFix, 'pests')
+  assert.ok(corrected.log.at(-1).record.some((line) => line.includes('Tiny insects')))
+})
+test('a long day of physical work leaves fatigue even with time still free', () => {
+  const s = begin('home', 'Lublin-18', { minutes: 600, bedCount: 4 })
+  const next = run(s, ['clear', 'clear', 'clear', 'clear', 'end'])
+  assert.ok(next.fatigue > 0)
+  assert.ok(next.left < s.cfg.minutes)
+  assert.equal(next.field.minutes[0], 400)
+})
+test('a diary page stops for the symptom and the reader can take over before guessing', () => {
+  const save = fresh('home', 'Lublin-18')
+  save.path = Array(20).fill('book:goalDay')
+  const page = step(restore(save), 'book:goal')
+  assert.ok(page.field.issue)
+  assert.match(page.last, /hang low/)
+  assert.equal(page.field.issue.tried, null)
+  assert.equal(step(page, 'until').day, page.day)
+})

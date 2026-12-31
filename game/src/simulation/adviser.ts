@@ -1,3 +1,4 @@
+import { fieldHint } from './fieldwork.ts'
 import { surplus } from './pantry.ts'
 import { shipment } from './supplies.ts'
 import { serviceDue } from './maintenance.ts'
@@ -37,6 +38,9 @@ export function advice(s: State) {
   } else if (s.fuel < w.heat) {
     id = 'heat'
     text = 'Tonight needs ' + w.heat + ' bundles. You have ' + s.fuel + '.'
+  } else if (s.field.issue) {
+    id = 'wilt'
+    text = fieldHint(s)
   } else if (s.mode === 'home' && surplus(s).length) {
     id = 'storage'
     const risk = surplus(s).reduce((n, x) => n + x.kg, 0)

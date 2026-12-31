@@ -32,10 +32,10 @@ export function restore(save: Save, family: 'game' | 'practice' = 'game', start 
     Object.entries(save.notes).some(([k, v]) => !/^\d+$/.test(k) || typeof v !== 'string')
   )
     throw Error('Unreadable diary')
-  // Replay older shopping and preserving decisions with the original policies.
+  // Keep past fieldwork, shopping and storage decisions reproducible.
   const config =
     save.mode === 'home'
-      ? { weeklyMeals: false, preserveSurplus: false, ...save.config }
+      ? { fieldRisks: false, weeklyMeals: false, preserveSurplus: false, ...save.config }
       : save.config
   const initial = start(save.mode, save.seed, config)
   if (save.mode === 'home' && save.config.weeklyMeals === undefined) initial.useWeeklyBasket = false
