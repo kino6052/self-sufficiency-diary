@@ -1,4 +1,5 @@
 import { advanceProject, projectReserve } from './projects.ts'
+import { missingCostsLine } from './badYear.ts'
 import { trends } from './trends.ts'
 import { gardenAim, gardenLock, returnNote } from './returns.ts'
 import { utilityNeed, waterShort } from './reserves.ts'
@@ -496,6 +497,7 @@ function annualEntry(s: State) {
     variety(s).line,
     amount('short') ? 'We fell ' + amount('short') + ' kg short.' : '',
     amount('exchangeMeals') > own ? 'I still rely more on exchanges than on my harvest.' : '',
+    missingCostsLine,
     'Paid work · ' +
       amount('earned') +
       ' zł. Purchases · ' +

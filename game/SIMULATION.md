@@ -65,6 +65,12 @@ Five sampled guide topics (soil, water, heat, storage and tools) now carry an au
 
 Retrieval uses stable topic IDs and searches only what the guide presents. Correct answers and explanations are excluded, so a search cannot reveal a hidden answer. A missing source returns no link rather than a fabricated citation, and the guide checks its internal references for dead ends. Renaming a resident or crop does not alter a topic's identity. The trace from a daily advice entry to its reference, the changed water test and the next day's retrospective is covered by `game/tests/guide.test.js`.
 
+## Bad-year rehearsal
+
+The comparison starts from the current diary and runs the same household, seed and weather for the next 365 days. Uninterrupted supplies are the reference. Each stress run adds one existing interruption: a blocked road (deliveries and collections), no cell signal (paid work) or a stopped pump. The runs are clones; reviewing or repeating the comparison adds only a status entry and uses no simulated time, cash or history.
+
+Each run reports its first current unmet need (food, water, heat or an unpaid bill), the first need beyond the uninterrupted baseline, the first reserve shortfall and whether the reserve recovers, and paid jobs gained or lost. A run that is still short at the horizon says so and gives no recovery date. The report names one preventive decision: keep or buy a spare where it is affordable, or hold the known reserve. The annual report and release notes disclose the costs the model does not price: dental care, seasonal illness, mental health, coping, accidents and fires. These scenarios stay visible in the report panel for later work.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.
