@@ -1,6 +1,7 @@
+import { advanceProject, projectReserve } from './projects.ts'
 import { trends } from './trends.ts'
 import { returnNote } from './returns.ts'
-import { utilityNeed } from './reserves.ts'
+import { utilityNeed, waterShort } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
 import { tendFruit } from './orchard.ts'
@@ -99,7 +100,57 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     } else if (!attempt('pump') && s.water < use)
       doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
   }
+  function buyFood() {
+    const available = stock(s) - shelf(s).held
+    if (available < c.people * 3) {
+      const shortage = Math.max(c.people - stock(s), 1)
+      if (c.shop && s.cash < c.foodPrice * shortage && c.pay > 0) {
+        const job = choices(s).find((a) => a.id === 'work')
+        if (job && job.min + w.trip <= s.left)
+          attempt('work', 'I could earn enough for a shopping trip before dinner.')
+      }
+      if (c.shop)
+        doFirst(
+          [
+            ...(s.varied ? ['basket'] : []),
+            'shop:potato',
+            'shop:carrot',
+            'shop:bean',
+            'shop:tomato',
+          ],
+          'The pantry was down to ' +
+            available +
+            (available === stock(s) ? ' kg.' : ' kg outside the winter reserve.'),
+        )
+      if (stock(s) < c.people * (c.shop ? 1 : 3))
+        attempt('trade', 'I couldn’t cover meals from the shop. I asked ' + n + ' about work.')
+    }
+  }
+  if (c.autoProjects) {
+    if (!s.beds.some((b) => b.ready)) buyFood()
+    if (
+      w.heat &&
+      s.fuel < w.heat * 3 &&
+      (s.left <= 90 + c.quietMin || s.fatigue >= 2 || s.fuel + 2 < w.heat) &&
+      s.cash >= c.fuelPrice &&
+      (s.fuel < w.heat || stock(s) >= 2 * c.people)
+    )
+      attempt('fuel', 'I bought a few nights of warmth while I still had daylight.')
+  }
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
+  // Protect a paid shift before fieldwork when a short day could strand us without grocery money.
+  if (
+    c.autoProjects &&
+    s.cash < cashReserve(s) &&
+    c.pay &&
+    stock(s) >= 2 * c.people &&
+    !waterShort(s) &&
+    s.fuel >= w.heat
+  ) {
+    const job = choices(s).find((a) => a.id === 'work')
+    if (job && s.left < job.min + c.quietMin)
+      attempt('work', 'I need grocery money before the next trip.')
+  }
   if (c.orchard) tendFruit(s, attempt)
   if (c.fieldRisks) tend(s, w.rain, attempt)
   if (
@@ -134,24 +185,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       ['keep:' + ready, 'lift:' + ready],
       'I lifted the ' + s.beds[ready].crop + ' from bed ' + (ready + 1) + '.',
     )
-  const available = stock(s) - shelf(s).held
-  if (available < c.people * 3) {
-    const shortage = Math.max(c.people - stock(s), 1)
-    if (c.shop && s.cash < c.foodPrice * shortage && c.pay > 0) {
-      const job = choices(s).find((a) => a.id === 'work')
-      if (job && job.min + w.trip <= s.left)
-        attempt('work', 'I could earn enough for a shopping trip before dinner.')
-    }
-    if (c.shop)
-      doFirst(
-        [...(s.varied ? ['basket'] : []), 'shop:potato', 'shop:carrot', 'shop:bean', 'shop:tomato'],
-        'The pantry was down to ' +
-          available +
-          (available === stock(s) ? ' kg.' : ' kg outside the winter reserve.'),
-      )
-    if (stock(s) < c.people * (c.shop ? 1 : 3))
-      attempt('trade', 'I couldn’t cover meals from the shop. I asked ' + n + ' about work.')
-  }
+  if (!c.autoProjects || ready >= 0) buyFood()
   if (
     (!w.rain || s.tech.runs < 0) &&
     s.water >= use + c.bedWater &&
@@ -177,6 +211,11 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   }
   if (s.dirt >= 3 && s.water >= use + c.wash) attempt('wash')
   if (s.cash < cashReserve(s)) attempt('work', 'I checked my balance against the next bill.')
+  else if (c.autoProjects && s.cash < projectReserve(s) && !overloaded && !pauseProjects(s)) {
+    const job = choices(s).find((a) => a.id === 'work')
+    if (job && s.left >= job.min + (c.restFirst ? c.quietMin : 0))
+      attempt('work', 'I covered this week’s expenses without touching the project money.')
+  }
   if (day === 0) {
     attempt('think', 'I put the long list aside and counted what I had.')
     attempt('advice')
@@ -240,7 +279,11 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       'expand',
       'I checked how little of my food came from here. I can try a little more ground next spring.',
     )
+  const invested = day > 0 && !overloaded && advanceProject(s, attempt)
+  const projectNews = invested ? stories.at(-1) : ''
+  if (invested) milestoneAction = projectNews
   if (
+    !invested &&
     !overloaded &&
     maximize &&
     day > 0 &&
@@ -251,6 +294,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     s.fuel >= w.heat
   ) {
     for (const project of improvements(s, w.window)) {
+      if (c.autoProjects && project.id === 'solarKit') continue
       const a = choices(s).find((x) => x.id === project.id)
       if (a && a.min + (c.restFirst ? c.quietMin : 30) <= s.left && attempt(a.id, project.why)) {
         milestoneAction = stories.at(-1)
@@ -265,7 +309,11 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     const view = outlook(s)
     if (view.open.length && !view.plan && s.left >= 55)
       attempt('think', 'I wrote down one thing for tomorrow.')
-    if (!view.rest) doFirst(['read', 'film', 'visit'], 'Enough chores for today.')
+    if (!view.rest)
+      doFirst(
+        c.autoProjects && s.fatigue >= 2 ? ['film', 'read', 'visit'] : ['read', 'film', 'visit'],
+        'Enough chores for today.',
+      )
   }
   if (!unwind && (s.day % 7 === 1 || s.day === 0))
     doFirst(
@@ -368,6 +416,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
             ? 'This week I ate ' + weekHome + ' kg of food I grew.'
             : ''))
   const highlights = [
+    projectNews && projectNews !== main && s.project.lastShift !== day ? projectNews : '',
     s.tech.trayNews,
     s.mind.progress,
     w.bill && c.bill
@@ -391,7 +440,9 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       record: [date(s, day), ...record],
     },
   )
-  return highlights
+  return projectNews && main === projectNews && s.project.lastShift !== day
+    ? [main, ...highlights]
+    : highlights
 }
 
 function annualEntry(s: State) {

@@ -147,9 +147,12 @@ export const needs = {
     pressure: 'Bills, scarce parts and shipping delays tie up money and time.',
     response: 'Buy useful supplies, repair and earn when needed. Check the balance.',
     dependsOn: ['rest', 'community'],
-    sources: ['independence', 'supplies', 'maintenance', 'book'],
-    test: 'balance',
-    rules: {},
+    sources: ['independence', 'supplies', 'maintenance', 'projects', 'book'],
+    test: 'autoProjects',
+    rules: {
+      paysBack: (price: number, monthlySaving: number, months: number) =>
+        monthlySaving > 0 && monthlySaving * months >= price,
+    },
   },
   rest: {
     tier: 'Comfort',

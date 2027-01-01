@@ -164,6 +164,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     useWeeklyBasket: true,
     preserving: mode === 'home' && cfg.preserveSurplus,
     jars: cfg.jars,
+    project: { fund: 0, shifts: 0, lastShift: -1, completed: 0, spent: 0, handMinutes: 0 },
     field: fieldJournal(),
     practice: practicalJournal(),
     course: courseState(),

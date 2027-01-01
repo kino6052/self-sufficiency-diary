@@ -511,7 +511,7 @@ export function choices(s: State) {
       add(
         'plant:' + crop,
         'Plant ' + crop + ' · bed ' + (index + 1),
-        40,
+        c.handPlantMin,
         () => plant(),
         block,
         0,
@@ -768,7 +768,7 @@ export function choices(s: State) {
     add(
       'work',
       'Take a paid editing job',
-      120,
+      c.jobMin,
       () => {
         s.cash += c.pay
         t.earned += c.pay

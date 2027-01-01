@@ -39,6 +39,7 @@ function perform(s: State, a: Action) {
     s.tech.dripMinutes += a.min
     s.tech.dripSpent += a.cost
   }
+  if (a.id === 'irrigate') s.project.handMinutes += a.min
   s.left -= a.min
   s.cash -= a.cost
   t.spent += a.cost
@@ -60,6 +61,11 @@ function perform(s: State, a: Action) {
 }
 function apply(s: State, id: string) {
   if (id.startsWith('away:')) return trip(s, id)
+  if (id === 'book:upgrade' && s.mode === 'home') {
+    s.cfg.autoProjects = true
+    s.cfg.continuousGreens = true
+    return
+  }
   if (id === 'book:goal') return readPage(s, apply, true)
   if (id === 'book:goalDay') return readDay(s, apply, true)
   if (id === 'book:page') return readPage(s, apply)

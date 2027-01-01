@@ -1,6 +1,6 @@
 import { rules } from '../needs/generated.ts'
-import { utilityNeed } from './reserves.ts'
-import type { State } from './state.ts'
+import { utilityNeed, waterShort } from './reserves.ts'
+import { stock, type State } from './state.ts'
 import { withdraw } from './independence.ts'
 import { cashReserve } from './variety.ts'
 
@@ -253,19 +253,23 @@ export function closeKit(s: State, served: number) {
   const t = s.tech
   t.trayNews = ''
   if (s.cfg.microgreens) {
-    if (s.today.includes('tech:tray'))
+    if (s.today.includes('tech:tray') && t.trays === 1)
       t.trayNews =
         'I sowed microgreens on the sill. About ' + s.cfg.trayDays + ' days to a first cut.'
     else if (s.today.includes('tech:cut'))
       t.trayNews =
-        'I cut ' +
-        (t.cuts === 1 ? 'my first' : 'more') +
-        ' microgreens. A handful on my plate. I grew that.'
-    else if (t.tray) {
+        t.cuts === 1
+          ? 'I cut my first microgreens. A handful on my plate. I grew that.'
+          : t.cuts % 3 === 0
+            ? 'Microgreens for supper. That’s ' + t.cuts + ' trays from one windowsill.'
+            : 'I snipped fresh microgreens for supper.'
+    else if (t.tray && !s.today.includes('tech:tray')) {
       if (s.today.includes('tech:mist')) {
         t.dryDays = 0
-        if (t.tray === 3) t.trayNews = 'There they are. Tiny green leaves on the sill.'
-        if (t.tray === s.cfg.trayDays) t.trayNews = 'Tomorrow I get to snip the microgreens.'
+        if (t.tray === 3 && t.trays === 1)
+          t.trayNews = 'There they are. Tiny green leaves on the sill.'
+        if (t.tray === s.cfg.trayDays && t.trays === 1)
+          t.trayNews = 'Tomorrow I get to snip the microgreens.'
       } else if (++t.dryDays >= 2) {
         t.tray = 0
         t.trayNews = 'I missed two checks and lost the tray of microgreens.'
@@ -283,7 +287,18 @@ export function tendKit(s: State, attempt: (id: string, reason?: string) => bool
     t = s.tech
   if (c.microgreens) {
     if (t.tray) attempt(t.tray >= c.trayDays ? 'tech:cut' : 'tech:mist')
-    else if (!t.trays && !s.totals.harvest && s.cash >= cashReserve(s) + c.trayCost)
+    else if (
+      (c.continuousGreens
+        ? !s.arrears &&
+          !s.missed.length &&
+          stock(s) >= c.people * 2 &&
+          !waterShort(s) &&
+          s.fatigue < 2 &&
+          (!c.mentalLoad || s.mind.stress < 3) &&
+          s.left >= 5 + (c.restFirst ? c.quietMin : 0)
+        : !t.trays && !s.totals.harvest) &&
+      s.cash >= cashReserve(s) + c.trayCost
+    )
       attempt('tech:tray')
   }
   const useful = rules.dripSavesTime(
@@ -305,7 +320,7 @@ export function tendKit(s: State, attempt: (id: string, reason?: string) => bool
         t.life ? 'I spotted wear before the next pass.' : 'The lines stopped working.',
       )
   }
-  if (c.smartGarden || (c.ogorod && c.gardenHours > 0)) {
+  if (!c.autoProjects && (c.smartGarden || (c.ogorod && c.gardenHours > 0))) {
     const buyLines = t.runs < 0 && !t.retired && (!ages(s) || useful)
     const price = buyLines ? c.dripPrice : c.smartGarden && !t.rack ? c.rackPrice : 0
     if (price && c.shop && !c.annualGarden && s.cash < cashReserve(s) + price)
@@ -334,7 +349,9 @@ export function kitReport(s: State, foodOnly = false) {
           'Microgreens · ' +
             (t.tray ? 'day ' + t.tray + '/' + c.trayDays + ' · ' : '') +
             t.cuts +
-            ' cuts · garnish only',
+            ' cuts · ' +
+            t.trays * c.trayCost +
+            ' zł in supplies · garnish only',
         ]
       : []),
     ...(!foodOnly && t.rows

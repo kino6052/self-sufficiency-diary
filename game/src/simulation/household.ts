@@ -502,7 +502,8 @@ export function tendHome(s: State, w: Sky, attempt: (id: string, why?: string) =
   const tryJob = (id: string) => attempt(id, 'I checked the house.')
   if (c.well && !h.test) {
     if (h.result === 'untested' || h.result === 'verify') tryJob('well:test')
-    if (h.result === 'metals' && s.cash >= c.filterCost + c.labCost + 100) tryJob('well:filter')
+    if (!c.autoProjects && h.result === 'metals' && s.cash >= c.filterCost + c.labCost + 100)
+      tryJob('well:filter')
     if (h.result === 'spent' && s.cash >= c.cartridgeCost + c.labCost + 100) tryJob('well:replace')
   }
   if (potable(s) < drinkNeed(s) * 2 && wellOpen(s)) tryJob('pump')
@@ -521,7 +522,7 @@ export function tendHome(s: State, w: Sky, attempt: (id: string, why?: string) =
   if (h.toilet && h.toiletUse + c.people > c.toiletLimit) tryJob('waste:service')
   if (h.pest && h.pest !== 'flies') tryJob('home:pests')
   if (h.grime >= 7 || h.pest === 'flies') tryJob('home:clean')
-  if (!h.guard && c.grid && !h.island && h.surges && s.cash > c.guardCost + 100)
+  if (!c.autoProjects && !h.guard && c.grid && !h.island && h.surges && s.cash > c.guardCost + 100)
     tryJob('power:guard')
   if (h.health <= 50 && s.cash > Math.ceil((c.capacity * c.batteryPrice) / 1000) + 100)
     tryJob('power:replace')

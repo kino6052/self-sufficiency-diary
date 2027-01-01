@@ -46,6 +46,12 @@ The clock only chooses when to turn a page. Each page plays legal household acti
 
 The reader tries to harvest before shopping, buys when less than three days of food remain, and seeks paid work when cash runs low. If buying fails it can trade for food. Explicit player plans still take precedence. Each year the household can mark out up to two more beds after harvesting, within the configured plot limit.
 
+New household diaries enable continuous microgreens. One windowsill tray uses 1 L up front and 5 zł in supplies by default. Ten days of care lead to a cut the following morning. Autopilot sows again when water, money, rest and meals permit. Two missed checks can lose the tray. Only the first cut resets the wait for the first outdoor harvest. Garnishes earn no staple credit.
+
+With automatic projects enabled, the reader checks the current household against available actions each day. It protects groceries, bills and quiet time, then chooses a feasible upgrade or saves toward one. By default it can take one dedicated project job every seven days. Routine jobs still cover running costs. Savings remain available for emergencies. **Is the work worth it?** records the next candidate, funding gap and completed upgrades.
+
+The default 24-month payback check compares toilet service with truck visits, values time saved by a seeder at the editing wage, and discounts potential drinking-water savings by the chance of a successful bore. A failed treatment can lead to one drilling attempt and a new test. Screens, voltage protection and a gate after an intrusion are preventive decisions. Drip lines must save watering time. The powered spinach rack remains an explicit garden setting. These are game estimates.
+
 Annual food figures count what was eaten from each source. Purchases, gifts, spoilage and remaining stock are accounted for separately. A day fed from the garden requires the full household allowance from homegrown food. Even a long run of those days says nothing about nutritional completeness, grid use or unavoidable bills.
 
 The neighbour runs a separate pump with a seeded initial condition and configurable repair interval. Its spare inventory, loan deadline and replacement delivery persist. A stop consumes a spare if one is available. Otherwise the neighbour waits for repayment, help or a delivery. The delivery uses the same road conditions. The neighbour's finances and the supply of food available in exchange are still simplified.

@@ -27,7 +27,7 @@ function waiting(s: State) {
   return (
     s.cfg.waitDays > 0 &&
     !s.totals.harvest &&
-    !s.today.includes('tech:cut') &&
+    !(s.today.includes('tech:cut') && s.tech.cuts <= 1) &&
     (s.beds.some((b) => b.crop && !b.ready) || s.plot.strips.some((b) => !ready(s, b)))
   )
 }

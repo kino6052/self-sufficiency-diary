@@ -1,3 +1,4 @@
+import { projectLine } from './projects.ts'
 import { returnNote } from './returns.ts'
 import { drinkNeed, potable, utilityNeed, capacity } from './reserves.ts'
 import { householdLines } from './household.ts'
@@ -284,6 +285,19 @@ export function statusEntry(s: State, topic: string) {
     }
     case 'balance': {
       lines.push(returnNote(s.years))
+      if (c.autoProjects) {
+        const next = projectLine(s)
+        if (next) lines.push(next)
+        lines.push(
+          'Autopilot upgrades · ' +
+            s.project.completed +
+            ' · ' +
+            s.project.spent +
+            ' zł · ' +
+            s.project.shifts +
+            ' extra jobs',
+        )
+      }
       if (c.ogorod && c.soilCycles) lines.push(soilLines(s)[0])
       if (c.orchard)
         lines.push(

@@ -5,6 +5,7 @@ import { returnNote } from '../simulation/returns.ts'
 import { potable, utilityNeed, capacity } from '../simulation/reserves.ts'
 import { headings } from '../needs/generated.ts'
 import { wellCases } from '../simulation/household.ts'
+import { projectLine } from '../simulation/projects.ts'
 import { gardenRisk } from '../simulation/severe.ts'
 import { fruitPlan } from '../simulation/orchard.ts'
 import { gravityLine } from '../simulation/gravity.ts'
@@ -124,6 +125,14 @@ export function mount({
   function act(id: string, recheck?: string) {
     const text = slot().notes[s.day]?.trim()
     const ids = text && !id.startsWith('note:') ? ['note:' + text, id] : [id]
+    // Record the transition once, after all previous page boundaries.
+    if (
+      !practice &&
+      id.startsWith('book:') &&
+      slot().config.autoProjects === undefined &&
+      !s.cfg.autoProjects
+    )
+      ids.unshift('book:upgrade')
     if (recheck) ids.push(recheck)
     const day = s.day
     s = ids.reduce(step, s)
@@ -179,7 +188,10 @@ export function mount({
         m === 'home'
           ? 'A daily diary with no end date.'
           : scenarios[m].question + ' Review after ' + scenarios[m].days + ' days.'
-      edits = m === 'home' ? { seasonChance: gardenRisk, microgreens: true, upkeep: true } : {}
+      edits =
+        m === 'home'
+          ? { seasonChance: gardenRisk, microgreens: true, autoProjects: true, upkeep: true }
+          : {}
       form.replaceChildren()
       const base = begin(m, seed.value.trim() || 'Lublin-17', edits)
       const people = panel(form, 'Village names')
@@ -317,6 +329,7 @@ export function mount({
               : largeGarden),
           ...(pace.selectedIndex < 2 && orchard.checked ? fruitPlan(pace.selectedIndex + 1) : {}),
           microgreens: true,
+          autoProjects: true,
           upkeep: source.selectedIndex < wellCases.length,
           wellCase: source.selectedIndex % wellCases.length,
           seasonChance: Number(risks.value),
@@ -867,7 +880,9 @@ export function mount({
           (a) => a.id === item.id && !a.block && (!c.restFirst || a.min + c.quietMin <= s.left),
         ),
       )
-      if (suggestion) add(progress, 'small', suggestion.why)
+      const nextProject = projectLine(s)
+      if (nextProject) add(progress, 'small', nextProject)
+      else if (suggestion) add(progress, 'small', suggestion.why)
       else if (pauseProjects(s)) add(progress, 'small', pauseProjects(s))
       add(
         progress,
@@ -1271,7 +1286,9 @@ export function mount({
         fresh(
           practice ? names[1] : 'home',
           practice ? 'Lublin-17' : 'Lublin-18',
-          practice ? {} : { seasonChance: gardenRisk, microgreens: true, upkeep: true },
+          practice
+            ? {}
+            : { seasonChance: gardenRisk, microgreens: true, autoProjects: true, upkeep: true },
         ),
         true,
       )
@@ -1281,7 +1298,9 @@ export function mount({
       fresh(
         practice ? names[1] : 'home',
         practice ? 'Lublin-17' : 'Lublin-18',
-        practice ? {} : { seasonChance: gardenRisk, microgreens: true, upkeep: true },
+        practice
+          ? {}
+          : { seasonChance: gardenRisk, microgreens: true, autoProjects: true, upkeep: true },
       ),
     )
   }
