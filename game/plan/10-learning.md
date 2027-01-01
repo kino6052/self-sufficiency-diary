@@ -1,0 +1,61 @@
+# 10 Learn, investigate and remember
+
+## 10.1 Let the local assistant explain one household decision
+
+**Outcome** · A beginner with a suspicious well can ask what is known, what is missing and the next useful check.
+
+**Start** · `simulation/adviser.ts`, `school.ts`, `backyard.ts`, `household.ts` and `shared/learning/desk.ts`. The `shared/` path starts at repository root. Run `fieldwork`, `backyard` and `household` tests.
+
+- Keep the evidence boundary
+  - [ ] Create two wells with identical observations and different hidden sources. Assert the same question, available choices, cost, preview and advice before the lab result.
+  - [ ] Select only dated observations, saved references and known equipment. Mark unknowns. Exclude private diary text and debug-only fields.
+- Connect evidence to action
+  - [ ] Add a short authored answer and one available next check. Reuse existing lab, treatment, retest and purchased supply actions. A suggestion alone can never certify water.
+  - [ ] After a result arrives, preserve the old answer and expose what changed. Verify stale, missing and contradictory evidence, plus no network or power. No real API calls.
+
+Proof pending
+
+## 10.2 Turn a failed guess into a transferable skill
+
+**Outcome** · The first failed fix can teach the player how to investigate the next similar problem.
+
+**Start** · `simulation/fieldwork.ts`, `practicalSkills.ts`, `seminars.ts`, `backyard.ts` and `diary/mount.ts`. Reuse `fieldwork`, `practicalSkills` and `seminars` tests.
+
+- Follow one hidden assumption
+  - [ ] Use wilting or a failed irrigation pass. Write a counterexample with the same visible symptom and a different cause. Give inspection a real time cost.
+  - [ ] Let the player inspect, act, postpone or ask for advice. Keep the result hidden until observation. Apply lost minutes, resources and mistake stress once.
+- Close the loop
+  - [ ] Link the diary outcome to a verified guide page, then a later independent practice attempt. Credit successful application separately from reading, downloading or guessing.
+  - [ ] Test transfer on a fresh seed, a wrong repeated answer and a mastered skill. The reader must be able to defer study for rest and resume it later.
+
+Proof pending
+
+## 10.3 Keep a usable offline library through an outage
+
+**Outcome** · Losing the local model leaves learned skills and saved material usable.
+
+**Start** · `shared/learning/desk.ts`, `shared/guide/`, `simulation/school.ts`, `actions.ts`, `book.ts` and `diary/mount.ts`. Check existing `study:*` actions before adding any.
+
+- Trace the existing learning chain
+  - [ ] Build one replay from saving a syllabus through studying, practice, indexing, backup and restore. Identify the first broken link. Keep successful paths as tests.
+  - [ ] Model stale versus current evidence and maintenance due. Display a short reason for unreliable advice and a way to inspect the underlying reference without the model.
+- Test degraded operation
+  - [ ] Interrupt connectivity and power independently. Charge time and energy only for real work. A damaged index cannot destroy prior knowledge or make unavailable sources appear.
+  - [ ] Verify the reader can choose a book, cached lesson or leisure. Restore from a saved game mid-outage. Browse the guide offline and return to the same entry.
+
+Proof pending
+
+## 10.4 Check the guide as a learning tool
+
+**Outcome** · A real learner can tell what was observed, what the game assumed and where to check a claim.
+
+**Start** · `game/SPEC.md` → Fidelity and evidence, `simulation/backyard.ts`, `seminars.ts`, `shared/guide/`. Run `backyard`, `seminars` and `scripts/tests/offline.test.js`.
+
+- Audit existing content before authoring
+  - [ ] Sample one lesson each on soil, water, heat, storage and equipment. Verify the original book page or seminar provenance where accessible. Flag inaccessible sources explicitly. Never invent a citation.
+  - [ ] Keep English summaries brief and original. Separate regional applicability, game coefficients and observed facts. Keep source documents outside the repository.
+- Verify retrieval
+  - [ ] Test stable topic IDs, renamed crops and residents, empty search and a missing reference. No dead links or hidden answers. Show one practical next observation per topic.
+  - [ ] Trace a topic from the daily entry to a reference to a changed action to its retrospective. Record any remaining source limitations for release.
+
+Proof pending

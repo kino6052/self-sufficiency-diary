@@ -6,6 +6,8 @@ Use modern tools and knowledge to make a homestead manageable.
 
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
+**Continue development** — Read the [handoff](HANDOFF.md), then run `npm run --silent plan` to see the next unfinished task in the [living checklist](game/PLAN.md).
+
 **Planned** — [Healthcare costs, mental health, stress-related drinking and smoking, accidents and fires](game/PLAN.md#planned-healthcare-costs-and-household-emergencies) are still missing from household budgets and risk estimates.
 
 ## Find a simulation rule

@@ -1,0 +1,47 @@
+# 13 Test the world and its assumptions
+
+## 13.1 Make two properties feel meaningfully different
+
+**Outcome** · The same plan has different consequences for understandable reasons on different land.
+
+**Start** · `shared/world/generate.ts`, `shared/world/map.ts`, `simulation/state.ts` → `weather`, `severe.ts` and `field.ts`. Use `home`, `severe` and `fieldwork` tests.
+
+- Establish determinism
+  - [ ] Select two existing seeds with distinct observed soil, access, weather or water constraints. Repeat the same seed and actions. Compare state and weather through a year boundary.
+  - [ ] Change the player and neighbour names. Outcomes must stay the same. Opening a report or adding an independent event stream must not shift weather draws.
+- Show consequences
+  - [ ] Trace one soil or rainfall difference into water use and crop growth, and one access difference into a delayed service or purchase. Repair missing links only where player decisions change.
+  - [ ] Let the world entry explain observations with one small drawing or short line. Check that diagnosis, advice and tooltips never reveal hidden quality or future outcomes before a check.
+
+Proof pending
+
+## 13.2 Calibrate whole households
+
+**Outcome** · The team knows where the game is easy, punishing or misleading and can reproduce each finding.
+
+**Start** · `simulation/state.ts` → `begin`, `engine.ts` → `run`, `diary/mount.ts` → new household options, `simulation/growingPlan.ts` → `compactGarden`. Compare `game/SIMULATION.md` tables against current settings.
+
+- Capture reproducible runs
+  - [ ] Record revision, Node version, exact settings, seed, action sequence and horizon. Use both Lublin-17 and Lublin-18. Reproduce actual UI defaults explicitly. Bare `begin()` has different switches.
+  - [ ] Run a new arrival for 14 days, a first year, and a three-year household. Compare compact one- and two-person plans. Run an adverse case with 150 available minutes, a failed well and unreliable supply. Include one 3,650-day run before release.
+- Interpret results
+  - [ ] Record food from home and all sources, water and power shares, cold nights, bills, arrears, repair costs, peak garden hours, leisure, quiet evenings, stress and tolerance. Count days with no manual chores separately.
+  - [ ] Investigate the earliest divergence or stuck loop with a small fixture. Look for repeated impossible actions, long runs at maximum stress, permanent free resources, lost work and unexplained windfalls.
+  - [ ] For each fix, add one causal regression and compare the same settings before and after. Preserve plausible losses. Record the sensitivity of the result to at least one changed assumption.
+
+Proof pending
+
+## 13.3 Publish the limits of the model
+
+**Outcome** · A learner can distinguish simulation evidence from a promise about real land.
+
+**Start** · `game/SPEC.md` → Fidelity and evidence, `game/SIMULATION.md`, `needs/settings.ts`, `needs/catalog.ts`, `scripts/tests/needs.test.js`.
+
+- Audit the numbers used for decisions
+  - [ ] Check crop yields and timing, heat demand, water and power, recurring costs, activity thresholds and repair intervals. Label measured, sourced, derived and invented values with units.
+  - [ ] Replace stale sample runs or label their original configuration. Keep settings and rules in TypeScript. Generate bindings, then check the need map and parameter bounds.
+- Check what is actually promised
+  - [ ] Verify the in-game explanation of the index, rolling windows, omitted nutrients, time budgets and household costs. Include Eastern Poland assumptions, local uncertainty and unresolved evidence.
+  - [ ] Document cases where the design targets are unattainable. Link the reproducible comparison, never a guaranteed outcome.
+
+Proof pending

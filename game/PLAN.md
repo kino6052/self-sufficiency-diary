@@ -2,6 +2,39 @@
 
 Keep the practice sandboxes in a separate build with separate saves. The game is one standalone household. Ship a complete diary loop in every increment. Test the effects of a choice across the household before adding detail to any one system.
 
+## Living checklist for the integrated game
+
+**Release goal** · A new resident can live through the seasons, learn from mistakes, recover from disruption and take away a credible personal plan. The game stays playable at every step. The player decides when another improvement costs too much time or peace of mind.
+
+**Resume** · From the repository root run `npm run --silent plan`. The [handoff](../HANDOFF.md) explains the test and update process. Use `npm run --silent plan -- --list` for a compact progress report.
+
+**Reading the plan** · Stages 1–7 and much of stage 8 already work. The checklist tracks outstanding work and verification from the handoff onward. An empty box means evidence is still needed. Stage 08 continues the existing roadmap. Stages 09–14 are a proposed route to a release candidate. The user can reprioritize them.
+
+| Stage | Player question | Exit evidence |
+|---|---|---|
+| [08 Equipment](plan/08-equipment.md) | Which repair comes first? | A cold-night comparison reconciles service, money, time and actual supply. |
+| [09 Household](plan/09-household.md) | Can someone cover for me? | One and two residents share real constraints. Going away has consequences. |
+| [10 Learning](plan/10-learning.md) | How do I know my plan is working? | A mistaken assumption leads to evidence, a changed action and later independent practice, including offline. |
+| [11 Money](plan/11-money.md) | Can I afford a bad year? | Bills reconcile and a failed service has a visible recovery cost. |
+| [12 Food and time](plan/12-food.md) | Should I grow more or simplify? | Same-weather choices expose nutrition, peak work, cash and lost evenings. |
+| [13 World and calibration](plan/13-world.md) | Does this depend on my land? | Reproducible comparisons across seeds and years explain outcomes and disclose uncertainty. |
+| [14 Release](plan/14-release.md) | Can I use this diary and trust my save? | A clean offline build, replayed histories, practical export and recorded release checks. |
+
+### How to maintain the checklist
+
+Each stage file holds numbered slices. Each slice has a player outcome, places to start, nested work steps and one evidence line. Order reflects dependencies. Complete a thin playable slice before moving on. Carry its result through simulation, choice, reader, entry and replay wherever applicable.
+
+- The only progress record is the Markdown under `game/plan/`. The command reads the files directly and never updates them. Keep IDs stable. Add a new slice in the desired reading order with a unique ID and a testable outcome. A filename starts with the two-digit stage and a hyphen.
+- Mark leaf steps with indented `- [ ]` or `- [x]`. Parent bullets group work. A slice closes when all leaves are checked and the final `Proof pending` line has real evidence. Confirm evidence by inspection. The command checks structure only.
+- If blocked, record the reason beside the unchecked step. Use `npm run --silent plan -- 10.2` to select an independent slice when appropriate. Revisit unresolved blockers before release.
+- A release candidate requires evidence for every included slice. Claims about the real world need sources and scope. A game coefficient alone is a hypothesis. No score threshold, passing test count or simulation duration by itself establishes readiness.
+
+### Scope kept visible outside this sequence
+
+- The healthcare and emergency list below is planning scope. The current release work checks that missing costs are disclosed. If the user brings a risk into scope, give it a numbered slice with an event, observable warning, time and money consequences, recovery, fallback, diary feedback and replay test.
+- The sensor and solar drying experiments at the end remain optional. Advance one when a comparison shows a household decision worth teaching. Keep city life and land acquisition for the separate first-stage simulation.
+- Existing release items 1–16 describe the earlier rollout. Item 16 continues in [12.2](plan/12-food.md#122-compare-one-more-bed-with-the-existing-plot). Use the numbered stage files for the current work order.
+
 ## Planned healthcare costs and household emergencies
 
 **Pending implementation.** Include these risks when assessing whether the household can afford a bad year.
@@ -49,7 +82,7 @@ Start each increment with a failing scenario. End with a playable offline build 
 
 Stages 1–6 cover the continuous diary, food and nutrition, compact open rows, workload and trips, fruit and soil care. Stage 7 adds seeded severe weather and spreading crop problems. [Compare seasonal risks](SIMULATION.md#seasonal-risks) on the same property.
 
-Stage 8 is in progress. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. Next, bring the same service history to other major equipment. Later stages cover shared household work, AI and learning, long-term finances and calibration.
+Stage 8 is in progress. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. The [equipment checklist](plan/08-equipment.md) starts with the heater and battery. Later stages cover shared household work, AI and learning, long-term finances and calibration.
 
 ## Offline learning
 

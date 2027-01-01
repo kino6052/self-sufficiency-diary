@@ -1,28 +1,29 @@
-# Aeroaquaponic — AI handoff
+# Aeroaquaponic — start here
 
-Continue on [handoff/current-progress](https://github.com/kino6052/self-sufficiency-diary/tree/handoff/current-progress) from `662bc9a`. Keep main unchanged.
+Continue from the **tip** of [handoff/current-progress](https://github.com/kino6052/self-sufficiency-diary/tree/handoff/current-progress). The original game snapshot was `662bc9a`. Keep subsequent commits. Leave `main` unchanged.
 
-```sh
-git clone --branch handoff/current-progress https://github.com/kino6052/self-sufficiency-diary.git
-cd self-sufficiency-diary
-npm ci
-npm run build:game
-```
+## Give the next AI this instruction
 
-Use Node 24+. Open `dist/index.html` offline. Read `AGENTS.md` and use targeted searches and short excerpts. Run `npm run needs` for the compact simulation map.
+> Read AGENTS.md and HANDOFF.md. Run `npm run --silent plan`. Finish the first unfinished slice, starting with its first unchecked step. Prove the result in the offline diary, update the same checklist and report the next slice. Keep the game playable between changes. Follow the user’s current scope if they name a different task.
 
-## Priorities
+## Start small
 
-- One deterministic, English-language diary about a beginner already living on land in eastern Poland. Autopilot reads like a book. Preserve manual play and save replay. Keep practice sandboxes separate.
-- Balance independence with rest, stress and recurring costs. Show diminishing returns. Prefer purchases when affordable. Aim for roughly 80% home food on 2,000 m² using open rows and up to 20 beds per person.
-- Keep the handwritten feed central. Use short first-person entries, sparse subject emojis and small charts. Ship a playable increment each time.
+Use Node 24 and run commands from the repository root. On a fresh machine clone with `git clone --branch handoff/current-progress https://github.com/kino6052/self-sufficiency-diary.git`, enter the checkout and run `npm ci`. In an existing checkout, inspect `git status -sb` and preserve local work.
 
-## Code and next step
+- `npm run --silent plan` prints just the next slice. `npm run --silent plan -- --list` shows progress. `npm run --silent plan -- 08.1` opens a specific slice.
+- [Rollout](game/PLAN.md) explains scope and stage order. [Specification](game/SPEC.md) defines the experience. Search [simulation notes](game/SIMULATION.md) by heading. Read short excerpts only.
+- `npm run --silent needs -- warmth` locates relevant rules and tests. Checklist paths beginning `simulation/`, `needs/` or `diary/` are under `game/src/`. Test names such as `household` mean `game/tests/household.test.js`. Sibling source filenames refer to the same directory. Command paths start at the repository root.
 
-- Start at `game/src/main.ts`. Keep UI in `game/src/diary/`. Under `game/src/simulation/`, see `engine.ts` for actions, `day.ts` for day close, `book.ts` for autopilot and `saves.ts` for replay.
-- Latest work includes recurring microgreens, upgrade planning, household stress and weekly fitness adaptation. See `projects.ts`, `effort.ts` and `mind.ts`. Rates are simulation assumptions.
-- Stage 8 is underway. Suggested next increment from `game/PLAN.md` is to extend drip-line service history to another major device. Track time and cost, give autopilot a repair decision and show the result in the diary. Consult relevant sections of `game/SIMULATION.md`. Healthcare and accidents remain backlog.
+## Keep the game recognizable
 
-## Workflow
+One deterministic offline diary about learning to live on land in eastern Poland. Begin after arrival. Preserve default book-like autopilot, manual choices, private notes, retrospective and replay. Keep practice sandboxes and their saves separate. Short English entries lead, with occasional subject emojis, small diagrams and charts. Purchases and useful technology are welcome. Weigh independence against labour, stress and time to live. Roughly 80% home food on 2,000 m² is an aspiration.
 
-Write a focused failing test first. Edit typed rules and settings in `game/src/needs/catalog.ts` and `settings.ts`. Run `npm run generate` and commit generated changes. Use focused checks during development, e.g. `node --test game/tests/adaptation.test.js`. Before pushing, run `npm run check`. The snapshot passed 405 tests and an offline browser reload check. Preserve past decisions in old saves. Ask one question at a time if needed.
+## Work one slice at a time
+
+1. Read the outcome and inspect existing behavior. If already implemented, prove it and close the gap in coverage or documentation. Avoid duplicating systems. Ask one question at a time for unresolved decisions that affect scope.
+2. Reproduce the gap with a focused failing scenario. For example, `node --test game/tests/household.test.js`. For audit tasks, capture the starting evidence instead. Preserve meaningful assertions.
+3. Keep plain serializable state and deterministic logic under `game/src/simulation/`. Follow `state.ts` → `actions.ts` → `engine.ts` → `day.ts`. Route the reader through the same legal actions in `book.ts`. Keep UI under `game/src/diary/`. Start at `game/src/main.ts`.
+4. Parameterize names, limits, costs and timing. Edit typed `needs/catalog.ts` and `needs/settings.ts`, run `npm run generate` and commit generated changes. Label estimates. Save files replay actions. Check `saves.ts` before changing defaults, action IDs, availability or page boundaries. Verify old choices still replay.
+5. Run focused tests and `npm run build:game`. Open `dist/index.html` offline. Try manual play, reader mode, the relevant status entry and reload. Compare resource changes against the test. Record which checks actually ran.
+6. Update the matching Markdown file in `game/plan/`. Tick verified leaves only. Replace `Proof pending` with one line beginning `Proof ` followed by test path, seed or fixture, observed result and browser outcome. Example format only, `Proof <test> · <setup> · <observed change> · <reload result>`. Leave interrupted work unchecked and add a brief Resume line with the blocker and next action. Reopen a regressed leaf and revise stale evidence.
+7. Run `npm run --silent plan` again. Commit the checklist with the change. Before a push run `npm run check` and `git diff --check`. Report the slice ID, evidence, remaining limitations and next ID. If asked to continue, repeat with the next slice.

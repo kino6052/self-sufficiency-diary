@@ -18,6 +18,7 @@
     "check": "npm run check:game && npm run check:sandboxes",
     "chapters": "node sandboxes/chapters.js",
     "needs": "node scripts/needs.js",
+    "plan": "node scripts/plan.js",
     "generate": "node scripts/needs.js --write",
     "prebuild:game": "npm run generate"
   },
