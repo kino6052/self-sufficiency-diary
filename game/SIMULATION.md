@@ -12,6 +12,14 @@ Keep one decision visible at a time. Behind it, model one property over many sea
 
 **One year.** The diary summarizes each calendar season, starting with a partial spring. The review shows independent balances. Meals count kilograms rather than nutritional adequacy. Cash received from work does not reduce recorded purchases. Material and weather inputs are fictional. The AI uses authored rules and recorded evidence. No remote language model or live climate data is used.
 
+## World differences and checks
+
+`Lublin-17` and `Lublin-18` have different checked soil samples, dry trip times and weather. Repeating the same 366-day plan replayed exactly; the two properties diverged in rain, cold nights and state, and their weather differed on more than 300 days. Renaming the player or neighbour left 20-day outcomes and every weather draw unchanged. Opening the world report and using the forecast stream also left daily weather unchanged.
+
+A dry bed of sand needed 70 L of irrigation while clay needed 50 L for the same potato crop; heavy rain left clay at 2.19 growth and no harvest against 4 kg from sand. A rough property's 96 min trip made a local purchase slower, and light rain held its prepaid spare one day; the 48 min property received the spare. The world status entry states how many beds are checked and lists sampled texture, fertility and moisture capacity only after a check. Reports, offered actions and advice do not name sand, loam or clay or reveal fertility first.
+
+Evidence: [home tests](tests/home.test.js), [severe tests](tests/severe.test.js), [fieldwork tests](tests/fieldwork.test.js), [world entry](src/simulation/status.ts), [soil model](src/simulation/field.ts).
+
 ## Daily condition
 
 Health starts at 5. Each night costs one point per unmet need among food, water and heat. Meeting all three restores one point. The range is 0–5. This indicator describes recent shortages and has no separate penalty. Fatigue already reduces the next day's time by 15 minutes per point. The diary projects fatigue if the player stops now, using the same calculation as closing the day. The projection includes the washing that accumulates overnight.

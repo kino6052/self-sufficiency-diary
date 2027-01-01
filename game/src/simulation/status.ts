@@ -10,6 +10,7 @@ import { mindLines } from './mind.ts'
 import { practiceProgress, reviewPrompt } from './practicalSkills.ts'
 import { dripDue, dripNext, kitReport } from './gardenTech.ts'
 import { fieldReport } from './fieldwork.ts'
+import { sample } from './field.ts'
 import { gardenReport } from './growingPlan.ts'
 import { nutritionLines } from './nutrition.ts'
 import { shelf, surplus } from './pantry.ts'
@@ -312,6 +313,15 @@ export function statusEntry(s: State, topic: string) {
           ' · ' +
           (c.shop ? 'shop nearby' : 'No nearby shop'),
         neighbour + (w.available ? ' is free today.' : ' is away today.'),
+        s.beds.length
+          ? s.beds.some((b) => b.checked)
+            ? 'Checked soil · ' +
+              s.beds
+                .filter((b) => b.checked)
+                .map((b) => 'bed ' + (s.beds.indexOf(b) + 1) + ': ' + sample(b))
+                .join(' · ')
+            : 'Soil · 0 of ' + s.beds.length + ' beds checked; a sample shows texture and moisture capacity.'
+          : 'Soil · no beds yet.',
         ...commitments,
       )
       if (c.seasonChance)

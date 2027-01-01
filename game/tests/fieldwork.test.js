@@ -224,3 +224,36 @@ test('a tired reader may postpone field reading and still take it later', () => 
   assert.ok(calls.includes('field:read'))
   assert.ok(actions(s).some((a) => a.id === 'field:read'))
 })
+test('soil texture and rain trace through irrigation, growth and harvest', () => {
+  const crop = (rainChance, soil) =>
+    run(
+      begin('home', 'Lublin-18', {
+        bedCount: 1,
+        cropDays: 12,
+        rainChance,
+        soil,
+        minutes: 300,
+        tank: 300,
+        water: 300,
+        wellCase: 1,
+        seasonChance: 0,
+        microgreens: false,
+        autoProjects: false,
+        upkeep: false,
+        smartGarden: false,
+      }),
+      ['clear', 'plant:potato', ...Array(12).fill('book:goalDay')],
+    )
+  const drySand = crop(0, 1)
+  const dryClay = crop(0, 3)
+  const wetSand = crop(100, 1)
+  const wetClay = crop(100, 3)
+  assert.equal(drySand.beds[0].ready, true)
+  assert.equal(drySand.totals.harvest, dryClay.totals.harvest)
+  assert.ok(drySand.totals.irrigated > dryClay.totals.irrigated)
+  assert.ok(wetSand.totals.harvest > wetClay.totals.harvest)
+  assert.equal(wetSand.totals.irrigated, 0)
+  assert.ok(wetClay.beds[0].stress > wetSand.beds[0].stress)
+  assert.ok(wetSand.totals.harvest > drySand.totals.harvest)
+  assert.ok(drySand.totals.irrigated > wetSand.totals.irrigated)
+})
