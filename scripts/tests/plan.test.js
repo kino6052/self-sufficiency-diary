@@ -26,3 +26,44 @@ test('the live checklist is readable, with distinct IDs and nonempty steps', () 
   assert.equal(new Set(plan.map((p) => p.id)).size, plan.length)
   assert.ok(plan.every((p) => p.total > 0))
 })
+
+test('effort groups consecutive unfinished work without skipping prerequisites', () => {
+  const task = (id, effort, done = false) =>
+    '## 15.' +
+    id +
+    ' Task ' +
+    id +
+    ' [' +
+    effort +
+    ']\n  - [' +
+    (done ? 'x' : ' ') +
+    '] Verify\nProof ' +
+    (done ? 'passed' : 'pending') +
+    '\n'
+  const stage = '# 15 Review\n'
+  const plan = parsePlan(
+    '15-review.md',
+    stage +
+      task(1, 'High', true) +
+      task(2, 'Medium') +
+      task(3, 'Medium') +
+      task(4, 'Extra High') +
+      task(5, 'Medium'),
+  )
+  assert.equal(
+    showPlan(plan, '--effort'),
+    [
+      'Next · Medium',
+      '  15.2 Task 2 · 0/1',
+      '  15.3 Task 3 · 0/1',
+      'Then · Extra High',
+      '  15.4 Task 4 · 0/1',
+      'Then · Medium',
+      '  15.5 Task 5 · 0/1',
+    ].join('\n'),
+  )
+  assert.match(showPlan(plan), /15.2 Task 2 \[Medium\]/)
+  assert.match(showPlan(plan.slice(0, 1), '--effort'), /complete/i)
+  assert.throws(() => parsePlan('15-review.md', stage + task(1, 'Huge')), /effort/)
+  assert.match(showPlan(parsePlan('08.md', first), '--effort'), /08.1 Heat/)
+})

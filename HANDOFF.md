@@ -2,21 +2,21 @@
 
 Continue from the **tip** of [handoff/current-progress](https://github.com/kino6052/self-sufficiency-diary/tree/handoff/current-progress). The original game snapshot was `662bc9a`. Keep subsequent commits. Leave `main` unchanged.
 
-## Release candidate
+## Work by reasoning effort
 
-The verified candidate commit is `b35c564` (game source `e8f1cf3`, Node `v24.22.3`). This branch is a tested candidate, not a published release: nothing is merged to `main`, tagged or deployed. All slices 08.1–14.4 are complete; this closing documentation commit follows the verified candidate. See the [release notes](game/RELEASE-NOTES.md) for tested runs, limitations and deferred scope, and [simulation limits](game/SIMULATION.md#limits-and-unattainable-targets) for the model evidence.
-
-The full check at the verified candidate passed 316 game tests and 199 sandbox tests. A clean `npm ci && npm run build:game` reproduces the standalone `dist/index.html`; the offline package was tested from a single copied file with network disabled, export, reload and import.
+Run `npm run --silent plan -- --effort` to see unfinished assignments in order. Each **Next** or **Then** heading starts a batch. Set the model’s reasoning effort to that heading. The command only prints recommendations. It cannot change model settings.
 
 ## Give the next AI this instruction
 
-> Read AGENTS.md and HANDOFF.md. Run `npm run --silent plan -- --list`. The 08–14 candidate is complete; if the user names new work, add a numbered slice to the checklist before implementing it. Keep the game playable and the evidence current. Follow the user’s current scope if they name a different task.
+> Read AGENTS.md and HANDOFF.md. Run `npm run --silent plan -- --effort`. Work through the first batch in order. Use `npm run --silent plan` to read one assignment at a time. Verify each change, update the checklist and record evidence. When the effort changes, report the next ID and effort for handoff. If a prerequisite fails, leave it open with a reproduction and resume instruction.
+
+**Review status** · Stages 08–14 closed at candidate `b35c564` (game source `e8f1cf3`, Node 24). A later review found old-save replay failures, household accounting errors and a permanent garden cap after downsizing. Stage 15 tracks these findings. The [candidate notes](game/RELEASE-NOTES.md) and [simulation limits](game/SIMULATION.md#limits-and-unattainable-targets) are the comparison baseline. Keep the release on hold through independent review.
 
 ## Start small
 
 Use Node 24 and run commands from the repository root. On a fresh machine clone with `git clone --branch handoff/current-progress https://github.com/kino6052/self-sufficiency-diary.git`, enter the checkout and run `npm ci`. In an existing checkout, inspect `git status -sb` and preserve local work.
 
-- `npm run --silent plan` prints just the next slice. `npm run --silent plan -- --list` shows progress. `npm run --silent plan -- 08.1` opens a specific slice.
+- `npm run --silent plan` prints just the next slice. `npm run --silent plan -- --list` shows progress. `npm run --silent plan -- 15.1` opens a specific slice.
 - [Rollout](game/PLAN.md) explains scope and stage order. [Specification](game/SPEC.md) defines the experience. Search [simulation notes](game/SIMULATION.md) by heading. Read short excerpts only.
 - `npm run --silent needs -- warmth` locates relevant rules and tests. Checklist paths beginning `simulation/`, `needs/` or `diary/` are under `game/src/`. Test names such as `household` mean `game/tests/household.test.js`. Sibling source filenames refer to the same directory. Command paths start at the repository root.
 

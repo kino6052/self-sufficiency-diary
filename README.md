@@ -4,11 +4,11 @@ Use modern tools and knowledge to make a homestead manageable.
 
 **Play** — Open `dist/index.html` after running `npm ci` and `npm run build` with Node.js 24. The file itself is the offline game. No server required.
 
-**Release candidate** — The tested game source is revision `e8f1cf3`; the verified candidate commit is `b35c564` on branch `handoff/current-progress` (Node v24.22.3). This is a tested branch, not a published release: nothing is tagged, merged or deployed. A clean `npm ci && npm run build:game` produces the standalone file. `npm run check` passes 316 game and 199 sandbox tests, and `npm run calibrate` reproduces the recorded comparisons. See the [release notes](game/RELEASE-NOTES.md) for values, known limitations and deferred scope.
+**Historical candidate** — The tested game source is revision `e8f1cf3`; the verified candidate commit is `b35c564` on branch `handoff/current-progress` (Node v24.22.3). This is a tested branch, not a published release: nothing is tagged, merged or deployed. A clean `npm ci && npm run build:game` produces the standalone file. `npm run check` passes 316 game and 199 sandbox tests, and `npm run calibrate` reproduces the recorded comparisons. See the [release notes](game/RELEASE-NOTES.md) for values, known limitations and deferred scope.
 
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
-**Continue development** — Read the [handoff](HANDOFF.md). The 08–14 checklist is complete at the verified candidate; add a new numbered slice to the [living checklist](game/PLAN.md) before changing deferred scope.
+**Continue development** — Read the [handoff](HANDOFF.md). Run `npm run --silent plan -- --effort` for the next batch on the [living checklist](game/PLAN.md). Release is on hold pending stages 15–18, beginning with old-save recovery.
 
 **Known limits** — Compact plans reach 76–77% home food against the 80% goal; the two-person compact plan peaks at 35.1 h/week against 20 h; backup heat lacks a usage price; no local Lublin measurement validates the coefficients; a decade-long save takes about 13.5 s to restore here. See [limits and unattainable targets](game/SIMULATION.md#limits-and-unattainable-targets) and the [release notes](game/RELEASE-NOTES.md).
 

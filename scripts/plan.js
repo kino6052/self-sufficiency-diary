@@ -28,7 +28,10 @@ export function parsePlan(file, markdown) {
       ?.trim()
     if (!proof || (done === total && /^pending\b/i.test(proof)))
       throw Error(id + ' needs a Proof line with evidence when complete')
-    return { file, id, title, text, total, done }
+    const effort = title.match(/ \[(Medium|High|Extra High)\]$/)?.[1]
+    if (Number(file.slice(0, 2)) >= 15 && !effort)
+      throw Error(id + ' needs an effort label [Medium], [High] or [Extra High]')
+    return { file, id, title, text, total, done, effort }
   })
 }
 
@@ -41,6 +44,19 @@ export function readPlan() {
 
 export function showPlan(plan, query) {
   if (query === '--list') return plan.map((p) => p.done + '/' + p.total + '  ' + p.title).join('\n')
+  if (query === '--effort') {
+    const lines = []
+    let previous
+    for (const p of plan) {
+      if (p.done === p.total) continue
+      const effort = p.effort ?? 'Earlier work'
+      if (effort !== previous) lines.push((previous ? 'Then' : 'Next') + ' · ' + effort)
+      previous = effort
+      const name = p.effort ? p.title.slice(0, -effort.length - 3) : p.title
+      lines.push('  ' + name + ' · ' + p.done + '/' + p.total)
+    }
+    return lines.length ? lines.join('\n') : showPlan(plan)
+  }
   const next = query ? plan.find((p) => p.id === query) : plan.find((p) => p.done < p.total)
   if (!next) {
     if (query) throw Error('Unknown slice. Use --list to see the IDs.')

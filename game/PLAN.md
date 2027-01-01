@@ -8,7 +8,7 @@ Keep the practice sandboxes in a separate build with separate saves. The game is
 
 **Resume** · From the repository root run `npm run --silent plan`. The [handoff](../HANDOFF.md) explains the test and update process. Use `npm run --silent plan -- --list` for a compact progress report.
 
-**Reading the plan** · Stages 1–14 are complete at the verified candidate `b35c564`. The checklist tracks outstanding work and verification from the handoff onward and is now closed. An empty box would mean evidence is still needed. Stage 08 continued the existing roadmap. Stages 09–14 were the proposed route to this release candidate.
+**Work by effort** · Run `npm run --silent plan -- --effort` for the remaining batches in execution order. Use Medium for bounded fixes and presentation, High for replay and calibration, and Extra High for reader decisions and independent review. The same level may recur after a prerequisite. Stages 08–14 record the historical candidate. Follow-up work begins at 15.1.
 
 | Stage | Player question | Exit evidence |
 |---|---|---|
@@ -19,12 +19,16 @@ Keep the practice sandboxes in a separate build with separate saves. The game is
 | [12 Food and time](plan/12-food.md) | Should I grow more or simplify? | Same-weather choices expose nutrition, peak work, cash and lost evenings. |
 | [13 World and calibration](plan/13-world.md) | Does this depend on my land? | Reproducible comparisons across seeds and years explain outcomes and disclose uncertainty. |
 | [14 Release](plan/14-release.md) | Can I use this diary and trust my save? | A clean offline build, replayed histories, practical export and recorded release checks. |
+| [15 Correctness](plan/15-correctness.md) | Can I trust an old diary and today's accounts? | A real historical save and three household regressions pass. |
+| [16 Autopilot](plan/16-autopilot.md) | Can I learn a sustainable route from the default start? | Matched runs explain progress, recovery and the cost of stopping or expanding. |
+| [17 Realism](plan/17-realism.md) | Can I afford the work and still recover? | Energy, nutrition, time and stress reconcile across households and assumptions. |
+| [18 Experience and review](plan/18-experience.md) | Can I follow the story and leave with a plan? | Readable diary, usable export, independent challenge and a release decision. |
 
 ### How to maintain the checklist
 
 Each stage file holds numbered slices. Each slice has a player outcome, places to start, nested work steps and one evidence line. Order reflects dependencies. Complete a thin playable slice before moving on. Carry its result through simulation, choice, reader, entry and replay wherever applicable.
 
-- The only progress record is the Markdown under `game/plan/`. The command reads the files directly and never updates them. Keep IDs stable. Add a new slice in the desired reading order with a unique ID and a testable outcome. A filename starts with the two-digit stage and a hyphen.
+- The only progress record is the Markdown under `game/plan/`. The command reads the files directly and never updates them. Keep IDs stable. Add a new slice in the desired reading order with a unique ID and a testable outcome. A filename starts with the two-digit stage and a hyphen. From stage 15 onward end each slice heading with `[Medium]`, `[High]` or `[Extra High]`.
 - Mark leaf steps with indented `- [ ]` or `- [x]`. Parent bullets group work. A slice closes when all leaves are checked and the final `Proof pending` line has real evidence. Confirm evidence by inspection. The command checks structure only.
 - If blocked, record the reason beside the unchecked step. Use `npm run --silent plan -- 10.2` to select an independent slice when appropriate. Revisit unresolved blockers before release.
 - A release candidate requires evidence for every included slice. Claims about the real world need sources and scope. A game coefficient alone is a hypothesis. No score threshold, passing test count or simulation duration by itself establishes readiness.

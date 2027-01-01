@@ -2,6 +2,8 @@
 
 ## Release candidate · `handoff/current-progress`
 
+**Follow-up review** · Release on hold. [Stage 15](plan/15-correctness.md) records an older reader save that fails replay and three household regressions. The results below describe the earlier candidate.
+
 **Status.** This is a tested branch, not a published release. Nothing is merged to `main`, tagged or deployed. The game source was tested at revision `e8f1cf3` with Node `v24.22.3`; the verified candidate commit is `b35c564`, and the final documentation and checklist close follow it.
 
 **Reproduce.** From a clean checkout run `npm ci`, then `npm run build:game`, and open `dist/index.html` offline in a browser. No server is needed. Use `npm run check` for both projects and `npm run calibrate` for the comparisons in [SIMULATION.md](SIMULATION.md#household-calibration).
