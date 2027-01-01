@@ -52,10 +52,10 @@ Proof game/tests/learning.test.js · Lublin-18 chain syllabus → saved/watched 
 **Start** · `game/SPEC.md` → Fidelity and evidence, `simulation/backyard.ts`, `seminars.ts`, `shared/guide/`. Run `backyard`, `seminars` and `scripts/tests/offline.test.js`.
 
 - Audit existing content before authoring
-  - [ ] Sample one lesson each on soil, water, heat, storage and equipment. Verify the original book page or seminar provenance where accessible. Flag inaccessible sources explicitly. Never invent a citation.
-  - [ ] Keep English summaries brief and original. Separate regional applicability, game coefficients and observed facts. Keep source documents outside the repository.
+  - [x] Sample one lesson each on soil, water, heat, storage and equipment. Verify the original book page or seminar provenance where accessible. Flag inaccessible sources explicitly. Never invent a citation.
+  - [x] Keep English summaries brief and original. Separate regional applicability, game coefficients and observed facts. Keep source documents outside the repository.
 - Verify retrieval
-  - [ ] Test stable topic IDs, renamed crops and residents, empty search and a missing reference. No dead links or hidden answers. Show one practical next observation per topic.
-  - [ ] Trace a topic from the daily entry to a reference to a changed action to its retrospective. Record any remaining source limitations for release.
+  - [x] Test stable topic IDs, renamed crops and residents, empty search and a missing reference. No dead links or hidden answers. Show one practical next observation per topic.
+  - [x] Trace a topic from the daily entry to a reference to a changed action to its retrospective. Record any remaining source limitations for release.
 
-Proof pending
+Proof game/tests/guide.test.js · soil, water, heat, storage and tools carry observed facts, regional scope, game assumptions, a next observation and explicit unchecked book/seminar status; IDs are unique, internal references resolve, empty search returns all, answers stay hidden, name changes do not alter retrieval; advice → water reference → learn:water → well:test → next-day status preserves the changed answer

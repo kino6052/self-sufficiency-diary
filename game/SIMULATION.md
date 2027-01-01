@@ -59,6 +59,12 @@ The reserve keeps cash for the next bill, a week of food, a winter fuel top-up a
 
 A purchase comparison uses the same seed, household and prices. It compares buying now, saving, repairing and doing without. A composting toilet is compared with keeping the sealed tank: regular pump-outs and container service may save so little that the toilet does not pay back in the configured months, in which case the reader keeps the tank and postpones. The comparison entry uses no time and changes no cash; it reports which choice the household would make and why.
 
+## Guide provenance and limits
+
+Five sampled guide topics (soil, water, heat, storage and tools) now carry an audit beside their lesson: what was observed in the supplied material, where the advice applies, which figures are game assumptions, one practical next observation, and the status of its sources. The supplied book pages and seminar handouts remain outside the repository. The page and file numbers are references from the supplied edition, not independently checked text; the release notes must keep that limitation. The web sources recorded for those topics were not re-fetched for this pass, and local advice can change.
+
+Retrieval uses stable topic IDs and searches only what the guide presents. Correct answers and explanations are excluded, so a search cannot reveal a hidden answer. A missing source returns no link rather than a fabricated citation, and the guide checks its internal references for dead ends. Renaming a resident or crop does not alter a topic's identity. The trace from a daily advice entry to its reference, the changed water test and the next day's retrospective is covered by `game/tests/guide.test.js`.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.
