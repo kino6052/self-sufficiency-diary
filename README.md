@@ -96,3 +96,7 @@ Under **Prepare before leaving**, study mulch or fit and fill a gravity tank. Th
 ## Grow fruit over several years
 
 In **Garden plans**, select open rows and check **Add apple tree and currant bushes**. The first harvest takes at least one winter. Use **Write a status entry → Orchard and fruit bowl** to check planting years, pruning, ripe servings and losses. [Orchard assumptions and results](game/SIMULATION.md#orchard)
+
+## Check soil after ten years
+
+In **Garden plans**, pick open rows and **See year ten**. Uncheck **Rotate rows and compost residues** to compare the same land without automatic row care. **Write a status entry → Soil and compost** shows where the field is running down. [Rules and ten-year results](game/SIMULATION.md#soil-and-compost)

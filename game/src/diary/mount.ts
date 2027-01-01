@@ -268,6 +268,10 @@ export function mount({
       const fruitText = add(fruitLabel, 'span')
       const orchard = add(fruitLabel, 'input')
       orchard.type = 'checkbox'
+      const soilLabel = add(trial, 'label', 'Rotate rows and compost residues')
+      const soilCare = add(soilLabel, 'input')
+      soilCare.type = 'checkbox'
+      soilCare.checked = true
       function updateBudget() {
         const rows = pace.selectedIndex < 2
         const fruit = fruitPlan(pace.selectedIndex + 1)
@@ -279,6 +283,7 @@ export function mount({
           ' m² · ' +
           (fruit.appleCost + fruit.berryCost) +
           ' zł'
+        soilLabel.style.display = rows ? '' : 'none'
         fruitLabel.style.display = rows ? '' : 'none'
         paceLabel.style.display = rows ? '' : 'none'
         if (rows && budget.selectedIndex === 2) budget.selectedIndex = 0
@@ -294,6 +299,7 @@ export function mount({
               ? balancedGarden
               : largeGarden),
           ...(pace.selectedIndex < 2 && orchard.checked ? fruitPlan(pace.selectedIndex + 1) : {}),
+          soilCare: soilCare.checked,
           gardenHours: pace.selectedIndex < 2 && paced.checked ? 20 : 0,
           smartGarden,
           ...(budget.selectedIndex ? { cash: 1900 } : {}),
@@ -309,6 +315,7 @@ export function mount({
       }
       button(trial, 'Read from the start', () => startGarden(0))
       button(trial, 'See year three', () => startGarden(365 * 3), 'Replay from arrival')
+      button(trial, 'See year ten', () => startGarden(3650), 'Replay 3,650 days')
       add(
         trial,
         'small',
@@ -1033,7 +1040,11 @@ export function mount({
     if (!practice) {
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
-        if ((topic !== 'orchard' || c.orchard) && (topic !== 'mind' || c.mentalLoad))
+        if (
+          (topic !== 'soil' || (c.ogorod && c.soilCycles)) &&
+          (topic !== 'orchard' || c.orchard) &&
+          (topic !== 'mind' || c.mentalLoad)
+        )
           button(report, title, () => act('status:' + topic))
       const jars = panel(report, 'Rehearse preserving tomatoes')
       add(

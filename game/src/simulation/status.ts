@@ -1,3 +1,4 @@
+import { soilLines } from './rowSoil.ts'
 import { fruitLines } from './orchard.ts'
 import { gravityLine } from './gravity.ts'
 import { land, plotLines } from './ogorod.ts'
@@ -24,6 +25,7 @@ export const reports = {
   equipment: 'Equipment & spares',
   neighbour: 'Next door',
   land: 'Beds & building',
+  soil: 'Soil and compost',
   orchard: 'Orchard and fruit bowl',
   world: 'Village & weather',
   meals: 'What I ate',
@@ -58,6 +60,9 @@ export function statusEntry(s: State, topic: string) {
   const balances = food + ' kg food · ' + s.water + ' L water · ' + s.fuel + ' fuel bundles'
   const lines: string[] = []
   switch (topic) {
+    case 'soil':
+      lines.push(...soilLines(s))
+      break
     case 'orchard':
       lines.push(...fruitLines(s))
       break
@@ -243,6 +248,7 @@ export function statusEntry(s: State, topic: string) {
       break
     }
     case 'balance': {
+      if (c.ogorod && c.soilCycles) lines.push(soilLines(s)[0])
       if (c.orchard)
         lines.push(
           'Fruit since planting · ' +

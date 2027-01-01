@@ -121,7 +121,7 @@ export function close(s: State, away = false) {
     if (pay || w.bill)
       problems.push('Bills paid · ' + pay + ' zł. Still due · ' + s.arrears + ' zł.')
   }
-  if (c.ogorod) growRows(s, w.rain, w.temp, problems)
+  if (c.ogorod) growRows(s, w, problems)
   grow(s, w, problems)
   if (s.mode === 'home') {
     closeField(s, w.rain)

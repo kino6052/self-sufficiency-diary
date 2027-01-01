@@ -1,3 +1,4 @@
+import { soilState, markRows, finishRows, maturePile, soilActions, tendSoil } from './rowSoil.ts'
 import { put, weather, type State } from './state.ts'
 
 // Game assumptions, per gross square metre including access between rows.
@@ -6,9 +7,12 @@ const spec = {
   bean: { days: 100, grams: 250, seed: 0.25, plant: 2, lift: 4 },
   sunflower: { days: 125, grams: 150, seed: 0.12, plant: 2, lift: 4 },
 }
-type Kind = keyof typeof spec
+export type RowCrop = keyof typeof spec
+type Kind = RowCrop
 const kinds = Object.keys(spec) as Kind[]
-type Strip = {
+export type Strip = {
+  start: number
+  quality: number
   crop: Kind
   area: number
   day: number
@@ -19,6 +23,8 @@ type Strip = {
 }
 export function plotState() {
   return {
+    soil: soilState(),
+    grams: { bean: 0, potato: 0, sunflower: 0 },
     strips: [] as Strip[],
     year: 0,
     sown: { potato: 0, bean: 0, sunflower: 0 },
@@ -48,16 +54,20 @@ export function ready(s: State, b: Strip, daysAhead = 0) {
   return age(s, b) + daysAhead >= spec[b.crop].days
 }
 const due = (s: State, b: Strip) => !b.tended && age(s, b) >= 21 && !ready(s, b)
-function kg(b: Strip) {
+function grams(s: State, b: Strip) {
   const c = spec[b.crop]
-  return Math.floor((((b.area * c.grams) / 1000) * b.growth) / c.days)
+  if (!s.cfg.soilCycles) return 1000 * Math.floor((((b.area * c.grams) / 1000) * b.growth) / c.days)
+  return Math.floor((b.area * c.grams * b.growth * b.quality) / c.days)
 }
-export function growRows(s: State, rain: number, temp: number, events: string[]) {
+export function growRows(s: State, w: ReturnType<typeof weather>, events: string[]) {
+  const { rain, temp } = w
   const p = s.plot
+  maturePile(s, w, events)
   p.strips = p.strips.filter((b) => {
     if (ready(s, b)) {
       if (age(s, b) < spec[b.crop].days + 21) return true
-      p.lost += kg(b)
+      finishRows(s, b, false, spec[b.crop].days)
+      p.lost += Math.floor(grams(s, b) / 1000)
       events.push('I missed the ' + b.crop + ' harvest in the open rows.')
       return false
     }
@@ -69,7 +79,7 @@ export function growRows(s: State, rain: number, temp: number, events: string[])
     return true
   })
 }
-type Add = (
+export type RowAdd = (
   id: string,
   label: string,
   min: number,
@@ -77,11 +87,12 @@ type Add = (
   why?: string | false,
   cost?: number,
 ) => void
-export function plotActions(s: State, add: Add) {
+export function plotActions(s: State, add: RowAdd) {
   const p = s.plot,
     c = s.cfg,
     w = weather(s),
     areas = land(s).areas
+  if (c.soilCycles) soilActions(s, areas, add)
   for (const crop of kinds) {
     const info = spec[crop]
     const area = Math.min(c.rowBatch, areas[crop] - (p.year === w.year ? p.sown[crop] : 0))
@@ -93,10 +104,14 @@ export function plotActions(s: State, add: Add) {
         () => {
           if (p.year !== w.year) {
             p.year = w.year
+            p.soil.repeated = 0
+            p.grams = { bean: 0, potato: 0, sunflower: 0 }
             p.sown = { potato: 0, bean: 0, sunflower: 0 }
           }
+          const position = markRows(s, crop, area, areas, w.year)
           p.sown[crop] += area
           p.strips.push({
+            ...position,
             crop,
             area,
             year: w.year,
@@ -120,9 +135,11 @@ export function plotActions(s: State, add: Add) {
         return 'I cleared weeds between the ' + crop + ' rows.'
       })
     const b = p.strips.find((x) => x.crop === crop && ready(s, x))
-    if (b)
-      add('plot:lift:' + crop, 'Harvest ' + kg(b) + ' kg of ' + crop, liftMinutes(b), () => {
-        const harvest = kg(b)
+    if (b) {
+      const amount = grams(s, b) + p.grams[crop]
+      const harvest = Math.floor(amount / 1000)
+      add('plot:lift:' + crop, 'Harvest ' + harvest + ' kg of ' + crop, liftMinutes(b), () => {
+        if (c.soilCycles) p.grams[crop] = amount % 1000
         const kept = put(
           s,
           crop,
@@ -132,6 +149,7 @@ export function plotActions(s: State, add: Add) {
         )
         s.totals.harvest += harvest
         p.harvest[crop] += harvest
+        finishRows(s, b, b.growth > 0, info.days)
         s.totals.spoiled += harvest - kept
         p.strips.splice(p.strips.indexOf(b), 1)
         return (
@@ -144,6 +162,7 @@ export function plotActions(s: State, add: Add) {
           ' kg beyond capacity.'
         )
       })
+    }
   }
 }
 function liftMinutes(b: Strip) {
@@ -153,6 +172,7 @@ function hoeMinutes(b: Strip) {
   return 10 + b.area
 }
 export function tendRows(s: State, attempt: (id: string, why?: string) => boolean) {
+  tendSoil(s, attempt)
   const p = s.plot,
     w = weather(s)
   // Use the preceding six days plus today. Leave room for beds and watering.

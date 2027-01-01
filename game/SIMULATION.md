@@ -99,6 +99,8 @@ In **Notebook → New household → Garden plans · 2,000 m²**, choose 1 or 2 r
 
 **Aim for 20 h/week** starts checked for open rows. Autopilot buys movable drip lines for 280 zł when cash reserves allow. They water beds only and need filter flushing. The optional spinach rack remains a separate choice. Bed planting follows the fraction of spring elapsed. Before each open-row job, the worker checks the last six days plus today and leaves 15% of the weekly target for bed care. Imminent deadlines override that budget. Custom households can change the target or enter zero to disable pacing. Existing diaries keep their previous schedule.
 
+The following year-three comparisons predate the open-row soil cycle. Older saves retain those rules.
+
 | Lublin-18, year three | Food | Garden hours | Peak week | Days without gardening |
 |---|---:|---:|---:|---:|
 | One resident, paced | 86% | 168.5 | 17.4 h | 246 |
@@ -119,7 +121,7 @@ Each resident gets 34 m² of potatoes, 391 m² of dry beans and 85 m² of sunflo
 
 Work proceeds in sections of up to 50 m². Pay for seed and plant in spring. Hoe after three weeks. Weeds slow growth after five weeks. Harvest each section once within three weeks of maturity. Check **Beds & building** for overdue work. Only stored food that gets eaten contributes to the food score.
 
-These are game estimates for already workable ground. Each square metre can yield up to 2.2 kg potatoes, 250 g beans or 150 g kernels after 105, 100 or 125 days respectively. Rain replenishes a small moisture reserve. Dry or excessively hot or cold days cost growth. This simple model omits clearing sod, rotation and soil depletion in the open rows. It bundles processing into harvest time and assumes no separate trip to purchase seed. The results do not predict real harvests or nutritional adequacy.
+These are game estimates for already workable ground. Each square metre can yield up to 2.2 kg potatoes, 250 g beans or 150 g kernels after 105, 100 or 125 days respectively. Rain replenishes a small moisture reserve. Dry or excessively hot or cold days cost growth. The model assumes the sod has already been cleared. New open-row diaries use the [soil cycle](#soil-and-compost). It bundles processing into harvest time and assumes no separate trip to purchase seed. The results do not predict real harvests or nutritional adequacy.
 
 ### Beds only
 
@@ -307,4 +309,26 @@ Both open-row plans offer fruit as an option. The one-resident plan uses 32 m² 
 - The household eats one 200 g serving per person per day from a separate fruit bowl. Picking takes time. Fruit left on plants at month end or left too long in the bowl counts as waste. There is no fruit preservation yet.
 - Only eaten fruit adds to nutrition. A serving contributes an illustrative 100 kcal and 1 g of protein. It does not replace a staple portion or count toward the vegetable target.
 
-With weekly pacing on Lublin-18, one resident ate 54 servings over three years and lost none. Year-three gardening took 173.1 hours compared with 168.5 without the orchard. Peak work stayed at 17.4 hours. Two residents ate 76 servings over three years and lost none. Over five years the respective households lost 12 and 24 servings as harvests increased. The game uses scenario estimates throughout.
+Before the soil update, with weekly pacing on Lublin-18, one resident ate 54 servings over three years and lost none. Year-three gardening took 173.1 hours compared with 168.5 without the orchard. Peak work stayed at 17.4 hours. Two residents ate 76 servings over three years and lost none. Over five years the respective households lost 12 and 24 servings as harvests increased. The game uses scenario estimates throughout.
+
+## Soil and compost
+
+Use **Garden plans → Open rows → See year ten**. Toggle **Rotate rows and compost residues** to change what autopilot does. The land still depletes with the option off. Manual actions are under **Choose another task → Open rows**. **Write a status entry → Soil and compost** shows fertility, repeated crops and available compost.
+
+1. Before sowing, move the three crop blocks along a fixed map. The rotation lesson reduces planning from 25 to 10 minutes. With 391 m² of beans on 510 m², at least 272 m² must grow beans again after a fully planted year.
+2. Each square metre starts at 100 fertility. Harvest or expiry removes 3 points for beans, 10 for sunflower or 12 for potatoes, down to 40. Planting the same crop the following year takes another 6 points off that season's yield factor. Each section uses its mean factor. Whole kilograms enter the pantry. Remainders combine within each crop and season.
+3. Collecting a harvest saves residues in proportion to growth. Every 20 m² equivalent makes one batch. A pile holds up to eight batches and needs 21 days at or above 5 °C. Unpiled material expires on 1 April. The separate kitchen pile continues to process scraps.
+4. Spend one finished batch to restore up to 16 points on up to 50 m² of the poorest unoccupied ground at 90 or below. Autopilot reserves a batch per planned bed first. Manual spreading can use that reserve.
+
+### Lublin-18 after 3,650 days
+
+Both runs include fruit and the 20-hour weekly target. Figures cover the last 365 days except fertility, which is measured at the end.
+
+| Residents | Automatic row care | Food | Row fertility | Garden hours |
+|---|---|---:|---:|---:|
+| 1 | On | 89% | 96 | 176.8 |
+| 1 | Off | 59% | 63 | 175.5 |
+| 2 | On | 87% | 91 | 331.8 |
+| 2 | Off | 41% | 63 | 325.5 |
+
+This comparison combines rotation, compost production and spreading. Beds also draw from the shared stock. The game uses a fertility score and abstract compost batches. It does not model soil tests, individual nutrients or actual compost mass. The starting stock of 192 batches can mask shortages for several years.
