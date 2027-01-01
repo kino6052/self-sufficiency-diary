@@ -202,12 +202,12 @@ export function tend(s: State, rain: number, attempt: (id: string, reason?: stri
       if (!evidence(i) && !i.probe) attempt('field:probe', 'I checked the roots.')
       if (!evidence(i) && !i.look) attempt('field:look', 'I checked the leaves.')
       const remedy = evidence(i)
-      if (remedy === 'soak' && !canWater)
-        attempt('pump', 'I saved enough water for the house first.')
-      if (
-        remedy &&
-        (remedy !== 'soak' || s.water >= utilityNeed(s) + i.beds.length * s.cfg.bedWater)
-      )
+      const soakWater = utilityNeed(s) + i.beds.length * s.cfg.bedWater
+      if (remedy === 'soak' && s.water < soakWater) {
+        if (!attempt('pump', 'I saved enough water for the house first.'))
+          while (s.water < soakWater && attempt('carry', 'I carried water for the wilting bed.')) {}
+      }
+      if (remedy && (remedy !== 'soak' || s.water >= soakWater))
         attempt('field:' + remedy, 'I followed the evidence.')
     }
   }

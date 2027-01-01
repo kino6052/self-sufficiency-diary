@@ -22,14 +22,14 @@ Proof - `Lublin-17`/`Lublin-18` show different loam/clay samples, 50/48 min trip
 **Start** · `simulation/state.ts` → `begin`, `engine.ts` → `run`, `diary/mount.ts` → new household options, `simulation/growingPlan.ts` → `compactGarden`. Compare `game/SIMULATION.md` tables against current settings.
 
 - Capture reproducible runs
-  - [ ] Record revision, Node version, exact settings, seed, action sequence and horizon. Use both Lublin-17 and Lublin-18. Reproduce actual UI defaults explicitly. Bare `begin()` has different switches.
-  - [ ] Run a new arrival for 14 days, a first year, and a three-year household. Compare compact one- and two-person plans. Run an adverse case with 150 available minutes, a failed well and unreliable supply. Include one 3,650-day run before release.
+  - [x] Record revision, Node version, exact settings, seed, action sequence and horizon. Use both Lublin-17 and Lublin-18. Reproduce actual UI defaults explicitly. Bare `begin()` has different switches.
+  - [x] Run a new arrival for 14 days, a first year, and a three-year household. Compare compact one- and two-person plans. Run an adverse case with 150 available minutes, a failed well and unreliable supply. Include one 3,650-day run before release.
 - Interpret results
-  - [ ] Record food from home and all sources, water and power shares, cold nights, bills, arrears, repair costs, peak garden hours, leisure, quiet evenings, stress and tolerance. Count days with no manual chores separately.
-  - [ ] Investigate the earliest divergence or stuck loop with a small fixture. Look for repeated impossible actions, long runs at maximum stress, permanent free resources, lost work and unexplained windfalls.
-  - [ ] For each fix, add one causal regression and compare the same settings before and after. Preserve plausible losses. Record the sensitivity of the result to at least one changed assumption.
+  - [x] Record food from home and all sources, water and power shares, cold nights, bills, arrears, repair costs, peak garden hours, leisure, quiet evenings, stress and tolerance. Count days with no manual chores separately.
+  - [x] Investigate the earliest divergence or stuck loop with a small fixture. Look for repeated impossible actions, long runs at maximum stress, permanent free resources, lost work and unexplained windfalls.
+  - [x] For each fix, add one causal regression and compare the same settings before and after. Preserve plausible losses. Record the sensitivity of the result to at least one changed assumption.
 
-Proof pending
+Proof - `npm run calibrate` records revision, Node v24.22.3, resolved settings, seed, path and horizon; the run covers Lublin-17/18 at 14 d, 1/3 y, compact 1/2, adverse, soil-care sensitivity and 3,650 d, with all metrics and definitions in `SIMULATION.md` (no-work days 2→0 and days at stress 5 40→0 after the water-hauling fix). The fix has a causal fieldwork regression; the unresolved new-household heater loop (82 backup nights, ~180 kWh mains, no repair) and compact 2's 35.1 h/week peak against 20 h are recorded. `node --test game/tests/fieldwork.test.js scripts/tests/calibration.test.js` 12 passed.
 
 ## 13.3 Publish the limits of the model
 

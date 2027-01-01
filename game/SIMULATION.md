@@ -182,7 +182,7 @@ In **Notebook → New household → Garden plans · 2,000 m²**, choose 1 or 2 r
 
 **Aim for 20 h/week** starts checked for open rows. Autopilot buys movable drip lines for 280 zł when cash reserves allow. They water beds only and need filter flushing. The optional spinach rack remains a separate choice. Bed planting follows the fraction of spring elapsed. Before each open-row job, the worker checks the last six days plus today and leaves 15% of the weekly target for bed care. Imminent deadlines override that budget. Custom households can change the target or enter zero to disable pacing. Existing diaries keep their previous schedule.
 
-The following year-three comparisons predate the open-row soil cycle. Older saves retain those rules.
+The following year-three comparisons predate the open-row soil cycle. Older saves retain those rules. They use the earlier compact setup without all current setup-panel switches; current runs are in [Household calibration](#household-calibration).
 
 | Lublin-18, year three | Food | Garden hours | Peak week | Days without gardening |
 |---|---:|---:|---:|---:|
@@ -436,7 +436,7 @@ Use **Garden plans → Open rows → See year ten**. Toggle **Rotate rows and co
 
 ### Lublin-18 after 3,650 days
 
-Both runs include fruit and the 20-hour weekly target with extra seasonal events off. Figures cover the last 365 days except fertility, which is measured at the end.
+Earlier open-row configuration: both runs include fruit and the 20-hour weekly target with extra seasonal events off, with the older compact setup rather than current setup-panel defaults. Current runs are in [Household calibration](#household-calibration). Figures cover the last 365 days except fertility, which is measured at the end.
 
 | Residents | Automatic row care | Food | Row fertility | Garden hours |
 |---|---|---:|---:|---:|
@@ -460,7 +460,7 @@ A reading page ends at the onset of severe weather. Pause playback to intervene.
 
 ### Lublin-18 after 3,650 days with seasonal risks
 
-Open rows, fruit, automatic soil care and a 20-hour weekly target. Food coverage and peak gardening hours refer to the final 365 days.
+Earlier open-row configuration: open rows, fruit, automatic soil care and a 20-hour weekly target, with the older compact setup rather than current setup-panel defaults. Current runs are in [Household calibration](#household-calibration). Food coverage and peak gardening hours refer to the final 365 days.
 
 | Annual chance per type | Food, one resident | Peak week | Food, two residents | Peak week |
 |---|---:|---:|---:|---:|
@@ -479,3 +479,55 @@ The well scenario is seeded or selected. A test can reveal metals. Treatment nee
 The model assumes an existing greywater area within the house allocation. Washing and cleaning use it. The sealed toilet tank needs a pump-out truck, normally every 30 days. A composting toilet redirects the daily utility allowance to cleaning and requires separate container service. Old tank contents remain until collected.
 
 Heat demand depends on cold and insulation. Equipment ages, live mains can damage connected equipment and outages interrupt grid use. Pantry pests and yard intrusions can cost food and materials. These are scenario assumptions for play, not engineering or water safety specifications.
+
+## Household calibration
+
+These are current setup-panel defaults, not bare `begin()`. New households start with `seasonChance 40`, `microgreens: true`, `autoProjects: true` and `upkeep: true`. Compact plans use `compactGarden(n)` plus those four switches, `wellCase 0`, `soilCare: true`, `gardenHours: 20` and `smartGarden: false`, on seed `Lublin-18`. New-household runs use both `Lublin-17` and `Lublin-18`.
+
+`npm run calibrate` records the git revision, Node version, resolved settings, seed, action path and horizon; `--json` prints the full resolved configuration. This run was made at revision `da83bea` plus the 13.2 worktree, Node `v24.22.3`. The new-household path is `book:goalDay` × days. Compact paths add `status:growing` before the days and `status:balance` after them. `npm run calibrate` reruns the exact recorded scenarios. These are comparisons within the simulation, not guarantees for real land.
+
+| Run | Seed | Days | Food home kg | Food home target | Food all target | Water | Power | Cold | Bills zł | Arrears zł | Repair zł |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arrival 14 d | Lublin-17 | 14 | 0% | 0% | 24% | 58% | 0% | 0 | 65 | 0 | 150 |
+| Arrival 14 d | Lublin-18 | 14 | 0% | 0% | 24% | 23% | 0% | 0 | 65 | 0 | 150 |
+| Year 1 | Lublin-17 | 365 | 3% | 3% | 91% | 98% | 73% | 0 | 780 | 0 | 175 |
+| Year 1 | Lublin-18 | 365 | 3% | 3% | 92% | 83% | 71% | 0 | 780 | 0 | 175 |
+| Year 3 | Lublin-17 | 1095 | 6% | 6% | 90% | 100% | 10% | 6 | 2340 | 0 | 350 |
+| Year 3 | Lublin-18 | 1095 | 6% | 6% | 93% | 34% | 6% | 9 | 2340 | 0 | 325 |
+| Compact 1 | Lublin-18 | 1095 | 76% | 76% | 91% | 81% | 100% | 0 | 2340 | 0 | 125 |
+| Compact 1, soil care off | Lublin-18 | 1095 | 75% | 75% | 93% | 81% | 100% | 0 | 2340 | 0 | 125 |
+| Compact 2 | Lublin-18 | 1095 | 77% | 77% | 92% | 92% | 100% | 0 | 2340 | 0 | 200 |
+| Adverse, compact 1 | Lublin-17 | 365 | 0% | 0% | 18% | 27% | 100% | 72 | 780 | 324 | 0 |
+| Adverse, compact 1 | Lublin-18 | 365 | 0% | 0% | 22% | 30% | 100% | 75 | 780 | 195 | 0 |
+| Year 10 | Lublin-18 | 3650 | 75% | 75% | 88% | 99% | 100% | 0 | 7800 | 0 | 550 |
+
+Food home kg is the homegrown share eaten; targets are the four-nutrient coverage from home and from all sources over the available window (the last 365 days for longer runs). Bills and repair spend are cumulative. Repair spend combines heater service and breakdowns, battery replacements, voltage guards and spare purchases. Arrears are at the end of the run.
+
+| Run | Seed | Peak garden h | Leisure h | Quiet nights | Stress | High-stress days | Max stress | Tolerance | No-work days |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arrival 14 d | Lublin-17 | 8.9 | 3 | 13 | 0.8 | 0 | 2.3 | 20 | 0 |
+| Arrival 14 d | Lublin-18 | 7.1 | 3 | 11 | 1.5 | 0 | 2.8 | 21 | 0 |
+| Year 1 | Lublin-17 | 8.9 | 68 | 350 | 0.4 | 2 | 3.7 | 66 | 0 |
+| Year 1 | Lublin-18 | 7.1 | 69 | 348 | 0.3 | 3 | 4.1 | 73 | 0 |
+| Year 3 | Lublin-17 | 10.1 | 201 | 1042 | 0.3 | 4 | 3.9 | 79 | 2 |
+| Year 3 | Lublin-18 | 10.3 | 226 | 1035 | 0.2 | 6 | 4.1 | 81 | 6 |
+| Compact 1 | Lublin-18 | 18.6 | 221 | 1078 | 0.1 | 6 | 3.7 | 93 | 0 |
+| Compact 1, soil care off | Lublin-18 | 17.8 | 217 | 1076 | 0.1 | 7 | 3.5 | 93 | 3 |
+| Compact 2 | Lublin-18 | 35.1 | 268 | 1073 | 0.1 | 14 | 4.9 | 100 | 0 |
+| Adverse, compact 1 | Lublin-17 | 9.3 | 157 | 27 | 5 | 329 | 5 | 18 | 44 |
+| Adverse, compact 1 | Lublin-18 | 9.9 | 168 | 0 | 5 | 363 | 5 | 23 | 73 |
+| Year 10 | Lublin-18 | 18.4 | 722 | 3590 | 0.1 | 9 | 3.8 | 98 | 1 |
+
+Peak garden hours is the largest seven-day sum of field minutes. Leisure is cumulative; quiet nights and high-stress days are since arrival. No-work days are days on which recorded work minutes did not rise; this separates them from days with gardening, and it excludes study and leisure actions, but not the 15-minute planning action.
+
+**Wilting fix.** The earlier reader only hauled water when the tank was below the day's immediate use. With a wilt caused by a dry crust, a failed pump and a small tank, the soak action needed more water than that threshold, so the reader repeated the problem for weeks. The fix hauls water until the soak dose is covered, then treats. Same settings, compact 1 on Lublin-18, 3-year run: no-work days 2→0, days at maximum stress 40→0, maximum stress 5→3.7, high-stress days 52→6, food home 72→76%, peak garden 17.3→18.6 h. The causal regression is in [fieldwork tests](tests/fieldwork.test.js); it still charges the water, trip and treatment time and leaves a failed pump unresolved.
+
+**Unresolved heater backup loop.** In the new-household Lublin-18 run the heater first stopped on day 959 and was never repaired through day 1095. The reader used 82 nights of electric backup, drawing about 180 kWh from the mains with no usage charge beyond the fixed bill. The model therefore makes indefinite backup heating effectively free and can postpone a 280 zł repair; this is a misleading incentive, not a solved bug. Pricing that power would be a new invented tariff, so it remains unresolved for [stage 13.3](plan/13-world.md#133-publish-the-limits-of-the-model) and later calibration. The 3,650-day compact run kept its solar supply and had no cold nights.
+
+**Sensitivity.** One changed assumption, automatic soil care off, moved compact 1 home food 76→75%, all-source food 91→93%, no-work days 0→3 and peak gardening 18.6→17.8 h. The small food effect is why the 80% miss is recorded rather than corrected by a single setting.
+
+**Targets that are missed in the current defaults.** Compact 1 and 2 reach 76–77% home food, below the 80% food goal; compact 2 peaks at 35.1 h/week against the visible 20 h/week target, with 14 high-stress days. The earlier runs without all current switches reached higher food shares and are not the current panel configuration. The 20 h label is effectively a one-worker budget; the model's note already says one person does all the work.
+
+**Adverse case.** With 150 minutes, a failed well, no bore fallback, 60% outage chance and 75% signal loss, the compact-1 household holds stress at 5 for 329 of 365 days on Lublin-17 and 363 of 365 on Lublin-18, with 44/73 no-work days, 72/75 cold nights, 18–22% all-source nutrition and 195–324 zł arrears. This is the intended punishing corner, not a single stuck action; no fix was made. The 3,650-day compact run has one no-work day and no arrears, so the all-year household is not persistently at maximum stress.
+
+Evidence: [calibration script](../scripts/calibrate.js), [calibration tests](../scripts/tests/calibration.test.js), [fieldwork tests](tests/fieldwork.test.js). Run `npm run calibrate` for the full current table. These comparisons describe modeled plans and cannot promise a real harvest, income or saving.

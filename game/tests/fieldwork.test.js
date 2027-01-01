@@ -5,6 +5,7 @@ import { actions, step, run } from '../src/simulation/engine.ts'
 import { fresh, restore } from '../src/simulation/saves.ts'
 import { advice } from '../src/simulation/adviser.ts'
 import { fieldHint, fieldReport, symptom, tend, wiltMastered } from '../src/simulation/fieldwork.ts'
+import { compactGarden } from '../src/simulation/growingPlan.ts'
 const cfg = {
   patchChance: 100,
   minutes: 600,
@@ -256,4 +257,38 @@ test('soil texture and rain trace through irrigation, growth and harvest', () =>
   assert.ok(wetClay.beds[0].stress > wetSand.beds[0].stress)
   assert.ok(wetSand.totals.harvest > drySand.totals.harvest)
   assert.ok(drySand.totals.irrigated > wetSand.totals.irrigated)
+})
+
+test('a reader hauls water instead of waiting for a dry well to resolve wilting', () => {
+  const ui = { seasonChance: 40, microgreens: true, autoProjects: true, upkeep: true }
+  const s = begin('home', 'Lublin-18', {
+    ...compactGarden(1),
+    ...ui,
+    gardenHours: 20,
+    wellCase: 0,
+    soilCare: true,
+    smartGarden: false,
+  })
+  s.day = 100
+  s.field.issue = {
+    beds: [0, 1],
+    cause: 'soak',
+    minutes: 5,
+    litres: 0,
+    probe: true,
+    look: false,
+    age: 5,
+    tried: null,
+  }
+  s.field.studied = true
+  s.field.lastFix = 'pests'
+  s.field.mistakes = 1
+  s.water = 10
+  s.home.result = 'metals'
+  s.cash = 100
+  s.pump = 25
+  const next = step(s, 'book:goalDay')
+  assert.ok(next.totals.delivered > s.totals.delivered)
+  assert.equal(next.field.issue, null)
+  assert.match(next.last, /soaked the dry roots/)
 })
