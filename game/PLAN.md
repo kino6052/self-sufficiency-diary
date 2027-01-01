@@ -2,6 +2,17 @@
 
 Keep the practice sandboxes in a separate build with separate saves. The game is one standalone household. Ship a complete diary loop in every increment. Test the effects of a choice across the household before adding detail to any one system.
 
+## Planned healthcare costs and household emergencies
+
+**Pending implementation.** Include these risks when assessing whether the household can afford a bad year.
+
+- **Dental care** — Occasional checkups and unexpected treatment bills, including travel and time away.
+- **Seasonal illness** — Colds and flu can bring care costs, extra rest and several days of reduced capacity.
+- **Mishaps and accidents** — Injuries during chores or repairs can mean treatment, lost income and help with essential work.
+- **Short circuits and fires** — An electrical fault can interrupt power, damage equipment or start a fire. Account for emergency expenses, repairs and temporary loss of shelter.
+
+Track both money and recovery time. Can the household still cover essentials while someone is ill or the house needs repairs?
+
 | Increment | Playable outcome | Acceptance check |
 |---|---|---|
 | Skateboard | Plan one thing, work or rest, close the day, reopen the save. | Time and supplies carry forward. Seven days off equal seven ordinary day endings. |
