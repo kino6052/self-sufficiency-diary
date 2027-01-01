@@ -106,8 +106,8 @@ export function drawWell(s: State, drink: number, utility: number) {
   s.pump--
   if (!s.pump) s.totals.breakdowns++
 }
-export function drinkToday(s: State) {
-  const amount = drinkNeed(s),
+export function drinkToday(s: State, people = s.cfg.people) {
+  const amount = drinkNeed(s, people),
     local = Math.min(s.home.local, amount),
     bought = Math.min(s.home.bought, amount - local)
   s.home.local -= local
@@ -367,15 +367,22 @@ export function utilityActions(s: State, w: Sky, add: Add) {
     )
 }
 
-export function closeHome(s: State, w: Sky, away: boolean, draw: number, events: string[]) {
+export function closeHome(
+  s: State,
+  w: Sky,
+  away: boolean,
+  draw: number,
+  events: string[],
+  homePeople = away ? 0 : s.cfg.people,
+) {
   const h = s.home,
     c = s.cfg
   const news: string[] = []
-  if (!away) {
-    h.grime += c.people
+  if (homePeople) {
+    h.grime += homePeople
     if (h.toilet) {
       h.grey += draw // The daily utility allowance goes to cleaning instead of flushing.
-      h.toiletUse += c.people
+      h.toiletUse += homePeople
       if (h.toiletUse > c.toiletLimit) {
         h.overflow++
         news.push('The toilet container needs service.')

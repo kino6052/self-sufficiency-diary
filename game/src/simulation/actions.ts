@@ -32,7 +32,7 @@ export type Action = {
   block: string
   work: () => string
 }
-export function choices(s: State) {
+export function choices(s: State, helper = false) {
   const c = s.cfg,
     w = weather(s),
     n = s.world.settings.neighbour,
@@ -56,7 +56,7 @@ export function choices(s: State) {
     wh = 0,
     bed?: number,
   ) {
-    if (c.practicalSkills && s.mode === 'home' && (s.course.skills.length || s.read.length)) {
+    if (!helper && c.practicalSkills && s.mode === 'home' && (s.course.skills.length || s.read.length)) {
       const skill = skillFor(s, id)
       if (skill && knows(s, skill)) {
         const saved = practiceSaving(s, skill, min)
@@ -71,7 +71,7 @@ export function choices(s: State) {
     }
     const block =
       why ||
-      (min > s.left
+      (!helper && min > s.left
         ? min - s.left + ' min short'
         : cost > s.cash
           ? cost - s.cash + ' zł short'
@@ -211,6 +211,7 @@ export function choices(s: State) {
         t.helperLoads++
         t.helperMinutes += c.washMin
         t.helperHandoff += c.helperHandoff
+        s.workToday.helper += c.washMin
         washLoad()
         return (
           s.helper.name +
@@ -626,7 +627,7 @@ export function choices(s: State) {
       },
       s.water < c.bedWater
         ? 'Need ' + c.bedWater + ' L'
-        : c.upkeep && s.water < utilityNeed(s) + c.bedWater && 'Keep water for the house',
+        : c.upkeep && s.water < utilityNeed(s, helper ? 1 : s.cfg.people) + c.bedWater && 'Keep water for the house',
       0,
       0,
       s.beds.indexOf(dry),

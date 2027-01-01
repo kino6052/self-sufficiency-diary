@@ -69,6 +69,13 @@ export function totals() {
     helperLoads: 0,
     helperMinutes: 0,
     helperHandoff: 0,
+    helperHarvests: 0,
+    helperWaterChecks: 0,
+    atHomeMeals: 0,
+    atHomeWater: 0,
+    atHomeHeat: 0,
+    travelMeals: 0,
+    travelSpent: 0,
     plans: 0,
     meals: 0,
     home: 0,
@@ -233,6 +240,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     fatigue: 0,
     health: 5,
     helper: helperState(cfg, 0),
+    workToday: { diarist: 0, helper: 0 },
+    workDays: { diarist: [] as number[], helper: [] as number[] },
     homeDays: 0,
     bestHomeDays: 0,
     missed: [] as string[],
@@ -370,6 +379,8 @@ export type Entry = {
   day: number
   text: string
   kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan' | 'status' | 'chapter'
+  owner?: 'helper'
+  work?: boolean
   record?: string[]
   minutes?: number
   cash?: number

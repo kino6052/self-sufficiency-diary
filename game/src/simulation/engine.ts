@@ -70,7 +70,10 @@ function perform(s: State, a: Action) {
   if (a.group === 'Household services') s.home.spent += a.cost
   power(s, a.wh, weather(s))
   if (a.group === 'Study & AI') t.study += a.min
-  else if (!['film', 'read', 'visit'].includes(a.id)) t.work += a.min
+  else if (!['film', 'read', 'visit'].includes(a.id)) {
+    t.work += a.min
+    s.workToday.diarist += a.min
+  }
   s.today.push(a.id)
   const prior = s.cash + a.cost
   if (sameTask(s, a)) s.intent = null

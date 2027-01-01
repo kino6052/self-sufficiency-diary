@@ -20,27 +20,31 @@ import { note, remove, stock, weather, type State } from './state.ts'
 
 import { emptyMeal } from './crops.ts'
 import { basket } from './variety.ts'
-function travelMeals(s: State) {
+function travelMeals(s: State, people: number) {
   const meal = {
     opened: 0,
     home: 0,
     gift: 0,
-    shop: s.cfg.people,
+    shop: people,
     opening: 0,
     eaten: emptyMeal(),
     grown: emptyMeal(),
   }
-  for (const { crop, kg } of basket(s.cfg, true).items) meal.eaten[crop] = kg / 7
+  for (const { crop, kg } of basket({ ...s.cfg, people }, true).items) meal.eaten[crop] = kg / 7
 
   return meal
 }
-export function close(s: State, away = false) {
+export function close(s: State, away: boolean | 'alone' = false) {
   const c = s.cfg,
     w = weather(s),
     t = s.totals
+  const homePeople = away === true ? 0 : away === 'alone' ? Math.max(0, c.people - 1) : c.people
+  const awayPeople = c.people - homePeople
+  const diaristAway = away === true || away === 'alone'
+  const reservePeople = away === true ? c.people : homePeople
   const problems: string[] = []
-  const night = s.mode === 'home' && c.mentalLoad ? evening(s, away) : null
-  const tonight = condition(s)
+  const night = s.mode === 'home' && c.mentalLoad ? evening(s, diaristAway) : null
+  const tonight = condition(s, homePeople)
   const spare = s.left
   if (!away) t.unplanned += spare
   waterByGravity(s, w.rain, problems)
@@ -48,7 +52,7 @@ export function close(s: State, away = false) {
   if (
     s.valve > 0 &&
     target &&
-    s.water >= c.bedWater + utilityNeed(s) &&
+    s.water >= c.bedWater + utilityNeed(s, reservePeople) &&
     (w.grid || s.charge >= c.valveWh)
   ) {
     power(s, c.valveWh, w)
@@ -60,49 +64,54 @@ export function close(s: State, away = false) {
     note(s, 'Valve · ' + c.bedWater + ' L to ' + target.crop + '.')
     if (!s.valve) problems.push('The valve needs a spare.')
   }
-  const served = away ? c.people : Math.min(c.people, stock(s))
-  const {
-    home: fromGarden,
-    gift,
-    shop,
-    opening,
-    opened,
-    eaten,
-    grown,
-  } = away ? travelMeals(s) : remove(s, served)
-  s.jars += opened
-  t.fromJars += opened
-  if (opened) note(s, 'I opened ' + opened + ' kg of tomatoes from my own harvest.')
-  t.exchangeMeals += gift
-  t.shopMeals += shop
-  t.openingMeals += opening
+  const homeServed = homePeople ? Math.min(homePeople, stock(s)) : 0
+  const homeFood = homePeople ? remove(s, homeServed) : travelMeals(s, 0)
+  const awayFood = travelMeals(s, awayPeople)
+  const { home: fromGarden, gift, shop, opening, opened, grown } = homeFood
+  const eaten = homeFood.eaten
+  for (const crop of Object.keys(eaten) as (keyof typeof eaten)[])
+    eaten[crop] = (eaten[crop] ?? 0) + (awayFood.eaten[crop] ?? 0)
+  s.jars += opened + awayFood.opened
+  t.fromJars += opened + awayFood.opened
+  if (opened + awayFood.opened)
+    note(s, 'I opened ' + (opened + awayFood.opened) + ' kg of tomatoes from my own harvest.')
+  t.exchangeMeals += gift + awayFood.gift
+  t.shopMeals += shop + awayFood.shop
+  t.openingMeals += opening + awayFood.opening
   t.home += fromGarden
+  t.atHomeMeals += homeServed
+  t.travelMeals += awayPeople
   s.homeDays = fromGarden === c.people ? s.homeDays + 1 : 0
   s.bestHomeDays = Math.max(s.homeDays, s.bestHomeDays)
-  if (s.mode === 'home') closeKit(s, served)
-  if (!away) s.scraps += served
-  t.meals += served
-  t.short += c.people - served
-  if (served < c.people) problems.push('Food short by ' + (c.people - served) + ' kg.')
-  const use = away ? 0 : c.people * c.use
-  const drinking = away ? { local: 0, draw: 0 } : drinkToday(s)
-  const utility = away ? 0 : Math.min(utilityNeed(s), s.water)
+  if (s.mode === 'home') closeKit(s, away === true ? c.people : homeServed)
+  if (homePeople) s.scraps += homeServed
+  t.meals += homeServed + awayPeople
+  t.short += homePeople - homeServed
+  if (homeServed < homePeople)
+    problems.push('Food short by ' + (homePeople - homeServed) + ' kg.')
+  const use = homePeople * c.use
+  const drinking = homePeople ? drinkToday(s, homePeople) : { local: 0, draw: 0 }
+  const utility = homePeople ? Math.min(utilityNeed(s, homePeople), s.water) : 0
   const draw = utility + drinking.draw
   const localWater = withdraw(s, 'water', utility) + drinking.local
   t.water += draw
+  t.atHomeWater += draw
   t.thirst += use - draw
   if (draw < use) problems.push('I ran ' + (use - draw) + ' L short.')
   const fire =
-    away || s.home.backup || (c.upkeep && !s.home.heatLeft) ? 0 : Math.min(w.heat, s.fuel)
+    !homePeople || s.home.backup || (c.upkeep && !s.home.heatLeft)
+      ? 0
+      : Math.min(w.heat, s.fuel)
   const localFire = withdraw(s, 'fuel', fire)
   if (c.upkeep && fire) s.home.heatLeft--
   t.heat += s.home.backup ? w.heat : fire
-  if (!away && !s.home.backup && fire < w.heat) {
+  if (homePeople) t.atHomeHeat += s.home.backup ? w.heat : fire
+  if (homePeople && !s.home.backup && fire < w.heat) {
     t.cold++
     problems.push(c.upkeep && !s.home.heatLeft ? 'The heater stopped.' : 'Not enough fuel tonight.')
   }
-  if (!away) s.dirt += c.people
-  if (!away && s.dirt > 4) {
+  if (homePeople) s.dirt += homePeople
+  if (homePeople && s.dirt > 4) {
     t.dirty++
     if (s.dirt === 5) problems.push('The washing is piling up.')
   }
@@ -144,7 +153,7 @@ export function close(s: State, away = false) {
   t.overflow += Math.max(0, s.water + collected - c.tank)
   s.coverage.local.water += Math.min(c.tank - s.water, collected)
   s.water = Math.min(c.tank, s.water + collected)
-  if (c.upkeep) closeHome(s, w, away, utility, problems)
+  if (c.upkeep) closeHome(s, w, away === true, utility, problems, homePeople)
   recharge(s, w)
   finishCoverage(
     s,
@@ -154,7 +163,7 @@ export function close(s: State, away = false) {
     w.heat,
     eaten,
     grown,
-    c.orchard ? closeFruit(s, away, problems, w) : 0,
+    c.orchard ? closeFruit(s, diaristAway, problems, w) : 0,
   )
   s.fatigue = away ? Math.max(0, s.fatigue - 1) : tonight.tomorrow
   s.missed = away ? [] : tonight.missed
@@ -173,6 +182,13 @@ export function close(s: State, away = false) {
   if (!away && spare === c.minutes) note(s, 'I left the day open.')
   if (problems.length) note(s, problems.join(' '))
   if (w.bill) closeSeason(s, w.month, w.year)
+  s.workDays.diarist.push(s.workToday.diarist)
+  s.workDays.helper.push(s.workToday.helper)
+  if (s.workDays.diarist.length > 365) {
+    s.workDays.diarist.shift()
+    s.workDays.helper.shift()
+  }
+  s.workToday = { diarist: 0, helper: 0 }
   s.day++
   s.helper = helperState(c, s.day)
   const practice = s.practice

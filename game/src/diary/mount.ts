@@ -983,7 +983,9 @@ export function mount({
     const choicesTitle = add(choices, 'h2', 'What next?', 'choice-title')
     add(choicesTitle, 'small', s.left + ' min left')
     const options = actions(s),
-      pick = (slot().path.at(-1)?.startsWith('away:go:') ? firstJob(s) : undefined) ?? priority(s)
+      pick =
+        (slot().path.at(-1)?.match(/^away:go(?:Alone)?:/) ? firstJob(s) : undefined) ??
+        priority(s)
     function action(p: Element, a: (typeof options)[number], recheck?: string) {
       const cost = [a.min + ' min', a.cost ? a.cost + ' zł' : '', a.wh ? a.wh + ' Wh' : '']
         .filter(Boolean)
@@ -1004,13 +1006,15 @@ export function mount({
       for (const a of options.filter((a) => a.id.startsWith('try:'))) action(review, a)
     }
     const comparison = slot().path.at(-1)
-    if (!practice && comparison?.startsWith('away:check:')) {
-      const days = Number(comparison.split(':')[2])
-      const { blocked, cost } = tripPlan(s, days)
+    const tripCheck = /^away:(check|checkAlone):(\d+)$/.exec(comparison ?? '')
+    if (!practice && tripCheck) {
+      const alone = tripCheck[1] === 'checkAlone'
+      const days = Number(tripCheck[2])
+      const { blocked, cost } = tripPlan(s, days, alone)
       button(
         choices,
-        'Leave for ' + days + ' days',
-        () => act('away:go:' + days),
+        (alone ? 'Leave alone for ' : 'Leave for ') + days + ' days',
+        () => act((alone ? 'away:goAlone:' : 'away:go:') + days),
         blocked || cost + ' zł',
       ).disabled = !!blocked
       const prep = panel(choices, 'Prepare before leaving')
@@ -1219,6 +1223,22 @@ export function mount({
           () => act('away:check:' + days),
           'No time used',
         )
+      if (c.people > 1) {
+        add(
+          skip,
+          'small',
+          'I leave alone. ' +
+            s.helper.name +
+            ' stays home, eats and drinks there, and can cover one harvest and one water check on available days.',
+        )
+        for (const days of tripLengths)
+          button(
+            skip,
+            'Check a ' + days + '-day trip alone',
+            () => act('away:checkAlone:' + days),
+            'No time used',
+          )
+      }
     }
     if (!practice) debugPanel()
     balances()

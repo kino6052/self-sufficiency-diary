@@ -39,10 +39,10 @@ Proof - `helper:wash` costs the helper 30 min and the diarist 5 min; 12 L, greyw
 **Start** · `simulation/growingPlan.ts`, `ogorod.ts`, `away.ts`, `plans.ts`, `neighbour.ts` and `status.ts`. Run `away`, `tomorrow`, `ogorod` and helper tests.
 
 - Extend only after 09.2 works
-  - [ ] Choose one harvest task and one water check. Reuse existing actions. Require sufficient time, tools and knowledge. Record exactly one owner per completion.
-  - [ ] Distinguish the diarist leaving from everyone leaving. Preserve legacy trip semantics. Track at-home consumption separately from travel costs and meals.
+  - [x] Choose one harvest task and one water check. Reuse existing actions. Require sufficient time, tools and knowledge. Record exactly one owner per completion.
+  - [x] Distinguish the diarist leaving from everyone leaving. Preserve legacy trip semantics. Track at-home consumption separately from travel costs and meals.
 - Expose trade-offs
-  - [ ] Compare a weekend away with and without cover. A missed harvest must remain possible. A helper cannot work while absent, spend the same hour twice or erase a debt to a neighbour.
-  - [ ] Check seven-day peaks per worker, combined work, rest, food per person and total cash. Explain in one diary entry whether cooperation actually freed time.
+  - [x] Compare a weekend away with and without cover. A missed harvest must remain possible. A helper cannot work while absent, spend the same hour twice or erase a debt to a neighbour.
+  - [x] Check seven-day peaks per worker, combined work, rest, food per person and total cash. Explain in one diary entry whether cooperation actually freed time.
 
-Proof pending
+Proof - A helper at home reuses `lift` and `irrigate`: at 45 min they took the ready harvest, 44 min left it for loss, and low water blocked the water check. Completions had one owner, helper work stayed inside each daily budget, and a helper away on the legacy trip did no work. On a three-day alone trip the helper ate 3 kg, used 24 L and 9 heat at home while the diarist bought 3 travel meals; everyone leaving bought 6 meals and consumed nothing at home. With cover the field lost 0 kg, without cover 28 kg. A missed neighbour debt stayed due and trust fell. The seven-day check reported peak and combined work per worker, rest, food per person, cash and a cooperation line; save replay matched. `node --test game/tests/cover.test.js game/tests/away.test.js game/tests/helper.test.js game/tests/tomorrow.test.js game/tests/ogorod.test.js` 36 passed; typecheck and build pass.
