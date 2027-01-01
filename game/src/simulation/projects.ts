@@ -1,5 +1,5 @@
-import { rowTrial } from './ogorod.ts'
-import { gardenLock } from './returns.ts'
+import { rowTrial, nextRows } from './ogorod.ts'
+import { foodGoal, gardenLock } from './returns.ts'
 import { growingPlan } from './growingPlan.ts'
 import { rules } from '../needs/generated.ts'
 import { choices } from './actions.ts'
@@ -89,6 +89,26 @@ export function nextProject(s: State) {
         : 'Before I buy seed, how much ground can I spare?',
       rowTrial(s).seed,
     )
+  const expansion = c.growTrial && nextRows(s)
+  if (
+    expansion &&
+    c.exploreRows &&
+    c.shop &&
+    !s.intent &&
+    !gardenLock(s) &&
+    !weather(s).window &&
+    c.minutes >= quiet + expansion.minutes &&
+    s.mind.stress < 2 &&
+    (!c.upkeep || h.heatLeft > c.heatWarning) &&
+    (independence(s).shares.food ?? 0) * 100 < foodGoal(s)
+  ) {
+    offer('rows:bins', 'Before I sow more, I need room to keep what I grow.')
+    offer(
+      'rows:extend',
+      'I’m still buying staples. This harvest is in and I have room for more.',
+      expansion.seed,
+    )
+  }
   const active = s.beds.filter((b) => b.crop && !b.ready).length
   const beds = c.annualGarden ? c.plotLimit : active
   if (

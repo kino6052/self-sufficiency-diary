@@ -139,10 +139,10 @@ export function statusEntry(s: State, topic: string) {
   const food = stock(s)
   const planted = s.beds.filter((b) => b.crop)
   const store = s.storeLeft
-    ? 'Store frame up · ' + s.storeLeft + ' min left by hand'
+    ? 'Pantry frame up · ' + s.storeLeft + ' min left by hand'
     : s.shed
-      ? 'Food store built'
-      : 'No food store'
+      ? 'Pantry rack ready'
+      : 'No pantry rack'
   const commitments = [
     s.near.due >= 0 ? 'Return a spare to ' + neighbour + ' by ' + date(s, s.near.due) : '',
     shipment(s),

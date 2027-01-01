@@ -1,3 +1,4 @@
+import { snapshot } from './snapshot.ts'
 import { pendingHeat } from './money.ts'
 import { gardenYear } from './returns.ts'
 import { utilityNeed, waterShort } from './reserves.ts'
@@ -197,6 +198,7 @@ export function close(s: State, away: boolean | 'alone' = false) {
     s.workDays.helper.shift()
   }
   s.workToday = { diarist: 0, helper: 0 }
+  const photos = s.mode === 'home' ? [snapshot(s, w, away)] : undefined
   s.day++
   if (w.bill) {
     rollMonth(s, w.month, w.year)
@@ -280,6 +282,7 @@ export function close(s: State, away: boolean | 'alone' = false) {
       message,
     {
       kind: 'morning',
+      ...(photos ? { photos } : {}),
     },
   )
 }

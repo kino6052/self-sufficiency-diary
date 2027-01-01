@@ -1,7 +1,7 @@
 import { advanceProject, projectReserve } from './projects.ts'
 import { missingCostsLine } from './badYear.ts'
 import { trends } from './trends.ts'
-import { gardenAim, gardenLock, returnNote } from './returns.ts'
+import { foodGoal, gardenAim, gardenLock, returnNote } from './returns.ts'
 import { utilityNeed, waterShort } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
@@ -281,7 +281,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   else if (!s.shed && s.beds.some((b) => b.crop)) {
     if (s.order >= 0) doFirst(['door', 'collect'], 'I checked the road for the timber delivery.')
     else if (s.boards < c.storeBoards && s.cash > c.bill + c.load * 4)
-      attempt('order', 'I want the store ready before the harvest.')
+      attempt('order', 'I want the pantry rack ready before the harvest.')
     else if (s.boards >= c.storeBoards) {
       if (!s.drill && s.left >= c.storeFrameMin + 25) attempt('borrow')
       if (s.drill) attempt('store:frame', 'I made the most of the borrowed drill.')
@@ -447,7 +447,11 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   const firstPotatoes =
     !!s.plot.trial &&
     s.yields.find((y) => y.day === day && y.source === 'rows' && y.crop === 'potato')
+  const project = receipts.find((e) => e.photos?.length)?.photos?.[0]
   const highlights = [
+    project?.subject === 'rack' && !main.includes('pantry rack')
+      ? '🔨 I finished the pantry rack. New roots and beans will keep longer.'
+      : '',
     firstPotatoes && firstPotatoes.kg > 0 && firstPotatoes.kg === s.plot.harvest.potato
       ? '🥔 My first ' +
         firstPotatoes.area +
@@ -479,6 +483,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       .join('\n'),
     {
       kind: 'chapter',
+      photos: receipts.flatMap((e) => e.photos ?? []),
       ...(w.bill ? { chart: trends(s) } : {}),
       record: [date(s, day), ...record, ...(monthClosed ? monthDetail(s, monthClosed) : [])],
     },
@@ -510,6 +515,11 @@ function annualEntry(s: State) {
       ' kg we ate.' +
       comparison,
     returnNote(s.years),
+    s.cfg.growTrial && s.plot.trial && s.years.at(-1)!.foodShare * 100 >= foodGoal(s)
+      ? 'I reached my ' +
+        foodGoal(s) +
+        '% home food aim. I’ll keep buying the gaps and leave the extra ground alone.'
+      : '',
     other.join(' · '),
     amount('preserved') || amount('fromJars')
       ? amount('preserved') + ' kg put up · ' + amount('fromJars') + ' kg eaten from jars'
@@ -644,6 +654,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
   const chart = pages.find((p) => p.chart)?.chart
   note(s, ['Since ' + date(s, from), ...highlights, text].join('\n'), {
     kind: 'chapter',
+    photos: pages.flatMap((e) => e.photos ?? []),
     ...(chart ? { chart } : {}),
     record: pages.flatMap((p) => p.record ?? []),
   })

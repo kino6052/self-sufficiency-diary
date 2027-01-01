@@ -79,6 +79,11 @@ export function returnNote(years: readonly GardenYear[]) {
 
 // The modest-garden design aims. A configured limit can be stricter.
 export const gardenAim = { food: 80, bedsPerPerson: 20 }
+export function foodGoal(s: State) {
+  return s.cfg.growTrial && s.plot.trial
+    ? Math.min(s.cfg.foodAim, s.cfg.enoughPercent)
+    : gardenAim.food
+}
 export function nextSeason(s: State) {
   const d = new Date(s.start + s.day * 86400000),
     month = d.getUTCMonth(),

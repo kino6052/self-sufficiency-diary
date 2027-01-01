@@ -1,3 +1,4 @@
+import { album, resetAlbum } from './photo.ts'
 import { arrival } from '../simulation/arrival.ts'
 import { chart } from './chart.ts'
 import { illustrate } from './illustrate.ts'
@@ -404,6 +405,7 @@ export function mount({
     }
   }
   function entryFeed() {
+    resetAlbum()
     const feed = add(main, 'section', '', 'entries')
     feed.setAttribute('role', 'feed')
     feed.setAttribute('aria-label', 'Diary entries')
@@ -438,6 +440,7 @@ export function mount({
         const text = add(article, 'p')
         if (entry.kind === 'private') add(text, 'em', 'My note · ')
         text.append(practice ? entry.text : illustrate(entry))
+        if (!practice && entry.photos?.length) album(article, s, entry.photos)
         if (!practice && entry.chart) chart(article, entry.chart)
         if (entry.record) {
           const detail = panel(article, 'Daily record')

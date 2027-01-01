@@ -7,7 +7,8 @@ import { independence } from '../game/src/simulation/independence.ts'
 import { peakWeek, weekCheck } from '../game/src/simulation/helper.ts'
 import { land } from '../game/src/simulation/ogorod.ts'
 const baseline = process.argv.includes('--baseline')
-const config = baseline ? { ...UI, exploreRows: false, backupGrosz: 0 } : UI
+const config = baseline ? { ...UI, exploreRows: false, growTrial: false, backupGrosz: 0 } : UI
+const decade = process.argv.includes('--decade')
 const pct = (x) => (x === null ? '-' : Math.round(100 * x))
 const hours = (m) => Math.round(m / 6) / 10
 function compare(seed, plan, settings, days = [14, 365, 1095]) {
@@ -52,11 +53,21 @@ function compare(seed, plan, settings, days = [14, 365, 1095]) {
 console.log(
   'seed plan day kg% home% all% water% heat% power% beds rowsM2 gardenH diaristH helperH combinedH high quiet arrears billed cold short thirst backup bought spoiled dirty cash',
 )
-for (const seed of ['Lublin-18', 'Lublin-17']) {
-  compare(seed, 'arrival', config)
-  compare(seed, 'compact', compactUI())
-}
-if (!baseline) {
+if (decade) {
+  for (const seed of ['Lublin-18', 'Lublin-17', 'Lublin-19']) {
+    compare(
+      seed,
+      'arrival',
+      config,
+      Array.from({ length: 10 }, (_, i) => 365 * (i + 1)),
+    )
+  }
+} else
+  for (const seed of ['Lublin-18', 'Lublin-17']) {
+    compare(seed, 'arrival', config)
+    compare(seed, 'compact', compactUI())
+  }
+if (!baseline && !decade) {
   for (const [name, c] of [
     ['two', compactUI(2)],
     ['help', { ...compactUI(2), helperDays: 7, helperMinutes: 60 }],

@@ -1,3 +1,4 @@
+import { foodGoal } from './returns.ts'
 import { utilityNeed } from './reserves.ts'
 import { withdraw } from './independence.ts'
 import { soilState, markRows, finishRows, maturePile, soilActions, tendSoil } from './rowSoil.ts'
@@ -28,6 +29,8 @@ export function plotState() {
   return {
     surveyed: false,
     trial: 0,
+    extendedYear: 0,
+    harvestedYear: 0,
     menuDay: 0,
     soil: soilState(),
     grams: { bean: 0, potato: 0, sunflower: 0 },
@@ -38,6 +41,12 @@ export function plotState() {
     lost: 0,
   }
 }
+// Planning shares per gross m². On a larger field move oilseed out of the watered beds.
+function rowAreas(field: number, larger: boolean) {
+  const potato = Math.floor(field / (larger ? 18 : 15))
+  const sunflower = Math.floor(field / (larger ? 3 : 6))
+  return { potato, sunflower, bean: field - potato - sunflower }
+}
 export function land(s: State) {
   const c = s.cfg
   const beds = (c.ogorod ? c.plotLimit : s.beds.length) * c.bedM2
@@ -45,14 +54,12 @@ export function land(s: State) {
     (s.fruit.apple.planted ? c.appleArea : 0) + (s.fruit.berry.planted ? c.berryArea : 0)
   const available = c.propertyM2 - c.homeM2 - beds
   const field = c.ogorod ? Math.min(available, (s.plot.trial || c.rowsM2) * c.people) : 0
-  const potato = Math.floor(field / 15),
-    sunflower = Math.floor(field / 6)
   return {
     beds,
     field,
     orchard,
     remaining: available - field - orchard,
-    areas: { potato, sunflower, bean: field - potato - sunflower },
+    areas: rowAreas(field, s.plot.trial > c.trialArea),
   }
 }
 // Reserve every possible bed before committing open ground for a season.
@@ -60,13 +67,38 @@ export function rowTrial(s: State) {
   const c = s.cfg
   const free = land(s).remaining - (c.plotLimit - s.beds.length) * c.bedM2
   const area = Math.min(Math.floor(free / c.people), c.rowsM2, c.trialArea)
-  const potatoes = Math.floor((area * c.people) / 15)
+  const potatoes = rowAreas(area * c.people, false).potato
   return {
     free,
     area,
     seed: Math.ceil(potatoes * spec.potato.seed),
     minutes: 10 + Math.min(c.rowBatch, potatoes) * Math.max(spec.potato.plant, spec.potato.lift),
   }
+}
+// Allow one expansion per completed harvest. Keep the space already set aside for beds and trees.
+export function nextRows(s: State) {
+  const c = s.cfg,
+    p = s.plot
+  if (
+    !p.trial ||
+    p.strips.length ||
+    !p.harvestedYear ||
+    p.extendedYear >= p.harvestedYear ||
+    p.harvestedYear !== p.year
+  )
+    return
+  const area = Math.min(
+    c.rowsM2,
+    p.trial + c.trialArea,
+    p.trial + Math.floor(land(s).remaining / c.people),
+  )
+  if (area <= p.trial) return
+  // Estimate the next peak at half a kg per gross m², plus roots and a week's groceries.
+  const space = Math.ceil((area * c.people) / 2) + s.beds.length * 10 + 7 * c.people
+  const areas = rowAreas(area * c.people, true)
+  const seed = Math.ceil(areas.potato * spec.potato.seed)
+  const minutes = 10 + Math.max(...kinds.map((k) => Math.min(c.rowBatch, areas[k]) * spec[k].lift))
+  return { area, space, seed, minutes }
 }
 const age = (s: State, b: Strip) => s.day - b.day
 export function ready(s: State, b: Strip, daysAhead = 0) {
@@ -213,6 +245,7 @@ export function plotActions(s: State, add: RowAdd) {
         if (s.yields.length > 730) s.yields.shift()
         s.totals.harvest += harvest
         p.harvest[crop] += harvest
+        if (kept && p.trial) p.harvestedYear = b.year
         finishRows(s, b, b.growth > 0, info.days)
         s.totals.spoiled += harvest - kept
         p.strips.splice(p.strips.indexOf(b), 1)
@@ -304,6 +337,18 @@ export function plotLines(s: State) {
     ...(p.trial
       ? [
           '🥔 Rain-fed trial · compare the harvest with the seed bill and your busiest week. After lifting the last section you can go back to beds.',
+          ...(s.cfg.growTrial
+            ? [
+                'Row plan · ' +
+                  foodGoal(s) +
+                  '% home nutrition aim · ' +
+                  s.cfg.storage +
+                  ' kg pantry. ' +
+                  (nextRows(s)
+                    ? 'Check space and quiet evenings before expanding.'
+                    : 'Review after harvest.'),
+              ]
+            : []),
         ]
       : []),
     'Open rows · ' +

@@ -265,7 +265,13 @@ export function closeKit(s: State, served: number) {
   if (s.cfg.microgreens) {
     if (s.today.includes('tech:tray') && t.trays === 1)
       t.trayNews =
-        'I sowed microgreens on the sill. About ' + s.cfg.trayDays + ' days to a first cut.'
+        'I sowed microgreens on the sill. ' +
+        s.cfg.trayCost +
+        ' zł, ' +
+        s.cfg.trayMin +
+        ' min a day. In about ' +
+        s.cfg.trayDays +
+        ' days I’ll have a handful for supper.'
     else if (s.today.includes('tech:cut'))
       t.trayNews =
         t.cuts === 1

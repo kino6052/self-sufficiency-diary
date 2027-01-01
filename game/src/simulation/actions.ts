@@ -1,9 +1,10 @@
+import { limits } from '../needs/config.ts'
 import { utilityNeed, wellOpen, waterDays } from './reserves.ts'
 import { utilityActions, pumpPlan, drawWell, wellLine } from './household.ts'
 import { warning } from './severe.ts'
 import { fruitActions } from './orchard.ts'
 import { gravityActions } from './gravity.ts'
-import { land, plotActions, rowTrial } from './ogorod.ts'
+import { land, plotActions, rowTrial, nextRows } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
 import { courseActions } from './seminars.ts'
@@ -426,12 +427,61 @@ export function choices(s: State, helper = false) {
         !c.shop && 'Need planting stock',
       )
   }
+  if (s.plot.trial && c.exploreRows) {
+    if (c.growTrial)
+      add('rows:pause', 'Keep the current row area', 0, () => {
+        c.growTrial = false
+        return 'I’ll keep working the same rows. I can revisit expansion after harvest.'
+      })
+    else
+      add('rows:resume', 'Review bigger rows after harvest', 0, () => {
+        c.growTrial = true
+        return 'I’ll check storage, time and grocery money before expanding the rows.'
+      })
+  }
   if (s.plot.trial && !s.plot.strips.length && !gardenLock(s)) {
+    const next = nextRows(s)
+    if (next && c.storage < next.space && s.shed && c.storage + c.binKg <= limits('storage')[1]) {
+      add(
+        'rows:bins',
+        'Fit another ' + c.binKg + ' kg of dry storage',
+        c.binMin,
+        () => {
+          c.storage += c.binKg
+          return (
+            '🧰 I fitted shelves and sealed bins. Room for ' +
+            c.storage +
+            ' kg now. The old lots still have their original dates.'
+          )
+        },
+        shop,
+        c.binPrice,
+      )
+    }
+    if (next && c.storage >= next.space)
+      add(
+        'rows:extend',
+        'Mark ' + (next.area - s.plot.trial) * c.people + ' m² for next spring',
+        c.markMin,
+        () => {
+          s.plot.trial = next.area
+          s.plot.extendedYear = s.plot.harvestedYear
+          if (!c.gardenHours) c.gardenHours = c.trialHours
+          return (
+            '🌱 I marked ' +
+            next.area * c.people +
+            ' m² in total. More sunflower in the rows leaves room for carrots in the beds.' +
+            (c.gardenHours ? ' I’ll aim for ' + c.gardenHours + ' garden hours a week.' : '')
+          )
+        },
+        shop,
+      )
     add('rows:stop', 'Return to beds after harvest', c.markMin, () => {
       c.ogorod = false
       c.annualGarden = false
       c.exploreRows = false
       s.plot.trial = 0
+      s.plot.harvestedYear = 0
       return 'I’ll keep the beds and buy the staples for now.'
     })
   }
@@ -519,7 +569,7 @@ export function choices(s: State, helper = false) {
         () => {
           s.boards -= c.frameBoards
           b.framed = true
-          return 'The frame stands. A sheet would warm the bed but keep rain out.'
+          return 'The pantry frame stands. A sheet would warm the bed but keep rain out.'
         },
         !s.drill
           ? 'Borrow a drill'
@@ -824,7 +874,7 @@ export function choices(s: State, helper = false) {
           'Dry and pack ' + batch.kg + ' kg',
           c.dryMin,
           batch.work,
-          !s.shed ? 'Build the food store' : once('dry') ? 'Dryer busy today' : false,
+          !s.shed ? 'Fit the pantry rack' : once('dry') ? 'Dryer busy today' : false,
           batch.kg * c.dryCost,
           batch.kg * c.dryWh,
         )
@@ -1019,7 +1069,7 @@ export function choices(s: State, helper = false) {
     w.trip,
     () => {
       s.fuel += 10
-      return 'Ten bundles delivered to the shed.'
+      return 'Ten bundles delivered.'
     },
     shop,
     c.fuelPrice,
@@ -1076,7 +1126,7 @@ export function choices(s: State, helper = false) {
   function finishStore() {
     s.shed = true
     if (s.intent?.id === 'build' || s.intent?.id === 'store:frame') s.intent = null
-    return 'The store is finished. New root and bean lots keep longer. Existing lots keep their dates.'
+    return 'I finished the pantry rack. New roots and beans will keep longer. Older lots keep their dates.'
   }
   if (!s.shed && !s.storeLeft) {
     const need = !s.drill
@@ -1086,7 +1136,7 @@ export function choices(s: State, helper = false) {
         : ''
     add(
       'build',
-      'Build a store · ' + c.storeBoards + ' boards',
+      'Fit a pantry rack · ' + c.storeBoards + ' boards',
       c.storeFrameMin + c.storeHandMin,
       () => {
         s.boards -= c.storeBoards
@@ -1099,7 +1149,7 @@ export function choices(s: State, helper = false) {
     if (s.mode === 'home')
       add(
         'store:frame',
-        'Frame the store · ' + c.storeBoards + ' boards',
+        'Frame the pantry rack · ' + c.storeBoards + ' boards',
         c.storeFrameMin,
         () => {
           s.boards -= c.storeBoards
@@ -1109,13 +1159,13 @@ export function choices(s: State, helper = false) {
             s.intent = {
               ...s.intent,
               id: 'store:work',
-              label: min === s.storeLeft ? 'Finish the food store' : 'Work on the store by hand',
+              label: min === s.storeLeft ? 'Finish the pantry rack' : 'Work on the pantry rack',
               min,
               wh: 0,
             }
           }
           return (
-            'The frame stands. I can return the drill now. Still ' +
+            'The pantry frame stands. I can return the drill now. Still ' +
             s.storeLeft +
             ' min by hand before food keeps longer.'
           )
@@ -1128,12 +1178,12 @@ export function choices(s: State, helper = false) {
     const chunk = Math.min(c.storeSession, s.storeLeft)
     add(
       'store:work',
-      chunk === s.storeLeft ? 'Finish the food store' : 'Work on the store by hand',
+      chunk === s.storeLeft ? 'Finish the pantry rack' : 'Work on the pantry rack',
       chunk,
       () => {
         s.storeLeft -= chunk
         return s.storeLeft
-          ? 'I worked on the store. ' + s.storeLeft + ' min left. Food still keeps as before.'
+          ? 'I fitted more shelving. ' + s.storeLeft + ' min left. Food still keeps as before.'
           : finishStore()
       },
     )

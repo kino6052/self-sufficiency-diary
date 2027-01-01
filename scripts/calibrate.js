@@ -17,6 +17,7 @@ export function compactUI(people = 1) {
     ...compactGarden(people),
     ...UI,
     exploreRows: false,
+    growTrial: false,
     backupGrosz: 0,
     wellCase: 0,
     soilCare: true,

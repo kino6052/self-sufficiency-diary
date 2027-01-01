@@ -5,6 +5,7 @@ import type { Settings } from './state.ts'
 export const arrival = {
   backupGrosz: 100,
   exploreRows: true,
+  growTrial: true,
   seasonChance: gardenRisk,
   microgreens: true,
   autoProjects: true,

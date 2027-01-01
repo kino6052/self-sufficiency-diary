@@ -110,7 +110,7 @@ export function costKind(id: string): CostKind {
     return 'unavoidable'
   if (/^(jars$|dry$|tech:(tray|tend)$)/.test(id)) return 'optional'
   if (
-    /^(solarKit$|install$|power:|waste:toilet$|home:(screen|fence)$|order$|cover:|frame:|fruit:plant:|tech:(lines|rows|rack)$|gravity:fit$)/.test(
+    /^(rows:bins$|solarKit$|install$|power:|waste:toilet$|home:(screen|fence)$|order$|cover:|frame:|fruit:plant:|tech:(lines|rows|rack)$|gravity:fit$)/.test(
       id,
     )
   )

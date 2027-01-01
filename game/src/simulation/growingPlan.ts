@@ -5,7 +5,7 @@ import { kitReport } from './gardenTech.ts'
 import { mealStock, drying, portions, ration } from './provisions.ts'
 import { stock, weather, type State, type Settings } from './state.ts'
 import { cashReserve } from './variety.ts'
-import { gardenLock } from './returns.ts'
+import { foodGoal, gardenLock } from './returns.ts'
 
 export const largeGarden: Settings = {
   restFirst: false,
@@ -35,10 +35,14 @@ type Staple = keyof typeof harvest
 const staples = Object.keys(harvest) as Staple[]
 export function growingPlan(s: State) {
   const weeks = Math.ceil((365 * s.cfg.people) / portions)
+  const bedPlan =
+    s.plot.trial > s.cfg.trialArea
+      ? { carrot: 9, sunflower: 3, bean: 0, potato: 0 }
+      : { carrot: 8, sunflower: 12, bean: 0, potato: 0 }
   const rows = staples.map((crop) => {
     const kg = weeks * ration[crop]
     const beds = s.cfg.ogorod
-      ? (crop === 'carrot' ? 8 : crop === 'sunflower' ? 12 : 0) * s.cfg.people
+      ? bedPlan[crop] * s.cfg.people
       : Math.ceil((kg * 1.12) / harvest[crop])
     return { crop, kg, beds, planted: s.beds.filter((b) => b.crop === crop).length }
   })
@@ -55,10 +59,10 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
   const growing = s.beds.some((b) => b.crop)
   if (!s.shed) {
     if (s.order >= 0) attempt('door') || attempt('collect')
-    else if (s.boards < c.storeBoards) attempt('order', 'I’ll need a store before harvest.')
+    else if (s.boards < c.storeBoards) attempt('order', 'I sketched a pantry rack for the harvest.')
     else if (s.left >= c.storeFrameMin + c.storeHandMin + 50) {
       if (!s.drill) attempt('borrow')
-      if (s.drill && attempt('build', 'I put up the food store.')) attempt('return')
+      if (s.drill && attempt('build', 'I used the borrowed drill.')) attempt('return')
     }
   }
   // While the beds are empty, put money aside for the next sowing window.
@@ -168,7 +172,7 @@ export function gardenReport(s: State) {
           ]
         : []),
       s.beds.length + ' of ' + s.cfg.plotLimit + ' beds marked for carrots and sunflower kernels.',
-      'Aim · 80% food coverage. Buy the shortfall.',
+      'Aim · ' + foodGoal(s) + '% food coverage. Buy the shortfall.',
       'Rain-fed rows · plant in spring, hoe after three weeks, harvest each section once.',
     ]
   return [
@@ -196,7 +200,7 @@ export function gardenReport(s: State) {
     'On hand · ' + (s.portions + weeks * portions) + ' portions before further spoilage',
     'Per batch · 3 kg carrots, 2 kg beans, 1 kg potatoes and 1 kg kernels.',
     ...(missing.length ? ['Still needed · ' + missing.join(', ')] : []),
-    'Drying needs a store, power, time and cash.',
+    'Drying needs a pantry rack, power, time and cash.',
   ]
 }
 

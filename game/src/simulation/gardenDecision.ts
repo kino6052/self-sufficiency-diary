@@ -2,7 +2,7 @@ import { independence, pauseProjects } from './independence.ts'
 import { limitingFactor } from './growingPlan.ts'
 import { percent } from './nutrition.ts'
 import { land } from './ogorod.ts'
-import { gardenAim, gardenLock, nextSeason, returnNote } from './returns.ts'
+import { foodGoal, gardenAim, gardenLock, nextSeason, returnNote } from './returns.ts'
 import { date, type State } from './state.ts'
 
 const round = (n: number) => Math.round(n * 10) / 10
@@ -13,7 +13,7 @@ export function gardenAimInfo(s: State) {
     rows = c.ogorod ? (s.plot.trial || c.rowsM2) * c.people : 0,
     needed = c.homeM2 + desired * c.bedM2 + rows + orchard
   return {
-    food: Math.min(c.enoughPercent, gardenAim.food) / 100,
+    food: Math.min(c.enoughPercent, foodGoal(s)) / 100,
     desiredBeds: desired,
     allowedBeds: Math.min(c.plotLimit, desired),
     needed,
@@ -99,7 +99,7 @@ export function gardenDecisionLines(s: State) {
     aim = d.aim
   return [
     'Garden scale · aim ' +
-      gardenAim.food +
+      foodGoal(s) +
       '% homegrown food · ' +
       gardenAim.bedsPerPerson +
       ' beds per person',

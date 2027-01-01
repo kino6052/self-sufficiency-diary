@@ -97,7 +97,7 @@ export function outlook(s: State) {
   if (s.field.issue && !s.field.issue.tried) urgent.push('wilting plants')
   if (s.promise === s.day || (s.drill && s.due <= s.day)) urgent.push('a promise due today')
   else if (s.promise > s.day || s.drill || s.near.due >= 0) open.push('a commitment')
-  if (s.storeLeft || s.order >= 0) open.push('the unfinished store')
+  if (s.storeLeft || s.order >= 0) open.push('the unfinished pantry rack')
   if (
     s.fruit.apple.ripe ||
     s.fruit.berry.ripe ||

@@ -405,6 +405,7 @@ export function stock(s: State) {
   return s.portions + s.food.reduce((n, x) => n + x.kg, 0)
 }
 export type Entry = {
+  photos?: import('./snapshot.ts').Snapshot[]
   chart?: Point[]
   day: number
   text: string
