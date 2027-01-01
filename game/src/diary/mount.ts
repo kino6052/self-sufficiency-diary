@@ -1200,6 +1200,13 @@ export function mount({
         button(expansion, 'Mark out another bed', () => act('expand'), 'Normal action')
       if (options.some((a) => a.id === 'plot:open' && !a.block))
         button(expansion, 'Shift one bed’s area to rows', () => act('plot:open'), 'Normal action')
+      const budget = panel(report, 'Rehearse a purchase')
+      add(
+        budget,
+        'small',
+        'Same household, cash and jobs. Compare buying now, saving, repairing and doing without; the reserve keeps bills, food and known services first.',
+      )
+      button(budget, 'Compare purchase choices', () => act('money:compare'), 'No time used')
     }
     const all = panel(choices, 'Choose another task')
     for (const group of new Set(options.map((a) => a.group))) {

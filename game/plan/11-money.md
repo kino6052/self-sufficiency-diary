@@ -22,13 +22,13 @@ Proof `node --test game/tests/money.test.js` · partial April, leap-safe Februar
 **Start** · `simulation/projects.ts`, `variety.ts` → `cashReserve`, `book.ts` and `status.ts`. Test `autoProjects`, `supplies`, `maintenance` and `returns`.
 
 - Estimate exposure from known facts
-  - [ ] Derive a household reserve from known bills, food, winter fuel and observed service intervals. Keep unknown life spans explicit. Avoid reserving the same cash twice.
-  - [ ] Show unavoidable purchases and equivalent paid hours at the configured wage. Handle zero wage, no signal and no shop without infinite values or automatic earnings.
+  - [x] Derive a household reserve from known bills, food, winter fuel and observed service intervals. Keep unknown life spans explicit. Avoid reserving the same cash twice.
+  - [x] Show unavoidable purchases and equivalent paid hours at the configured wage. Handle zero wage, no signal and no shop without infinite values or automatic earnings.
 - Let the player choose
-  - [ ] Compare buy now, save, repair and do without on one seed. Include a purchase that saves little after maintenance. Show when the reader changes its mind and why.
-  - [ ] Verify a grocery trip, a bill and a cold spell competing for 150 minutes a day. Reproduce a shortage when genuinely unavoidable. Ensure a useful project resumes when the constraint clears.
+  - [x] Compare buy now, save, repair and do without on one seed. Include a purchase that saves little after maintenance. Show when the reader changes its mind and why.
+  - [x] Verify a grocery trip, a bill and a cold spell competing for 150 minutes a day. Reproduce a shortage when genuinely unavoidable. Ensure a useful project resumes when the constraint clears.
 
-Proof pending
+Proof `node --test game/tests/moneyPlan.test.js` and the focused `autoProjects`, `supplies`, `maintenance`, `returns` and `money` tests · known obligations count once, unknown lives and health/emergency costs are named, paid work stays finite with no wage/signal/shop, the toilet comparison changes from buy to postpone when maintenance savings fall below payback, and a 150-minute household shows a real shortage that a project recovers from when time is restored.
 
 ## 11.3 Rehearse a bad year honestly
 

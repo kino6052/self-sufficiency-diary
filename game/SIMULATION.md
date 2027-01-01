@@ -53,6 +53,12 @@ Study actions charge their 45 or 20 minutes and laptop watt-hours only when the 
 
 `game/tests/learning.test.js` replays the whole chain through a monthly maintenance and restore, checks stale and due reasons, varies connection and grid independently, damages and rebuilds the index, and tests the reader's choice of book, cached lesson or leisure.
 
+## Household reserve and purchase choices
+
+The reserve keeps cash for the next bill, a week of food, a winter fuel top-up and service intervals already observed: pump or valve spare, heater service, filter cartridge and retest, truck or container service. Overlapping parts are one obligation. The planned project subtotal is cash, not a reserve part, so the report does not count it twice. Unknown lives and the unmodelled roof, tools, health, accidents and fire risks are named rather than given a made-up date. The report shows each unavoidable amount and how many paid jobs it takes at the configured wage; zero wage, no cell coverage, no signal and no shop produce a finite explanation, not a promise to earn.
+
+A purchase comparison uses the same seed, household and prices. It compares buying now, saving, repairing and doing without. A composting toilet is compared with keeping the sealed tank: regular pump-outs and container service may save so little that the toilet does not pay back in the configured months, in which case the reader keeps the tank and postpones. The comparison entry uses no time and changes no cash; it reports which choice the household would make and why.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.
