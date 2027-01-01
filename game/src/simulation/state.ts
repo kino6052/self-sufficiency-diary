@@ -1,3 +1,4 @@
+import { effortDay } from './effort.ts'
 import type { Point } from './trends.ts'
 import { defaults, validate, type Config } from '../needs/config.ts'
 import { rules } from '../needs/generated.ts'
@@ -198,6 +199,8 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
       waited: 0,
     },
     mind: {
+      ...effortDay(),
+      lastChoreNote:-14,
       wait: 0,
       stalled: false,
       progress: '',

@@ -19,6 +19,7 @@ function planted(seed = 'Lublin-18') {
 }
 test('identical symptoms hide different causes until inspection, including from AI', () => {
   const dry = planted()
+  dry.mind.stress = 1 // Leave room on the scale to compare the two outcomes.
   const wet = structuredClone(dry)
   dry.field.issue.cause = 'soak'
   wet.field.issue.cause = 'drain'
@@ -29,8 +30,11 @@ test('identical symptoms hide different causes until inspection, including from 
   assert.equal(guess.water, wet.water - wet.cfg.bedWater)
   assert.equal(guess.field.mistakes, 0)
   assert.throws(() => step(guess, 'field:drain'))
+  const lucky = step(dry, 'field:soak')
+  assert.deepEqual(guess.mind, lucky.mind)
   const wrong = step(guess, 'end')
   const right = run(wet, ['field:probe', 'field:drain', 'end'])
+  assert.ok(wrong.mind.stress > step(lucky, 'end').mind.stress)
   assert.equal(wrong.field.mistakes, 1)
   assert.equal(wrong.field.wastedMin, 15)
   assert.equal(wrong.field.wastedWater, wet.cfg.bedWater)

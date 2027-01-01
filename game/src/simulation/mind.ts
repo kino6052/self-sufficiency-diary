@@ -1,3 +1,4 @@
+import { effort, effortDay } from './effort.ts'
 import { waterShort } from './reserves.ts'
 import { dripDue } from './gardenTech.ts'
 import { rules } from '../needs/generated.ts'
@@ -141,26 +142,73 @@ export function outlook(s: State) {
   const recovery =
     (quiet ? (rest ? 2 : 1) : Number(rest)) + Number(s.today.includes('tech:cut') && !urgent.length)
   const strain = !quiet && !rest && m.streak >= c.strainDays - 1 && pressure === 0 ? 1 : 0
-  const tomorrow = rules.nextStress(m.stress, pressure, strain, recovery)
+  const { load } = effort(s)
+  // A slow day with an actual break can clear the routine load completely.
+  const dayOff =
+    quiet &&
+    rest &&
+    !pending &&
+    !m.outings &&
+    !m.mistakes &&
+    !m.houseMinutes &&
+    !m.manualMinutes &&
+    s.left >= c.quietMin &&
+    s.today.every((id) => ['read', 'film', 'think'].includes(id))
+  const tomorrow = rules.residualStress(
+    rules.nextStress(m.stress, pressure, strain + (rest ? load / 2 : load), recovery),
+    dayOff ? 0 : load,
+  )
   return { urgent, open, domains, watchDays, alwaysOn, quiet, plan, rest, tomorrow }
 }
-export function closeMind(s: State, away = false) {
+// Freeze known needs before eating and drawing water. A failed remedy is only
+// discovered when the field resolves, never in the preview.
+export function evening(s: State, away = false) {
   const m = s.mind
-  const { urgent, open, quiet, tomorrow, watchDays } = away
+  const view = away
     ? { urgent: [], open: [], quiet: true, tomorrow: Math.max(0, m.stress - 1), watchDays: 0 }
     : outlook(s)
   checkGrowth(s, away)
+  return { view, wrong: s.field.mistakes, tray: s.tech.tray, away }
+}
+export function closeMind(s: State, night: ReturnType<typeof evening>) {
+  const m = s.mind
+  const { urgent, open, quiet, watchDays } = night.view
+  const late =
+    night.away || !s.cfg.effortStress
+      ? 0
+      : s.field.mistakes -
+        night.wrong +
+        Number(night.tray > 0 && !s.tech.tray && s.tech.dryDays >= 2)
+  const tomorrow = rules.residualStress(night.view.tomorrow + rules.effortLoad(0, 0, late), 0)
   m.watchDays = watchDays
   m.news = ''
-  if (m.stress < 3 && tomorrow >= 3)
+  if (late) m.news = 'I kept replaying what went wrong.'
+  else if (m.stress < 3 && tomorrow >= 3)
     m.news =
       'I was still thinking about ' +
-      (urgent[0] ?? open[0] ?? 'tomorrow’s chores') +
+      (urgent[0] ??
+        open[0] ??
+        (m.mistakes ? 'my mistake' : m.houseMinutes ? 'the housework' : 'tomorrow’s chores')) +
       ' when I went to bed.'
   else if (m.stress >= 3 && tomorrow < 3 && quiet)
     m.news = 'For once I stopped rehearsing tomorrow’s jobs. The evening felt like mine.'
+  if (
+    !m.news &&
+    !night.away &&
+    s.cfg.effortStress &&
+    m.houseMinutes &&
+    (m.outings >= 2 || m.houseMinutes >= 60) &&
+    s.day - m.lastChoreNote >= 14
+  ) {
+    m.news =
+      m.outings >= 2
+        ? 'I went out ' + m.outings + ' times. The housework still needed doing.'
+        : 'I spent ' + m.houseMinutes + ' minutes on chores. No wonder I’m tired.'
+    m.lastChoreNote = s.day
+  }
   if (tomorrow >= 3) m.highDays++
   if (quiet) m.quietDays++
+  Object.assign(m, effortDay())
   m.stress = tomorrow
   m.streak = quiet ? 0 : m.streak + 1
   m.evenings.push(quiet)
@@ -169,7 +217,18 @@ export function closeMind(s: State, away = false) {
 export function mindLines(s: State) {
   const m = s.mind
   const v = outlook(s)
-  const lines = ['Stress ' + m.stress + '/5 · ' + v.tomorrow + '/5 tomorrow if I stop here']
+  const { routine, load, now } = effort(s)
+  const lines = ['Stress ' + now + '/5 · ' + v.tomorrow + '/5 tomorrow if I stop here']
+  if (load) {
+    const jobs = [
+      routine ? 'Cooking, dishes and tidying · ' + routine + ' min' : '',
+      m.houseMinutes ? 'Other chores · ' + m.houseMinutes + ' min' : '',
+      m.manualMinutes ? 'Outside work and trips · ' + m.manualMinutes + ' min' : '',
+      m.outings ? 'Trips outside · ' + m.outings : '',
+      m.mistakes ? 'Mistakes · ' + m.mistakes : '',
+    ]
+    lines.push(jobs.filter(Boolean).join(' · '))
+  }
   if (v.domains.length >= s.cfg.attentionLimit)
     lines.push('Attention split between ' + v.domains.join(', ') + '.')
   if (v.alwaysOn) lines.push('Days on call without a break · ' + v.watchDays)

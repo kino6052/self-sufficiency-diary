@@ -253,7 +253,11 @@ Over three years on Lublin-18 with the same 1,900 zł budget, row tools, drip li
 
 A household can meet every food and energy target while the owner spends every evening thinking about the property. The diary tracks stress separately on a 0–5 scale. **What’s on my mind** shows the last 30 evenings and days at stress 3 or above since arrival. These are game assumptions, independent of health and the self-sufficiency score.
 
-At day close the simulation checks three sources of pressure.
+The household routine includes 40 configurable minutes for cooking, dishes and tidying when upkeep is enabled. These are outside the free-time budget. Washing, deep cleaning and other chosen tasks also use their actual action time.
+
+Each 15 minutes of physical work adds 0.1 stress. Each outing adds 0.2. Consecutive jobs in the yard share one outing. A wrong answer, seeder jam, failed field remedy or lost tray adds 0.8 once the outcome is known. A break halves the day’s effort contribution. At least half of that day’s original effort carries into the next morning, except on a quiet day off. Time away also allows recovery. These values are adjustable game assumptions.
+
+The live reading includes today’s work. The chart records stress after the evening’s recovery and discoveries. Three other sources of pressure enter the evening calculation.
 
 - Immediate worries include a stopped pump, shortages, unpaid bills, a promise due today or unexplained wilting. Each adds two points of pressure.
 - Open jobs add one point per concern. A single weeding round across many beds counts once. A plan can set one nonurgent concern aside.
@@ -263,7 +267,7 @@ Two pressure points raise stress by one and four raise it by two. Even with litt
 
 At stress 3 or higher the reader postpones optional study and new improvement projects, and tries to leave time for a break. Essential chores and the annual food plan continue. The suggested manual action can also be a novel when urgent concerns are clear. The health line previews what happens if the player ends the day now.
 
-Settings control whether to track mental load, the number of responsibilities, the free minutes and the number of busy evenings. Existing saves without these settings replay with mental load off. In a three-year Lublin-18 run with the row tools, rack and drip lines, 893 of 1,095 evenings were quiet and seven days reached high stress.
+Settings control whether to track mental load, the number of responsibilities, the free minutes and the number of busy evenings. Existing saves without these settings replay with mental load off.
 
 ## Protecting evenings
 

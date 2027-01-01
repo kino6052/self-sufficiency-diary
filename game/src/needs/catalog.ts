@@ -158,12 +158,16 @@ export const needs = {
     tier: 'Comfort',
     title: 'Rest and attention',
     goal: 'Leave room to recover and switch off.',
-    pressure: 'Fatigue costs minutes. Unresolved tasks and constant checks build stress.',
+    pressure: 'Chores, trips, mistakes and unresolved tasks build stress. Fatigue costs minutes.',
     response: 'Plan one task, simplify routines and take time off.',
     dependsOn: ['food', 'warmth', 'water'],
-    sources: ['mind', 'condition', 'book'],
+    sources: ['mind', 'effort', 'condition', 'book'],
     test: 'mind',
     rules: {
+      effortLoad: (minutes: number, outings: number, mistakes: number) =>
+        minutes / 150 + outings * 0.2 + mistakes * 0.8,
+      residualStress: (afterRest: number, load: number) =>
+        Math.max(0, Math.min(5, Math.ceil(10 * Math.max(afterRest, load / 2) - 1e-9) / 10)),
       lostMinutes: (fatigue: number, minutes: number) => Math.min(minutes, 15 * fatigue),
       nextStress: (stress: number, pressure: number, strain: number, recovery: number) =>
         Math.max(0, Math.min(5, stress + pressure + strain - recovery)),

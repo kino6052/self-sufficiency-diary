@@ -5,7 +5,7 @@ import { closeFruit } from './orchard.ts'
 import { warning } from './severe.ts'
 import { waterByGravity } from './gravity.ts'
 import { growRows } from './ogorod.ts'
-import { closeMind } from './mind.ts'
+import { closeMind, evening } from './mind.ts'
 import { reviewPrompt } from './practicalSkills.ts'
 import { closeKit } from './gardenTech.ts'
 import { closeField } from './fieldwork.ts'
@@ -38,7 +38,7 @@ export function close(s: State, away = false) {
     w = weather(s),
     t = s.totals
   const problems: string[] = []
-  if (s.mode === 'home' && c.mentalLoad) closeMind(s, away)
+  const night = s.mode === 'home' && c.mentalLoad ? evening(s, away) : null
   const tonight = condition(s)
   const spare = s.left
   if (!away) t.unplanned += spare
@@ -137,6 +137,7 @@ export function close(s: State, away = false) {
     if (w.spell === 'downpour') s.field.downpourDays++
     closeField(s, w.rain, w.spell === 'outbreak')
   }
+  if (night) closeMind(s, night)
   const collected = w.rain * 4
   t.rain += collected
   t.overflow += Math.max(0, s.water + collected - c.tank)

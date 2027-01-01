@@ -10,6 +10,7 @@ import { gardenRisk } from '../simulation/severe.ts'
 import { fruitPlan } from '../simulation/orchard.ts'
 import { gravityLine } from '../simulation/gravity.ts'
 import { tripLengths, tripPlan, firstJob } from '../simulation/away.ts'
+import { effort } from '../simulation/effort.ts'
 import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
@@ -133,6 +134,8 @@ export function mount({
       !s.cfg.autoProjects
     )
       ids.unshift('book:upgrade')
+    if (!practice && slot().config.effortStress === undefined && !s.cfg.effortStress)
+      ids.unshift('book:effort')
     if (recheck) ids.push(recheck)
     const day = s.day
     s = ids.reduce(step, s)
@@ -918,7 +921,7 @@ export function mount({
           '/5   ·   Fatigue ' +
           s.fatigue +
           '/5   ·   ' +
-          (c.mentalLoad ? 'Stress ' + s.mind.stress + '/5 · ' : '') +
+          (c.mentalLoad ? 'Stress ' + effort(s).now + '/5 · ' : '') +
           today.weather,
       )
       stats.className = 'condition'

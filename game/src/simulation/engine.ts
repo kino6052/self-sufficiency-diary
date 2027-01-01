@@ -3,6 +3,7 @@ import { drinkNeed, potable, utilityNeed, waterShort, wellOpen } from './reserve
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
 import { trip } from './away.ts'
+import { trackEffort, mistakes } from './effort.ts'
 import { outlook } from './mind.ts'
 import { applyReading } from './backyard.ts'
 import { skillFor } from './practicalSkills.ts'
@@ -51,7 +52,9 @@ function perform(s: State, a: Action) {
   const prior = s.cash + a.cost
   if (sameTask(s, a)) s.intent = null
   const skill = s.cfg.backyard && s.mode === 'home' ? skillFor(s, a.id) : 0
+  const beforeErrors = mistakes(s)
   const result = a.work() + (s.mode === 'home' ? applyReading(s, a.id, skill) : '')
+  trackEffort(s, a, beforeErrors)
   note(s, result, {
     kind: ['ask', 'advice'].includes(a.id) ? 'ai' : 'action',
     minutes: a.min,
@@ -61,6 +64,10 @@ function perform(s: State, a: Action) {
 }
 function apply(s: State, id: string) {
   if (id.startsWith('away:')) return trip(s, id)
+  if (id === 'book:effort' && s.mode === 'home') {
+    s.cfg.effortStress = true
+    return
+  }
   if (id === 'book:upgrade' && s.mode === 'home') {
     s.cfg.autoProjects = true
     s.cfg.continuousGreens = true

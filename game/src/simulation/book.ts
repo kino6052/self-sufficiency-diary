@@ -5,6 +5,7 @@ import { utilityNeed, waterShort } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
 import { tendFruit } from './orchard.ts'
+import { effort } from './effort.ts'
 import { outlook } from './mind.ts'
 import { applyReading, readingChoice, knows } from './backyard.ts'
 import { reviewWork } from './practicalSkills.ts'
@@ -27,7 +28,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   const c = s.cfg,
     w = weather(s),
     n = s.world.settings.neighbour
-  const overloaded = c.mentalLoad && s.mind.stress >= 3
+  const overloaded = () => c.mentalLoad && effort(s).now >= 3
   const start = s.log.length,
     day = s.day,
     before = { ...s.totals }
@@ -97,8 +98,12 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       const source = applyReading(s, 'rain:wait', 0)
       if (source)
         stories.push('I left space for the rain. Tonight’s water is already in the tank.' + source)
-    } else if (!attempt('pump') && s.water < use)
-      doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
+    } else {
+      // The first draw can go entirely into the drinking tank.
+      const drew = attempt('pump')
+      if (drew && c.upkeep && s.water < use) attempt('pump')
+      if (s.water < use) doFirst(['carry', 'water'], 'The tank wouldn’t last the night.')
+    }
   }
   function buyFood() {
     const available = stock(s) - shelf(s).held
@@ -211,7 +216,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   }
   if (s.dirt >= 3 && s.water >= use + c.wash) attempt('wash')
   if (s.cash < cashReserve(s)) attempt('work', 'I checked my balance against the next bill.')
-  else if (c.autoProjects && s.cash < projectReserve(s) && !overloaded && !pauseProjects(s)) {
+  else if (c.autoProjects && s.cash < projectReserve(s) && !overloaded() && !pauseProjects(s)) {
     const job = choices(s).find((a) => a.id === 'work')
     if (job && s.left >= job.min + (c.restFirst ? c.quietMin : 0))
       attempt('work', 'I covered this week’s expenses without touching the project money.')
@@ -262,7 +267,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     }
   }
   if (
-    !overloaded &&
+    !overloaded() &&
     !c.annualGarden &&
     (!c.restFirst ||
       (!pauseProjects(s) &&
@@ -279,12 +284,12 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       'expand',
       'I checked how little of my food came from here. I can try a little more ground next spring.',
     )
-  const invested = day > 0 && !overloaded && advanceProject(s, attempt)
+  const invested = day > 0 && !overloaded() && advanceProject(s, attempt)
   const projectNews = invested ? stories.at(-1) : ''
   if (invested) milestoneAction = projectNews
   if (
     !invested &&
-    !overloaded &&
+    !overloaded() &&
     maximize &&
     day > 0 &&
     s.fatigue < 2 &&
@@ -304,7 +309,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   }
   const evening = c.restFirst && c.mentalLoad ? outlook(s) : null
   const unwind =
-    overloaded || !!(evening && !evening.quiet && !evening.urgent.length && evening.tomorrow >= 1)
+    overloaded() || !!(evening && !evening.quiet && !evening.urgent.length && evening.tomorrow >= 1)
   if (unwind) {
     const view = outlook(s)
     if (view.open.length && !view.plan && s.left >= 55)

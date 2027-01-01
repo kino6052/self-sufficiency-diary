@@ -36,7 +36,9 @@ test('one mixed trip charges household prices and requires room, shop and money'
 })
 test('food rehearsal leaves today intact and yields two replayable years', () => {
   const save = fresh('home', 'Lublin-18', {
-    waitDays: 0, // Keep this historical energy comparison independent of waiting stress.
+    // Keep this historical energy comparison independent of later stress rules.
+    waitDays: 0,
+    effortStress: false,
     preserveSurplus: false,
     fieldRisks: false,
     onlineGarden: false,

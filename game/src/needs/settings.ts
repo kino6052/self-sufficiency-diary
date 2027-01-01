@@ -204,6 +204,8 @@ export const settings = {
   rest: {
     restFirst: [true, 'Protect evenings before expanding'],
     waitDays: [14, 'Days before waiting for a first crop weighs on me (0 off)', 0, 120],
+    effortStress: [true, 'Stress from chores, trips and mistakes'],
+    houseworkMin: [40, 'Cooking, dishes and tidying · min outside free time', 0, 720],
     mentalLoad: [true, 'Track mental load'],
     attentionLimit: [4, 'Responsibilities before overload', 1, 100000],
     quietMin: [60, 'Free time to switch off · min', 1, 100000],
