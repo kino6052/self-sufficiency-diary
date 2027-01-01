@@ -41,11 +41,11 @@ Proof game/tests/journal.test.js · fresh Lublin-18 seven-day diary and 1,095-da
   - [x] Keep a small synthetic pre-change save fixture with expected state. Compare uninterrupted and restored runs after a pending action, monthly bill, service failure and adaptation transition.
   - [x] Check invalid input, unavailable storage and an interrupted import. Preserve the active diary. Ensure debug copies cannot overwrite the source and practice saves never enter the game.
 - Prove packaging
-  - [ ] From a fresh install run `npm ci` then `npm run build:game`. Copy only `dist/index.html` to an empty directory. Disable network access, open via file URL, play, export and reload. Inspect browser errors.
-  - [ ] Check the long-run save size, restore time and navigation on the test device. Record values and address any lost input, failing save or unusable delay.
-  - [ ] Build sandboxes separately. Reopen the game. Confirm its entry, data, local imports and saved slots still work independently.
+  - [x] From a fresh install run `npm ci` then `npm run build:game`. Copy only `dist/index.html` to an empty directory. Disable network access, open via file URL, play, export and reload. Inspect browser errors.
+  - [x] Check the long-run save size, restore time and navigation on the test device. Record values and address any lost input, failing save or unusable delay.
+  - [x] Build sandboxes separately. Reopen the game. Confirm its entry, data, local imports and saved slots still work independently.
 
-Proof pending
+Proof game/tests/{replay,projects}.test.js (6 passing) and the full check (316 game + 199 sandbox tests) · `npm ci` on an export of 9c3675f, `npm run build:game`, only `dist/index.html` copied to an empty directory and Chromium offline at 390 px: paused autoplay, wrote a status entry, exported a playable JSON (path 1) and a readable MD (11,839 B), reloaded with the slot still at path 1, imported the JSON into an empty profile (new active slot, path 1), with 0 page errors and 0 HTTP(S) requests · broken JSON left the date and both entries unchanged; a blocked storage read started a fresh session with “Session only · storage unavailable. Export to keep changes.”, a mid-session write failure kept the active diary (entries 1→2) and reported session-only, debug copies cannot rewrite their source and a practice save is rejected by the game · 365/1,095/3,650 `book:goalDay` paths are 9,059/20,009/58,334 bytes and restore in 1.1/3.4/13.2 s in Node; the 3,650-day save restored in Chromium in 13.5 s (3,651 entries, 40 seasons), earlier anchor 104.6→104.5 px, latest jump 61.7 px, 390/390 width and 0 page errors — the decade wait is a limitation, with no lost input or failed normal save. After `npm run build:sandboxes`, the game entry reopened with its slot still at path 1, while a soil page saved `garden-v1-soil-*` keys independently and reloaded with 0 errors.
 
 ## 14.4 Make the release decision
 
