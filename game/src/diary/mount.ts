@@ -14,6 +14,7 @@ import { effort } from '../simulation/effort.ts'
 import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
+import { deskReason, noteAge, staleNote } from '../../../shared/learning/desk.ts'
 import { symptom, weeds } from '../simulation/fieldwork.ts'
 import { largeGarden, balancedGarden, compactGarden } from '../simulation/growingPlan.ts'
 import { indexLines, improvements, pauseProjects } from '../simulation/independence.ts'
@@ -99,6 +100,9 @@ export function mount({
   }
   let slots: Save[] = [],
     index = 0,
+    guideOpen = false,
+    guidePick = '',
+    guideQuery = '',
     s: State
   const slot = () => slots[index]
   const book = practice ? null : reader(() => act('book:goal'))
@@ -538,6 +542,8 @@ export function mount({
   function school() {
     const box = panel(pages, 'Field guide · ' + (s.read.length + s.course.skills.length) + ' read')
     const search = add(box, 'input')
+    search.value = guideQuery
+    box.open = guideOpen
     search.placeholder = s.mode === 'home' ? 'Search lessons and seminars' : 'Search lessons'
     search.setAttribute('aria-label', 'Search lessons')
     const list = add(box, 'div')
@@ -564,7 +570,11 @@ export function mount({
           .toLowerCase()
           .includes(search.value.toLowerCase()),
       )
-      items.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred))
+      items.sort(
+        (a, b) =>
+          Number(b.id === guidePick) - Number(a.id === guidePick) ||
+          Number(b.id === preferred) - Number(a.id === preferred),
+      )
       const matches =
         s.mode === 'home'
           ? seminars.filter((x) =>
@@ -644,6 +654,14 @@ export function mount({
       for (const l of items) {
         const read = s.read.includes(l.id)
         const page = panel(book ?? list, (read ? '✓ ' : '') + l.title)
+        page.open = (guidePick || s.guide.entry) === l.id
+        page.ontoggle = () => {
+          if (page.open) {
+            guidePick = l.id
+            s.guide.entry = l.id
+            guideQuery = search.value
+          } else if (guidePick === l.id) guidePick = ''
+        }
         const link = home ? notes[l.id] : undefined
         if (home && l.id === preferred && !read) add(page, 'small', 'Suggested for today')
         if (link && link.idea !== l.intro)
@@ -665,8 +683,12 @@ export function mount({
             s.left < 20
       }
     }
-    search.oninput = show
+    search.oninput = () => {
+      guideQuery = search.value
+      show()
+    }
     box.ontoggle = () => {
+      guideOpen = box.open
       if (box.open) show()
     }
   }
@@ -766,6 +788,12 @@ export function mount({
       if (v) add(b, 'small', k + ' · ' + s.seedLots[k as keyof typeof s.seeds])
     const notes = panel(b, 'AI & indexed evidence')
     add(notes, 'p', 'Model · ' + s.desk.model + ' · ' + s.desk.watched.length + ' videos watched')
+    const deskNote = deskReason(
+      s.desk,
+      { network: w.signal, power: w.grid || s.charge >= c.laptopWh },
+      s.day,
+    )
+    if (deskNote) add(notes, 'small', deskNote)
     for (const item of s.desk.notes)
       add(
         notes,
@@ -774,11 +802,14 @@ export function mount({
           ' · ' +
           item.value +
           ' · ' +
+          date(s, item.day) +
+          ' · ' +
           (s.desk.index.includes(item.topic)
             ? 'indexed'
             : item.verified
               ? 'verified'
-              : 'unchecked'),
+              : 'unchecked') +
+          (staleNote(item, s.day) ? ' · stale ' + noteAge(item, s.day) + ' d' : ''),
       )
     for (const line of s.answers) add(notes, 'p', line)
   }

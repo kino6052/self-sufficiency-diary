@@ -252,6 +252,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     needsPart: false,
     promise: -1,
     desk: emptyDesk(),
+    guide: { entry: '' },
     consultations: [] as {
       day: number
       topic: string

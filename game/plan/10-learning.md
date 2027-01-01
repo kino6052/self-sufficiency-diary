@@ -37,13 +37,13 @@ Proof game/tests/fieldwork.test.js · same symptom and different causes with a 5
 **Start** · `shared/learning/desk.ts`, `shared/guide/`, `simulation/school.ts`, `actions.ts`, `book.ts` and `diary/mount.ts`. Check existing `study:*` actions before adding any.
 
 - Trace the existing learning chain
-  - [ ] Build one replay from saving a syllabus through studying, practice, indexing, backup and restore. Identify the first broken link. Keep successful paths as tests.
-  - [ ] Model stale versus current evidence and maintenance due. Display a short reason for unreliable advice and a way to inspect the underlying reference without the model.
+  - [x] Build one replay from saving a syllabus through studying, practice, indexing, backup and restore. Identify the first broken link. Keep successful paths as tests.
+  - [x] Model stale versus current evidence and maintenance due. Display a short reason for unreliable advice and a way to inspect the underlying reference without the model.
 - Test degraded operation
-  - [ ] Interrupt connectivity and power independently. Charge time and energy only for real work. A damaged index cannot destroy prior knowledge or make unavailable sources appear.
-  - [ ] Verify the reader can choose a book, cached lesson or leisure. Restore from a saved game mid-outage. Browse the guide offline and return to the same entry.
+  - [x] Interrupt connectivity and power independently. Charge time and energy only for real work. A damaged index cannot destroy prior knowledge or make unavailable sources appear.
+  - [x] Verify the reader can choose a book, cached lesson or leisure. Restore from a saved game mid-outage. Browse the guide offline and return to the same entry.
 
-Proof pending
+Proof game/tests/learning.test.js · Lublin-18 chain syllabus → saved/watched lessons → heatCheck/count → verify/index → download/test/backup → 30 days → restore; stale notes and the monthly check show reasons; no-network or no-grid study charges only a completed session (45 min, 30 Wh); a blocked session changes nothing; a cleared index keeps notes and reading and rebuilds only verified notes; the reader picks book, cached lesson or leisure; an offline restored diary keeps its guide entry
 
 ## 10.4 Check the guide as a learning tool
 

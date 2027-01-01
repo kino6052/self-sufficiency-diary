@@ -17,6 +17,7 @@ import { condition, lostMinutes } from './condition.ts'
 import { closeSeason } from './seasons.ts'
 import { grow } from './field.ts'
 import { note, remove, stock, weather, type State } from './state.ts'
+import { maintenanceDue } from '../../../shared/learning/desk.ts'
 
 import { emptyMeal } from './crops.ts'
 import { basket } from './variety.ts'
@@ -166,7 +167,7 @@ export function close(s: State, away = false) {
         )
       ? 0
       : s.lonely + 1
-  if (s.day % 30 === 29 && s.desk.model === 'ready') {
+  if (maintenanceDue(s.day) && s.desk.model === 'ready') {
     s.desk.model = 'maintenance'
     problems.push('The local model failed its monthly check.')
   }
