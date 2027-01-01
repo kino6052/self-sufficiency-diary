@@ -13,6 +13,7 @@ import { gardenKit } from './gardenTech.ts'
 import { fieldJournal } from './fieldwork.ts'
 import { ration, portions } from './provisions.ts'
 import { ledger } from './independence.ts'
+import { cashBook } from './money.ts'
 import { ground } from './field.ts'
 import { generate, configure, stream } from '../../../shared/world/generate.ts'
 import { emptyDesk } from '../../../shared/learning/desk.ts'
@@ -192,6 +193,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     coverage: ledger(),
     panel: false,
     cash: cfg.cash,
+    money: cashBook(cfg.cash, start),
     arrears: 0,
     fuel: cfg.fuel,
     boards: cfg.boards,

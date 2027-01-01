@@ -6,6 +6,7 @@ import { basket } from './variety.ts'
 import { ready } from './ogorod.ts'
 import { choices, type Action } from './actions.ts'
 import { helperState, weekCheck } from './helper.ts'
+import { spend } from './money.ts'
 
 export const tripLengths = [3, 7, 14]
 function harvest(s: State) {
@@ -186,6 +187,7 @@ export function trip(s: State, id: string) {
     lost = s.plot.lost
   s.cash -= cost
   t.spent += cost
+  spend(s, 'travel', cost, true)
   t.travelSpent += cost
   t.bought += (alone ? Math.max(0, s.cfg.people - 1) : s.cfg.people) * days
   let cold = 0

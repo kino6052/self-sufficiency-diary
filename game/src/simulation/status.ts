@@ -22,6 +22,7 @@ import { condition } from './condition.ts'
 import { serviceDue } from './maintenance.ts'
 import { choices, type Action } from './actions.ts'
 import { date, stock, weather, type State } from './state.ts'
+import { moneyLines } from './money.ts'
 
 function maintenanceUrgent(s: State) {
   const c = s.cfg,
@@ -121,6 +122,7 @@ export const reports = {
   fieldwork: 'Fieldwork and mistakes',
   growing: 'A year of food',
   progress: 'Self-sufficiency so far',
+  money: 'Cash flow and reserves',
 }
 
 export function statusEntry(s: State, topic: string) {
@@ -483,6 +485,9 @@ export function statusEntry(s: State, topic: string) {
       )
       break
     }
+    case 'money':
+      lines.push(...moneyLines(s))
+      break
     case 'progress':
       if (c.restFirst) {
         lines.push(

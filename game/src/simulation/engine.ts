@@ -23,6 +23,7 @@ import { learn } from './school.ts'
 import { choices, type Action } from './actions.ts'
 import { close } from './day.ts'
 import { note, stock, weather, type State } from './state.ts'
+import { spend, earn } from './money.ts'
 
 export const actions = (s: State) => choices(s).map(({ work, ...view }) => view)
 function perform(s: State, a: Action) {
@@ -63,6 +64,7 @@ function perform(s: State, a: Action) {
   s.left -= a.min
   s.cash -= a.cost
   t.spent += a.cost
+  spend(s, a.id, a.cost)
   if (a.id === 'heat:backup') {
     t.backupNights++
     t.backupWh += a.wh
@@ -80,6 +82,7 @@ function perform(s: State, a: Action) {
   const skill = s.cfg.backyard && s.mode === 'home' ? skillFor(s, a.id) : 0
   const beforeErrors = mistakes(s)
   const result = a.work() + (s.mode === 'home' ? applyReading(s, a.id, skill) : '')
+  if (s.cash > prior) earn(s, s.cash - prior, a.id === 'work')
   if (a.id === 'part' || a.id === 'orderSpare') {
     t.partsBought++
     t.spareSpent += a.cost

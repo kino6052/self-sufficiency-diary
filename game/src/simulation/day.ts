@@ -17,6 +17,7 @@ import { condition, lostMinutes } from './condition.ts'
 import { closeSeason } from './seasons.ts'
 import { grow } from './field.ts'
 import { note, remove, stock, weather, type State } from './state.ts'
+import { billCharge, billPay, monthDetail, monthHeadline, rollMonth } from './money.ts'
 
 import { emptyMeal } from './crops.ts'
 import { basket } from './variety.ts'
@@ -130,12 +131,14 @@ export function close(s: State, away: boolean | 'alone' = false) {
   if (w.bill) {
     s.arrears += c.bill
     t.billed += c.bill
+    billCharge(s, c.bill)
   }
   if (s.arrears) {
     const pay = Math.min(s.arrears, s.cash)
     s.cash -= pay
     s.arrears -= pay
     t.paid += pay
+    billPay(s, pay)
     if (pay || w.bill)
       problems.push('Bills paid · ' + pay + ' zł. Still due · ' + s.arrears + ' zł.')
   }
@@ -190,6 +193,11 @@ export function close(s: State, away: boolean | 'alone' = false) {
   }
   s.workToday = { diarist: 0, helper: 0 }
   s.day++
+  if (w.bill) {
+    rollMonth(s, w.month, w.year)
+    const month = s.money.months.at(-1)!
+    note(s, monthHeadline(s, month), { kind: 'status', record: monthDetail(s, month) })
+  }
   s.helper = helperState(c, s.day)
   const practice = s.practice
   const prompt = practice.active?.day === s.day - 1 ? reviewPrompt(s) : ''

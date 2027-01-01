@@ -29,6 +29,13 @@ The answer names one available next check from the ordinary actions: a lab sampl
 The diary keeps earlier answers. When a report or test status changes, the next consultation shows the old situation, the new one and the changed next check. Missing dates, a passed report with a pending sample and treatment with no filter capacity are flagged as conflicts. An online answer still needs connection and power; a tested local model answers without a connection but still needs a charged laptop. The assistant is authored and deterministic, with no network call.
 
 `game/tests/adviser.test.js` compares two hidden sources, varies the available lab, treatment, retest, bore and bought-water actions, replays a report and its preserved answer, and checks stale, missing, contradictory, offline and unpowered cases.
+## Monthly cash flow
+
+Every month closes into a statement before the next month opens. The statement starts from cash and arrears at the beginning of the month and shows cash earned, purchases, the bill charged, bills paid and the amounts left at the end. Cash always reconciles as opening cash + earned − purchases − bills paid = closing cash; arrears always reconcile as opening arrears + new bill − bills paid = closing arrears. A partial first month starts on the arrival date, and February closes at 28 days when the calendar says so. A bill that cannot be paid stays in arrears and is settled from cash on a later day, including cash earned in a later month.
+
+Orders, postage and travel meals are ordinary purchases in the same ledger, wherever the player added them. The month splits those outflows into unavoidable, optional and capital costs, and the three together equal purchases + bills paid. A planned project subtotal is shown as a memo *inside* those costs; project savings remain cash and are never added a second time. Help, exchange, gifts received and gifts given appear with their physical units and no cash value.
+
+The month-end entry in the diary names the largest change from the previous month, its size and one concrete reason (for example paid jobs or the monthly bill). Its expandable daily record carries the two reconciliations, the cost split, the project memo and the help and exchange figures. The statement is stored with the month, not rebuilt from current prices, so it survives later months, a reloaded diary and a bill read in the middle of a reader page; closing a day manually produces the same entry.
 
 ## Winter rehearsal
 

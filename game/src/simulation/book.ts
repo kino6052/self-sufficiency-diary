@@ -20,6 +20,7 @@ import { improvements, indexLines, pauseProjects, independence } from './indepen
 import { choices } from './actions.ts'
 import { sameTask } from './plans.ts'
 import { date, note, stock, weather, type State } from './state.ts'
+import { monthDetail, monthHeadline } from './money.ts'
 
 // A reading turn uses ordinary actions, then folds their receipts into the next
 // morning's entry. No timer, browser API or extra source of randomness here.
@@ -415,6 +416,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
             receipts.find((e) => e.kind === 'action')?.text ??
             quiet[day % quiet.length]))
   const yearReview = s.day % 365 === 0 ? annualEntry(s) : ''
+  const monthClosed = w.bill ? s.money.months.at(-1) : undefined
   const weekHome = s.coverage.days.slice(-7).reduce((kg, d) => kg + d.food, 0)
   const outcome =
     delta('short') || delta('thirst') || delta('cold')
@@ -426,6 +428,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
             ? 'This week I ate ' + weekHome + ' kg of food I grew.'
             : ''))
   const highlights = [
+    monthClosed ? monthHeadline(s, monthClosed) : '',
     s.home.heatNotice && s.home.heatNoticeDay === day ? s.home.heatNotice : '',
     projectNews && projectNews !== main && s.project.lastShift !== day ? projectNews : '',
     s.tech.trayNews,
@@ -448,7 +451,11 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     {
       kind: 'chapter',
       ...(w.bill ? { chart: trends(s) } : {}),
-      record: [date(s, day), ...record],
+      record: [
+        date(s, day),
+        ...record,
+        ...(monthClosed ? monthDetail(s, monthClosed) : []),
+      ],
     },
   )
   return projectNews && main === projectNews && s.project.lastShift !== day
