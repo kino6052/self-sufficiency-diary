@@ -22,15 +22,15 @@ Proof game/tests/nutrition.test.js · Lublin-18, one resident, potato batch from
 **Start** · `simulation/growingPlan.ts`, `ogorod.ts`, `rowSoil.ts`, `foodYear.ts`, `returns.ts`. Use `growingPlan`, `ogorod`, `rowSoil` and `returns` tests.
 
 - Estimate with evidence
-  - [ ] Derive usable yield per bed or m² from last year’s own records. Keep crop units separate. For no observations, crop failure or complete spoilage, show uncertainty and avoid division by zero.
-  - [ ] Account for reserved land, access, orchard, greywater allocation, labour peaks, water and storage. Test a 2,000 m² plot and a plot with no space left.
+  - [x] Derive usable yield per bed or m² from last year’s own records. Keep crop units separate. For no observations, crop failure or complete spoilage, show uncertainty and avoid division by zero.
+  - [x] Account for reserved land, access, orchard, greywater allocation, labour peaks, water and storage. Test a 2,000 m² plot and a plot with no space left.
 - Compare legal alternatives
-  - [ ] Replay keeping the plan, adding a bed and shifting a small area into open rows with identical starting state and weather. Show marginal food points, cash, garden hours, busiest week and quiet evenings.
-  - [ ] Include a case where a purchase or a simpler crop mix wins. Keep the comparison read-only and allow accepting one feasible change through normal actions.
+  - [x] Replay keeping the plan, adding a bed and shifting a small area into open rows with identical starting state and weather. Show marginal food points, cash, garden hours, busiest week and quiet evenings.
+  - [x] Include a case where a purchase or a simpler crop mix wins. Keep the comparison read-only and allow accepting one feasible change through normal actions.
 - Check the diary
-  - [ ] Show the limiting factor before showing percentages. Verify the selected plan replays. Mark the historical release item complete only after testing the complete decision.
+  - [x] Show the limiting factor before showing percentages. Verify the selected plan replays. Mark the historical release item complete only after testing the complete decision.
 
-Proof pending
+Proof game/tests/gardenTrial.test.js · Lublin-18, one resident, large-garden rules · own potato yield replaces the planning estimate while carrot stays uncertain, 2,000 m² leaves 800 m² and 420 m² leaves no bed space, one-year keep/add/rows/simpler trial is read-only with food/cash/hours/busiest week/quiet evenings, purchase wins at no space and simpler mix saves hours, accepted bed and row-shift actions replay from saves, build:game passes
 
 ## 12.3 Let the reader stop expanding
 

@@ -1154,6 +1154,17 @@ export function mount({
         'Two copies run to 1 March with the same weather, chores, harvesting and paid work when cash runs low. Neither plants new crops. One also tries to seal the house and build a store.',
       )
       button(winter, 'Compare both winters', () => act('winter:compare'), 'No time used')
+      const expansion = panel(report, 'Compare one more bed')
+      add(
+        expansion,
+        'small',
+        'Same seed, weather and starting pantry for one year. One copy keeps the plan, one adds a bed, one shifts a bed’s area into open rows and one tries a simpler mixed basket.',
+      )
+      button(expansion, 'Compare the plot', () => act('garden:compare'), 'No time used')
+      if (options.some((a) => a.id === 'expand' && !a.block))
+        button(expansion, 'Mark out another bed', () => act('expand'), 'Normal action')
+      if (options.some((a) => a.id === 'plot:open' && !a.block))
+        button(expansion, 'Shift one bed’s area to rows', () => act('plot:open'), 'Normal action')
     }
     const all = panel(choices, 'Choose another task')
     for (const group of new Set(options.map((a) => a.group))) {

@@ -10,6 +10,7 @@ import { applyReading } from './backyard.ts'
 import { skillFor } from './practicalSkills.ts'
 import { preserveTrial } from './preserveTrial.ts'
 import { foodYear } from './foodYear.ts'
+import { gardenTrial } from './gardenTrial.ts'
 import { indexLines } from './independence.ts'
 import { power } from './independence.ts'
 import { readDay, readPage } from './book.ts'
@@ -147,6 +148,7 @@ function apply(s: State, id: string) {
   if (id === 'book:day') return readDay(s, apply)
   if (id.startsWith('preserves:')) return preserveTrial(s, id, apply)
   if (id.startsWith('foodYear:')) return foodYear(s, id, apply)
+  if (id.startsWith('garden:')) return gardenTrial(s, id, apply)
   if (id.startsWith('supply:')) return supplyTrial(s, id, apply)
   if (id.startsWith('maintenance:')) return pumpTrial(s, id, apply)
   if (id.startsWith('winter:')) return winter(s, id, apply)

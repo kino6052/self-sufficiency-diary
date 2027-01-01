@@ -186,6 +186,15 @@ export function plotActions(s: State, add: RowAdd) {
           'home',
           'rows-' + crop + '-' + s.day + '-' + s.totals.harvest,
         )
+        s.yields.push({
+          day: s.day,
+          crop,
+          kg: harvest,
+          stored: kept,
+          area: b.area,
+          source: 'rows',
+        })
+        if (s.yields.length > 730) s.yields.shift()
         s.totals.harvest += harvest
         p.harvest[crop] += harvest
         finishRows(s, b, b.growth > 0, info.days)

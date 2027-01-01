@@ -168,6 +168,14 @@ The default household still has room for 12 beds. Household setup allows up to 1
 
 Under **Pantry & work**, planning portions takes 15 minutes. It reserves actual homegrown lots with enough shelf life for seven portions. The ingredients remain in pantry capacity, keep the earliest expiry and count toward the index only as each portion is eaten. The four modeled targets omit micronutrients and dietary variety beyond these crops.
 
+### One more bed or open rows
+
+The garden report starts with the limiting factor: land and access after the house, paths, beds, orchard and greywater allocation; the bed limit; water; the busiest labour week; storage; or the cash reserve. It then shows the last year’s own stored yield per bed and per square metre, keeping each crop separate. A crop with no lifted batch, a failure or nothing reaching storage stays an uncertain planning estimate. Records older than 365 days are ignored.
+
+**Compare the plot** rehearses one year from the same seed, weather and starting pantry while holding the current plot size: keep the plan, add a bed, shift one bed’s area into open-row sections, or try a simpler mixed basket. It reports food points, cash spent, garden hours, busiest week, quiet evenings, shortfall and bought kilograms. A purchase or a simpler basket can win. With no free land both expansion branches report why they cannot run. The comparison advances no day; accept a bed with **Mark out bed N** or the row shift with **Shift one bed’s area into rain-fed rows**. Restoring a path with either action reproduces the change.
+
+Evidence: [garden trial tests](tests/gardenTrial.test.js), [food checklist](plan/12-food.md).
+
 Drying requires the food store. The game assumes the store includes a dryer. It accepts homegrown carrots, potatoes and sunflower kernels once per lot portion. A batch takes 45 minutes of work, 1,200 Wh and 2 zł per kg, at most once a day. The 450-day shelf life is a game assumption. The simulation tracks fresh-weight equivalents and ignores processing losses. These rules do not establish safe storage times.
 
 The **Full annual plan** in **Garden plans · 2,000 m²** uses village seed Lublin-18. It starts with space for 96 beds, loam, 192 compost batches, a 600 kg pantry, a 600 L tank, a 400 L pump using 800 Wh per run, an empty 24 kWh battery and 12 kWh of solar generation per dry day. The grid is disconnected. The time budget is 600 minutes per day and the dryer takes up to 8 kg per batch. Starting infrastructure has no acquisition cost in this on-land scenario.
