@@ -38,7 +38,7 @@ Proof pending
 **Start** · `simulation/saves.ts`, `engine.ts`, `diary/mount.ts`, `game/build.js`, `scripts/tests/{boundaries,offline}.test.js`.
 
 - Prove replay
-  - [ ] Keep a small synthetic pre-change save fixture with expected state. Compare uninterrupted and restored runs after a pending action, monthly bill, service failure and adaptation transition.
+  - [x] Keep a small synthetic pre-change save fixture with expected state. Compare uninterrupted and restored runs after a pending action, monthly bill, service failure and adaptation transition.
   - [ ] Check invalid input, unavailable storage and an interrupted import. Preserve the active diary. Ensure debug copies cannot overwrite the source and practice saves never enter the game.
 - Prove packaging
   - [ ] From a fresh install run `npm ci` then `npm run build:game`. Copy only `dist/index.html` to an empty directory. Disable network access, open via file URL, play, export and reload. Inspect browser errors.

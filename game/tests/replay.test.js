@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { restore } from '../src/simulation/saves.ts'
+import { run } from '../src/simulation/engine.ts'
 
 const load = (name) =>
   JSON.parse(readFileSync(new URL('./fixtures/' + name, import.meta.url), 'utf8'))
@@ -10,6 +11,8 @@ test('a synthetic pre-change save replays its planned action, bill, failure and 
   const save = load('pre-change-save.json')
   const expected = load('pre-change-state.json')
   const s = restore(save)
+  const continuous = run(restore({ ...save, path: [] }), save.path)
+  assert.deepEqual(s, continuous)
   assert.equal(s.day, expected.day)
   assert.equal(s.cash, expected.cash)
   assert.equal(s.pump, expected.pump)
