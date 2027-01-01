@@ -23,13 +23,13 @@ Proof pending
 **Start** · `diary/mount.ts` → `history` and Review & export, `simulation/status.ts`, `seasons.ts`, `returns.ts`. Run `entries`, `balance` and `returns` tests.
 
 - Use the existing export
-  - [ ] Audit the exported diary for dates, units, notes, source references and underlying multi-day receipts. Keep export local and make inclusion of private notes clear.
-  - [ ] Add any missing practical summary of land, seasonal tasks, inputs, equipment service dates, recurring bills and unresolved assumptions. Distinguish realized quantities from estimates.
+  - [x] Audit the exported diary for dates, units, notes, source references and underlying multi-day receipts. Keep export local and make inclusion of private notes clear.
+  - [x] Add any missing practical summary of land, seasonal tasks, inputs, equipment service dates, recurring bills and unresolved assumptions. Distinguish realized quantities from estimates.
 - Verify usefulness
-  - [ ] Trace one decision back to its original observation, cost and outcome. Check a first-week export with no annual evidence and a multi-year export with shortages.
-  - [ ] Open the downloaded file offline, compare totals with the same saved diary and confirm exporting spends no time or money. Keep a readable diary separate from a reloadable save.
+  - [x] Trace one decision back to its original observation, cost and outcome. Check a first-week export with no annual evidence and a multi-year export with shortages.
+  - [x] Open the downloaded file offline, compare totals with the same saved diary and confirm exporting spends no time or money. Keep a readable diary separate from a reloadable save.
 
-Proof pending
+Proof game/tests/journal.test.js · fresh Lublin-18 seven-day diary and 1,095-day run; offline Chromium on dist/index.html · the export includes the practical plan, realized-versus-estimate labels, private-note choice, dates, units, source links and action/day receipts; totals match review(s), the long run reports shortages and annual figures, and export leaves the state unchanged · the downloaded on-the-land.md reopened offline and matched 14 live review lines while time ("Day 1 · 400 zł") and the saved diary stayed unchanged; the readable .md and the reloadable .json save are separate controls.
 
 ## 14.3 Protect offline play and old diaries
 

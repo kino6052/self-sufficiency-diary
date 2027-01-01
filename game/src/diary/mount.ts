@@ -26,6 +26,7 @@ import { debugFields } from '../simulation/debug.ts'
 import { reports } from '../simulation/status.ts'
 import { condition } from '../simulation/condition.ts'
 import { period } from '../simulation/seasons.ts'
+import { journal } from '../simulation/journal.ts'
 import { sample } from '../simulation/field.ts'
 import {
   date,
@@ -157,22 +158,6 @@ export function mount({
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-  }
-  function history() {
-    const lines = new Map<number, string[]>()
-    for (const item of s.log) {
-      if (!lines.has(item.day)) lines.set(item.day, [])
-      lines
-        .get(item.day)!
-        .push((item.kind === 'private' ? 'My note · ' : '') + item.text, ...(item.record ?? []))
-    }
-    for (const [k, v] of Object.entries(slot().notes))
-      if (v) {
-        const d = Number(k)
-        if (!lines.has(d)) lines.set(d, [])
-        lines.get(d)!.push('My note · ' + v)
-      }
-    return [...lines].sort(([a], [b]) => b - a)
   }
   function setup() {
     const box = panel(pages, practice ? 'Choose an experiment' : 'New household')
@@ -509,23 +494,24 @@ export function mount({
           y.stats.spent +
           ' zł purchased to date',
       )
-    button(report, 'Export diary and balances', () =>
+    const noteChoice = add(
+      add(report, 'label', 'Include my private notes in the readable diary '),
+      'input',
+    )
+    noteChoice.type = 'checkbox'
+    noteChoice.checked = true
+    add(
+      report,
+      'small',
+      'The readable diary is Markdown for keeping and printing. It does not reload. Export the playable save separately to reload this diary; it always contains your private notes.',
+    )
+    button(report, 'Export readable diary (.md)', () =>
       download(
         'on-the-land.md',
-        [
-          '# ' + s.world.settings.village + ' · ' + date(s),
-          ...review(s),
-          ...s.seasons.flatMap((x) => period(s, x)),
-          '## My assumptions',
-          'Seed ' + s.world.seed,
-          ...Object.entries(s.cfg).map(([k, v]) => labels[k as keyof Config] + ' · ' + v),
-          ...history()
-            .reverse()
-            .flatMap(([d, lines]) => ['## ' + date(s, d), ...lines]),
-        ].join('\n\n'),
+        journal(s, { privateNotes: noteChoice.checked, notes: slot().notes }),
       ),
     )
-    button(report, 'Export playable save', () =>
+    button(report, 'Export playable save (.json)', () =>
       download('on-the-land.json', JSON.stringify(slot())),
     )
     const file = add(add(report, 'label', 'Open a saved copy '), 'input')
