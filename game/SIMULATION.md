@@ -484,16 +484,18 @@ Heat demand depends on cold and insulation. Equipment ages, live mains can damag
 
 These are current setup-panel defaults, not bare `begin()`. New households start with `seasonChance 40`, `microgreens: true`, `autoProjects: true` and `upkeep: true`. Compact plans use `compactGarden(n)` plus those four switches, `wellCase 0`, `soilCare: true`, `gardenHours: 20` and `smartGarden: false`, on seed `Lublin-18`. New-household runs use both `Lublin-17` and `Lublin-18`.
 
-`npm run calibrate` records the git revision, Node version, resolved settings, seed, action path and horizon; `--json` prints the full resolved configuration. This run was made at revision `da83bea` plus the 13.2 code changes, committed as `08b11cd`; Node `v24.22.3`. The new-household path is `book:goalDay` × days. Compact paths add `status:growing` before the days and `status:balance` after them. `npm run calibrate` reruns the exact recorded scenarios. These are comparisons within the simulation, not guarantees for real land.
+`npm run calibrate` records the git revision, Node version, resolved settings, seed, action path and horizon; `--json` prints the full resolved configuration. This run was made at revision `e8f1cf3`; Node `v24.22.3`. The new-household path is `book:goalDay` × days. Compact paths add `status:growing` before the days and `status:balance` after them. `npm run calibrate` reruns the exact recorded scenarios. These are comparisons within the simulation, not guarantees for real land.
+
+The earlier table was recorded at revision `08b11cd` before the household, money and food stages merged. The merged candidate moved year 1 Lublin-18 water 83→76%, power 71→65%, year 3 Lublin-18 repair spend 325→605 zł, compact 2 high-stress days 14→11, and the decade compact run's high-stress days 9→34. Compact 1's home food (76%) and peak garden (18.6 h) are unchanged. The current table below is authoritative.
 
 | Run | Seed | Days | Food home kg | Food home target | Food all target | Water | Power | Cold | Bills zł | Arrears zł | Repair zł |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Arrival 14 d | Lublin-17 | 14 | 0% | 0% | 24% | 58% | 0% | 0 | 65 | 0 | 150 |
 | Arrival 14 d | Lublin-18 | 14 | 0% | 0% | 24% | 23% | 0% | 0 | 65 | 0 | 150 |
 | Year 1 | Lublin-17 | 365 | 3% | 3% | 91% | 98% | 73% | 0 | 780 | 0 | 175 |
-| Year 1 | Lublin-18 | 365 | 3% | 3% | 92% | 83% | 71% | 0 | 780 | 0 | 175 |
+| Year 1 | Lublin-18 | 365 | 3% | 3% | 93% | 76% | 65% | 0 | 780 | 0 | 150 |
 | Year 3 | Lublin-17 | 1095 | 6% | 6% | 90% | 100% | 10% | 6 | 2340 | 0 | 350 |
-| Year 3 | Lublin-18 | 1095 | 6% | 6% | 93% | 34% | 6% | 9 | 2340 | 0 | 325 |
+| Year 3 | Lublin-18 | 1095 | 5% | 5% | 92% | 34% | 6% | 7 | 2340 | 0 | 605 |
 | Compact 1 | Lublin-18 | 1095 | 76% | 76% | 91% | 81% | 100% | 0 | 2340 | 0 | 125 |
 | Compact 1, soil care off | Lublin-18 | 1095 | 75% | 75% | 93% | 81% | 100% | 0 | 2340 | 0 | 125 |
 | Compact 2 | Lublin-18 | 1095 | 77% | 77% | 92% | 92% | 100% | 0 | 2340 | 0 | 200 |
@@ -505,28 +507,28 @@ Food home kg is the homegrown share eaten; targets are the four-nutrient coverag
 
 | Run | Seed | Peak garden h | Leisure h | Quiet nights | Stress | High-stress days | Max stress | Tolerance | No-work days |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Arrival 14 d | Lublin-17 | 8.9 | 3 | 13 | 0.8 | 0 | 2.3 | 20 | 0 |
-| Arrival 14 d | Lublin-18 | 7.1 | 3 | 11 | 1.5 | 0 | 2.8 | 21 | 0 |
-| Year 1 | Lublin-17 | 8.9 | 68 | 350 | 0.4 | 2 | 3.7 | 66 | 0 |
-| Year 1 | Lublin-18 | 7.1 | 69 | 348 | 0.3 | 3 | 4.1 | 73 | 0 |
-| Year 3 | Lublin-17 | 10.1 | 201 | 1042 | 0.3 | 4 | 3.9 | 79 | 2 |
-| Year 3 | Lublin-18 | 10.3 | 226 | 1035 | 0.2 | 6 | 4.1 | 81 | 6 |
-| Compact 1 | Lublin-18 | 18.6 | 221 | 1078 | 0.1 | 6 | 3.7 | 93 | 0 |
-| Compact 1, soil care off | Lublin-18 | 17.8 | 217 | 1076 | 0.1 | 7 | 3.5 | 93 | 3 |
-| Compact 2 | Lublin-18 | 35.1 | 268 | 1073 | 0.1 | 14 | 4.9 | 100 | 0 |
+| Arrival 14 d | Lublin-17 | 8.9 | 5 | 13 | 0.7 | 0 | 2.3 | 20 | 0 |
+| Arrival 14 d | Lublin-18 | 8.6 | 5 | 12 | 0.9 | 0 | 2.2 | 23 | 0 |
+| Year 1 | Lublin-17 | 8.9 | 95 | 346 | 0.4 | 0 | 2.7 | 69 | 0 |
+| Year 1 | Lublin-18 | 8.6 | 104 | 329 | 0.2 | 7 | 5 | 75 | 1 |
+| Year 3 | Lublin-17 | 10.0 | 285 | 1036 | 0.3 | 4 | 3.6 | 83 | 3 |
+| Year 3 | Lublin-18 | 10.1 | 323 | 1000 | 0.2 | 18 | 5 | 84 | 3 |
+| Compact 1 | Lublin-18 | 18.6 | 274 | 1058 | 0.1 | 7 | 5 | 93 | 0 |
+| Compact 1, soil care off | Lublin-18 | 17.8 | 273 | 1058 | 0.1 | 5 | 3.5 | 94 | 3 |
+| Compact 2 | Lublin-18 | 35.1 | 341 | 1062 | 0.3 | 11 | 4.9 | 99 | 0 |
 | Adverse, compact 1 | Lublin-17 | 9.3 | 157 | 27 | 5 | 329 | 5 | 18 | 44 |
 | Adverse, compact 1 | Lublin-18 | 9.9 | 168 | 0 | 5 | 363 | 5 | 23 | 73 |
-| Year 10 | Lublin-18 | 18.4 | 722 | 3590 | 0.1 | 9 | 3.8 | 98 | 1 |
+| Year 10 | Lublin-18 | 18.4 | 1007 | 3505 | 0.1 | 34 | 5 | 98 | 1 |
 
 Peak garden hours is the largest seven-day sum of field minutes. Leisure is cumulative; quiet nights and high-stress days are since arrival. No-work days are days on which recorded work minutes did not rise; this separates them from days with gardening, and it excludes study and leisure actions, but not the 15-minute planning action.
 
-**Wilting fix.** The earlier reader only hauled water when the tank was below the day's immediate use. With a wilt caused by a dry crust, a failed pump and a small tank, the soak action needed more water than that threshold, so the reader repeated the problem for weeks. The fix hauls water until the soak dose is covered, then treats. Same settings, compact 1 on Lublin-18, 3-year run: no-work days 2→0, days at maximum stress 40→0, maximum stress 5→3.7, high-stress days 52→6, food home 72→76%, peak garden 17.3→18.6 h. The causal regression is in [fieldwork tests](tests/fieldwork.test.js); it still charges the water, trip and treatment time and leaves a failed pump unresolved.
+**Wilting fix.** The earlier reader only hauled water when the tank was below the day's immediate use. With a wilt caused by a dry crust, a failed pump and a small tank, the soak action needed more water than that threshold, so the reader repeated the problem for weeks. The fix hauls water until the soak dose is covered, then treats. On the branch where it was made, same-settings compact 1 on Lublin-18, 3-year run moved no-work days 2→0, days at maximum stress 40→0, maximum stress 5→3.7, high-stress days 52→6, food home 72→76%, peak garden 17.3→18.6 h. After the later household, money and food stages merged, the candidate at e8f1cf3 has 0 no-work days, one day at stress 5, maximum stress 5, 7 high-stress days, 76% home food and 18.6 h/week peak. The causal regression is in [fieldwork tests](tests/fieldwork.test.js); it still charges the water, trip and treatment time and leaves a failed pump unresolved.
 
-**Unresolved heater backup loop.** In the new-household Lublin-18 run the heater first stopped on day 959 and was never repaired through day 1095. The reader used 82 nights of electric backup, drawing about 180 kWh from the mains with no usage charge beyond the fixed bill. The model therefore makes indefinite backup heating effectively free and can postpone a 280 zł repair; this is a misleading incentive, not a solved bug. Pricing that power would be a new invented tariff, so it remains unresolved for [stage 13.3](plan/13-world.md#133-publish-the-limits-of-the-model) and later calibration. The 3,650-day compact run kept its solar supply and had no cold nights.
+**Unpriced backup heat.** In the new-household Lublin-18 run the heater first stopped on day 959. The reader used 76 nights of electric backup, drawing about 171 kWh from the mains, and repaired it on day 1056 for 280 zł; the run ends with 7 cold nights. Backup has no use-based charge beyond the fixed bill, so the 280 zł repair can still be postponed while backup is available. That is a misleading incentive, not a solved bug. Pricing power would be an invented tariff; it remains a disclosed limitation for [stage 13.3](plan/13-world.md#133-publish-the-limits-of-the-model) and later calibration. The 3,650-day compact run kept its solar supply and had no cold nights.
 
 **Sensitivity.** One changed assumption, automatic soil care off, moved compact 1 home food 76→75%, all-source food 91→93%, no-work days 0→3 and peak gardening 18.6→17.8 h. The small food effect is why the 80% miss is recorded rather than corrected by a single setting.
 
-**Targets that are missed in the current defaults.** Compact 1 and 2 reach 76–77% home food, below the 80% food goal; compact 2 peaks at 35.1 h/week against the visible 20 h/week target, with 14 high-stress days. The earlier runs without all current switches reached higher food shares and are not the current panel configuration. The 20 h label is effectively a one-worker budget; the model's note already says one person does all the work.
+**Targets that are missed in the current defaults.** Compact 1 and 2 reach 76–77% home food, below the 80% food goal; compact 2 peaks at 35.1 h/week against the visible 20 h/week target, with 11 high-stress days; compact 1 has 7 high-stress days and reaches maximum stress 5. The earlier runs without all current switches reached higher food shares and are not the current panel configuration. The 20 h label is effectively a one-worker budget; the model's note already says one person does all the work.
 
 **Adverse case.** With 150 minutes, a failed well, no bore fallback, 60% outage chance and 75% signal loss, the compact-1 household holds stress at 5 for 329 of 365 days on Lublin-17 and 363 of 365 on Lublin-18, with 44/73 no-work days, 72/75 cold nights, 18–22% all-source nutrition and 195–324 zł arrears. This is the intended punishing corner, not a single stuck action; no fix was made. The 3,650-day compact run has one no-work day and no arrears, so the all-year household is not persistently at maximum stress.
 
@@ -554,8 +556,8 @@ The numbers below are the practical coefficients most likely to be read as advic
 ## Limits and unattainable targets
 
 - **80% food goal.** Current setup-panel defaults reach 76–77% homegrown food in the compact one- and two-person plans, below the visible 80% goal. The earlier compact setup reached about 86% but uses different switches. Reproduce with [calibration](#household-calibration).
-- **20 h/week goal.** The compact two-person plan peaks at 35.1 h/week with 14 high-stress days. The model assumes one worker, so the visible weekly target is effectively a one-worker budget. The same default cannot keep two residents within 20 h/week. Reproduce with [calibration](#household-calibration).
-- **Backup heat.** A new-household Lublin-18 run has a heater break on day 959 and no repair through day 1095: 82 backup nights, about 180 kWh from the mains, and only the fixed monthly bill. There is no electricity usage price, so the model can postpone a 280 zł repair indefinitely. Adding a tariff would add an invented cost coefficient; this remains unresolved.
+- **20 h/week goal.** The compact two-person plan peaks at 35.1 h/week with 11 high-stress days. The model assumes one worker, so the visible weekly target is effectively a one-worker budget. The same default cannot keep two residents within 20 h/week. Reproduce with [calibration](#household-calibration).
+- **Backup heat.** A new-household Lublin-18 run has a heater break on day 959, uses 76 backup nights and about 171 kWh from the mains, and repairs it on day 1056 for 280 zł; the run ends with 7 cold nights. There is no electricity usage price, so the model can postpone the 280 zł repair while backup is available. Adding a tariff would add an invented cost coefficient; this remains unresolved.
 - **No local validation.** Eastern Poland near Lublin is a provisional setting. Soil, weather, yields, prices, wear and stress thresholds are synthetic; no local trial, supplier quote or household measurement supports the point values. Use the reproducible comparisons as model evidence, not a guaranteed outcome.
 
 The full current table, the wilting fix and the adverse run are in [Household calibration](#household-calibration). The script records revision, Node, settings and path; the test checks the recorded UI switches and metrics.

@@ -52,11 +52,11 @@ Proof game/tests/{replay,projects}.test.js (6 passing) and the full check (316 g
 **Outcome** · Someone starting from a clean checkout can reproduce the candidate and its limitations.
 
 - Check scope and evidence
-  - [ ] Run `npm run --silent plan -- --list`. Resolve unfinished required slices and stale Proof lines. List deferred items with reasons. Confirm the risk disclosure matches the actual model.
-  - [ ] Recheck the stage 13 comparisons against the candidate build. Inspect cases that changed. Record one normal run and one difficult recovery story with a reproducible seed and settings.
+  - [x] Run `npm run --silent plan -- --list`. Resolve unfinished required slices and stale Proof lines. List deferred items with reasons. Confirm the risk disclosure matches the actual model.
+  - [x] Recheck the stage 13 comparisons against the candidate build. Inspect cases that changed. Record one normal run and one difficult recovery story with a reproducible seed and settings.
 - Validate delivery
-  - [ ] Run `npm run generate`, inspect generated changes, run `npm run check`, `git diff --check` and the offline smoke test from 14.3. Record commands, counts and any platform limitations.
-  - [ ] Refresh the README entry point, concise release notes, handoff and outstanding risks. Include the tested revision, how to reproduce the build and known limitations.
+  - [x] Run `npm run generate`, inspect generated changes, run `npm run check`, `git diff --check` and the offline smoke test from 14.3. Record commands, counts and any platform limitations.
+  - [x] Refresh the README entry point, concise release notes, handoff and outstanding risks. Include the tested revision, how to reproduce the build and known limitations.
   - [ ] Verify the tested candidate revision on the remote after pushing. Close this step in a documentation commit with its hash. Distinguish a tested branch from a published release. Leave merging, tagging or public deployment to the user’s release instructions.
 
 Proof pending

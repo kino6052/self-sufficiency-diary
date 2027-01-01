@@ -4,11 +4,15 @@ Use modern tools and knowledge to make a homestead manageable.
 
 **Play** — Open `dist/index.html` after running `npm ci` and `npm run build` with Node.js 24. The file itself is the offline game. No server required.
 
+**Release candidate** — The tested game revision is `e8f1cf3` on branch `handoff/current-progress` (Node v24.22.3); documentation follows it. This is a tested branch, not a published release: nothing is tagged, merged or deployed. A clean `npm ci && npm run build:game` produces the standalone file. `npm run check` passes 316 game and 199 sandbox tests, and `npm run calibrate` reproduces the recorded comparisons. See the [release notes](game/RELEASE-NOTES.md) for values, known limitations and deferred scope.
+
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
-**Continue development** — Read the [handoff](HANDOFF.md), then run `npm run --silent plan` to see the next unfinished task in the [living checklist](game/PLAN.md).
+**Continue development** — Read the [handoff](HANDOFF.md). The checklist through 14.3 is complete, and 14.4 is the release decision at this candidate; add a new numbered slice to the [living checklist](game/PLAN.md) before changing deferred scope.
 
-**Planned** — [Healthcare costs, mental health, stress-related drinking and smoking, accidents and fires](game/PLAN.md#planned-healthcare-costs-and-household-emergencies) are still missing from household budgets and risk estimates.
+**Known limits** — Compact plans reach 76–77% home food against the 80% goal; the two-person compact plan peaks at 35.1 h/week against 20 h; backup heat lacks a usage price; no local Lublin measurement validates the coefficients; a decade-long save takes about 13.5 s to restore here. See [limits and unattainable targets](game/SIMULATION.md#limits-and-unattainable-targets) and the [release notes](game/RELEASE-NOTES.md).
+
+**Deferred** — [Healthcare costs, mental health, stress-related drinking and smoking, accidents and fires](game/PLAN.md#planned-healthcare-costs-and-household-emergencies) remain outside household budgets and risk estimates. The sensor and solar-drying experiments remain optional, and city life and land acquisition are a separate first-stage simulation.
 
 ## Find a simulation rule
 
