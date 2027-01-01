@@ -257,6 +257,10 @@ The household routine includes 40 configurable minutes for cooking, dishes and t
 
 Each 15 minutes of physical work adds 0.1 stress. Each outing adds 0.2. Consecutive jobs in the yard share one outing. A wrong answer, seeder jam, failed field remedy or lost tray adds 0.8 once the outcome is known. A break halves the day’s effort contribution. At least half of that day’s original effort carries into the next morning, except on a quiet day off. Time away also allows recovery. These values are adjustable game assumptions.
 
+Fitness and tolerance change overnight on separate 0–100 scales. Fitness starts at 40 and tolerance at zero by default. An active day closes 1/56 of the gap to the fitness target and 1/28 of the gap to the tolerance target. The target follows average activity over the past seven days. A day qualifies for gains at 45 minutes and contributes at most 90 minutes. Half the routine housework counts, capped at 30% of the full target. Travel time does not count toward fitness. Higher fitness raises the tolerance target. Active days maintain existing gains even if the target is lower. Exhaustion or poor health pauses gains.
+
+A week of light days preserves conditioning. Longer inactivity gradually reduces it, including days away. Evening leisure after physical work still aids recovery. Full tolerance reduces stress from physical work and trips by 35%. Mistakes and unmet needs keep their full impact. These rates model gameplay and can be changed in the household settings. The reader also budgets for fuel on short winter days when the supply is down to five similar nights.
+
 The live reading includes today’s work. The chart records stress after the evening’s recovery and discoveries. Three other sources of pressure enter the evening calculation.
 
 - Immediate worries include a stopped pump, shortages, unpaid bills, a promise due today or unexplained wilting. Each adds two points of pressure.

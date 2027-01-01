@@ -136,6 +136,8 @@ export function mount({
       ids.unshift('book:upgrade')
     if (!practice && slot().config.effortStress === undefined && !s.cfg.effortStress)
       ids.unshift('book:effort')
+    if (!practice && slot().config.adaptiveStress === undefined && !s.cfg.adaptiveStress)
+      ids.unshift('book:adapt')
     if (recheck) ids.push(recheck)
     const day = s.day
     s = ids.reduce(step, s)

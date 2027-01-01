@@ -1,4 +1,5 @@
 import { trends } from './trends.ts'
+import { defaults } from '../needs/config.ts'
 import { drinkNeed, potable, utilityNeed, waterShort, wellOpen } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
@@ -64,6 +65,11 @@ function perform(s: State, a: Action) {
 }
 function apply(s: State, id: string) {
   if (id.startsWith('away:')) return trip(s, id)
+  if (id === 'book:adapt' && s.mode === 'home') {
+    s.cfg.adaptiveStress = true
+    s.cfg.fuelReserveDays = defaults.fuelReserveDays
+    return
+  }
   if (id === 'book:effort' && s.mode === 'home') {
     s.cfg.effortStress = true
     return

@@ -1,4 +1,4 @@
-import { effort, effortDay } from './effort.ts'
+import { adapt, effort, effortDay } from './effort.ts'
 import { waterShort } from './reserves.ts'
 import { dripDue } from './gardenTech.ts'
 import { rules } from '../needs/generated.ts'
@@ -208,6 +208,12 @@ export function closeMind(s: State, night: ReturnType<typeof evening>) {
   }
   if (tomorrow >= 3) m.highDays++
   if (quiet) m.quietDays++
+  const before = m.tolerance
+  adapt(s, night.away)
+  if (!m.news && before < 25 && m.tolerance >= 25)
+    m.news = 'The same chores take just as long, but they feel easier now.'
+  if (!m.news && before >= 25 && m.tolerance < 25)
+    m.news = 'After that long break I’ll ease back into the heavier jobs.'
   Object.assign(m, effortDay())
   m.stress = tomorrow
   m.streak = quiet ? 0 : m.streak + 1
@@ -219,6 +225,19 @@ export function mindLines(s: State) {
   const v = outlook(s)
   const { routine, load, now } = effort(s)
   const lines = ['Stress ' + now + '/5 · ' + v.tomorrow + '/5 tomorrow if I stop here']
+  if (s.cfg.adaptiveStress && s.cfg.effortStress) {
+    const fading = m.lightDays > s.cfg.restGraceDays && m.tolerance > 0
+    const saving = Math.round(100 * rules.toleratedShare(m.tolerance))
+    lines.push(
+      'Fitness ' +
+        Math.round(m.fitness) +
+        '/100 · stress tolerance ' +
+        Math.round(m.tolerance) +
+        '/100' +
+        (saving ? ' · ' + saving + '% less strain from chores and trips' : ''),
+    )
+    if (fading) lines.push(m.lightDays + ' light days in a row. I’m losing some conditioning.')
+  }
   if (load) {
     const jobs = [
       routine ? 'Cooking, dishes and tidying · ' + routine + ' min' : '',

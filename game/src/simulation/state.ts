@@ -200,7 +200,11 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     },
     mind: {
       ...effortDay(),
-      lastChoreNote:-14,
+      activityWeek: [] as number[],
+      fitness: cfg.startingFitness,
+      tolerance: 0,
+      lightDays: 0,
+      lastChoreNote: -14,
       wait: 0,
       stalled: false,
       progress: '',

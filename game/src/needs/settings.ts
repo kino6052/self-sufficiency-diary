@@ -58,6 +58,7 @@ export const settings = {
     heatRepair: [280, 'Heater repair · zł', 0, 100000],
     heatWh: [1500, 'Backup heat · Wh per bundle', 1, 100000],
     fuel: [50, 'Fuel bundles', 0, 100000],
+    fuelReserveDays: [5, 'Save for fuel below this many similar nights (0 off)', 0, 60],
     fuelPrice: [35, 'Ten bundles · zł', 0, 100000],
   },
   sanitation: {
@@ -204,6 +205,12 @@ export const settings = {
   rest: {
     restFirst: [true, 'Protect evenings before expanding'],
     waitDays: [14, 'Days before waiting for a first crop weighs on me (0 off)', 0, 120],
+    adaptiveStress: [true, 'Adapt to regular physical work'],
+    startingFitness: [40, 'Starting fitness · /100', 0, 100],
+    activeMinutes: [90, 'Daily activity for full adaptation · min', 1, 720],
+    restGraceDays: [7, 'Light days before conditioning fades', 0, 90],
+    toleranceDays: [28, 'Stress tolerance adjustment · days', 2, 365],
+    fitnessDays: [56, 'Fitness adjustment · days', 2, 365],
     effortStress: [true, 'Stress from chores, trips and mistakes'],
     houseworkMin: [40, 'Cooking, dishes and tidying · min outside free time', 0, 720],
     mentalLoad: [true, 'Track mental load'],

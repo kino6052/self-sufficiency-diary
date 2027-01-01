@@ -143,10 +143,12 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       attempt('fuel', 'I bought a few nights of warmth while I still had daylight.')
   }
   if (s.fuel < w.heat) doFirst(['wood', 'fuel'], 'I counted the fuel before dark.')
+  const winterReserve =
+    w.heat && c.shop && c.fuelReserveDays && s.fuel <= w.heat * c.fuelReserveDays ? c.fuelPrice : 0
   // Protect a paid shift before fieldwork when a short day could strand us without grocery money.
   if (
     c.autoProjects &&
-    s.cash < cashReserve(s) &&
+    s.cash < cashReserve(s) + winterReserve &&
     c.pay &&
     stock(s) >= 2 * c.people &&
     !waterShort(s) &&

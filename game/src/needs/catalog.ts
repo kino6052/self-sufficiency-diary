@@ -159,11 +159,19 @@ export const needs = {
     title: 'Rest and attention',
     goal: 'Leave room to recover and switch off.',
     pressure: 'Chores, trips, mistakes and unresolved tasks build stress. Fatigue costs minutes.',
-    response: 'Plan one task, simplify routines and take time off.',
+    response:
+      'Build tolerance through steady activity. Leave time to recover and simplify routines.',
     dependsOn: ['food', 'warmth', 'water'],
     sources: ['mind', 'effort', 'condition', 'book'],
     test: 'mind',
     rules: {
+      // Both traits approach their targets gradually. An active day can maintain
+      // a higher level, even when today's activity falls short of the usual pace.
+      conditioning: (current: number, target: number, days: number, decay: boolean) => {
+        const next = current + (decay ? -current : Math.max(0, target - current)) / days
+        return decay && next < 0.5 ? 0 : next
+      },
+      toleratedShare: (tolerance: number) => (0.35 * tolerance) / 100,
       effortLoad: (minutes: number, outings: number, mistakes: number) =>
         minutes / 150 + outings * 0.2 + mistakes * 0.8,
       residualStress: (afterRest: number, load: number) =>

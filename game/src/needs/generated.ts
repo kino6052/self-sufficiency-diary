@@ -46,6 +46,8 @@ export const rules = {
   dripSavesTime: needs.garden.rules.dripSavesTime,
   bedLimit: needs.garden.rules.bedLimit,
   paysBack: needs.autonomy.rules.paysBack,
+  conditioning: needs.rest.rules.conditioning,
+  toleratedShare: needs.rest.rules.toleratedShare,
   effortLoad: needs.rest.rules.effortLoad,
   residualStress: needs.rest.rules.residualStress,
   lostMinutes: needs.rest.rules.lostMinutes,
