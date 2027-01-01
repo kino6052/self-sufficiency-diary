@@ -6,7 +6,7 @@ import { outlook } from './mind.ts'
 import { applyReading, readingChoice, knows } from './backyard.ts'
 import { reviewWork } from './practicalSkills.ts'
 import { eveningCourse } from './seminars.ts'
-import { tendKit } from './gardenTech.ts'
+import { dripDue, tendKit } from './gardenTech.ts'
 import { tend } from './fieldwork.ts'
 import { workGarden } from './growingPlan.ts'
 import { mealLine } from './nutrition.ts'
@@ -121,7 +121,10 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     if (bed >= 0) attempt('mulch:' + bed, 'I tried the mulch lesson.')
   }
   const ready = s.beds.findIndex((b) => b.ready)
-  if (s.mode === 'home' && (c.smartGarden || s.tech.rack || (c.ogorod && c.gardenHours > 0)))
+  if (
+    s.mode === 'home' &&
+    (dripDue(s) || c.smartGarden || s.tech.rack || (c.ogorod && c.gardenHours > 0))
+  )
     tendKit(s, attempt)
   if (c.annualGarden) workGarden(s, attempt)
   else if (ready >= 0)

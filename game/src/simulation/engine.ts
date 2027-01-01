@@ -34,6 +34,10 @@ function perform(s: State, a: Action) {
   )
     s.field.today += a.min
   if (['inspect', 'fix', 'maintain'].includes(a.id)) t.pumpMinutes += a.min
+  if (/^tech:(lines|mend|replace|retire|run|flush)$/.test(a.id)) {
+    s.tech.dripMinutes += a.min
+    s.tech.dripSpent += a.cost
+  }
   s.left -= a.min
   s.cash -= a.cost
   t.spent += a.cost

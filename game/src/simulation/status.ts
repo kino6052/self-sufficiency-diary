@@ -253,7 +253,7 @@ export function statusEntry(s: State, topic: string) {
       break
     case 'fieldwork':
       lines.push(...fieldReport(s))
-      if (s.tech.rows || s.tech.rack || s.tech.runs >= 0)
+      if (s.tech.rows || s.tech.rack || s.tech.retired || s.tech.runs >= 0)
         lines.push(...indexLines(s).slice(1, 2), ...kitReport(s))
       break
     case 'growing':

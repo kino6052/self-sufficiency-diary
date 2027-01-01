@@ -1,10 +1,14 @@
 import { waterShort } from './reserves.ts'
+import { dripDue } from './gardenTech.ts'
 import { rules } from '../needs/generated.ts'
 import { ready } from './ogorod.ts'
 import { stock, weather, type State } from './state.ts'
 
 const responsibilities: [string, RegExp][] = [
-  ['water', /^(pump|water|carry|inspect|fix|maintain|part|valve|service|tech:flush)$/],
+  [
+    'water',
+    /^(pump|water|carry|inspect|fix|maintain|part|valve|service|tech:(flush|mend|replace|retire))$/,
+  ],
   ['heating', /^(wood|fuel|seal)$/],
   [
     'beds',
@@ -51,7 +55,7 @@ export function outlook(s: State) {
   )
     open.push('bed care')
   if (s.tech.rack && !s.tech.tended) open.push('the spinach rack')
-  if (s.tech.runs === 0 || s.valve === 0) open.push('irrigation maintenance')
+  if (dripDue(s) || s.tech.runs === 0 || s.valve === 0) open.push('irrigation maintenance')
   const rest = s.today.some((id) => ['film', 'visit', 'read'].includes(id))
   const plan = s.today.includes('think') || !!(s.intent && s.intent.due > s.day)
   // A written plan can put one nonurgent concern aside. Leisure never erases a shortage.

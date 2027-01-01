@@ -127,12 +127,15 @@ export const needs = {
     tier: 'Autonomy',
     title: 'Land and crops',
     goal: 'Grow useful food within land and labour limits.',
-    pressure: 'Weather, soil depletion, competing chores and mistakes cost harvests.',
+    pressure: 'Weather, soil depletion, irrigation failures and mistakes cost harvests.',
     response: 'Use bulk rows for staples, a few beds and a greens rack.',
-    dependsOn: ['water', 'rest', 'learning'],
+    dependsOn: ['water', 'power', 'rest', 'learning'],
     sources: ['field', 'ogorod', 'rowSoil', 'gardenTech', 'orchard'],
     test: 'ogorod',
     rules: {
+      dripDue: (remaining: number, life: number) => remaining <= Math.ceil(life / 10),
+      dripSavesTime: (beds: number, capacity: number, hand: number, pass: number) =>
+        Math.min(beds, capacity) * hand > pass,
       bedLimit: (planned: number, space: number, rows: boolean, people: number) =>
         Math.min(planned, space, rows ? 20 * people : 120),
     },

@@ -33,7 +33,7 @@ Start each increment with a failing scenario. End with a playable offline build 
 
 Stages 1–6 cover the continuous diary, food and nutrition, compact open rows, workload and trips, fruit and soil care. Stage 7 adds seeded severe weather and spreading crop problems. [Compare seasonal risks](SIMULATION.md#seasonal-risks) on the same property.
 
-Next is stage 8, equipment ageing and replacement. Track which tools wear out, what breaks during a busy season and what repair costs in money and time. Later stages cover shared household work, AI and learning, long-term finances and calibration.
+Stage 8 is in progress. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. Next, bring the same service history to other major equipment. Later stages cover shared household work, AI and learning, long-term finances and calibration.
 
 ## Offline learning
 

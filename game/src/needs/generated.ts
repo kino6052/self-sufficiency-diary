@@ -42,6 +42,8 @@ export const rules = {
   truckDue: needs.sanitation.rules.truckDue,
   pestChance: needs.safety.rules.pestChance,
   batteryCapacity: needs.power.rules.batteryCapacity,
+  dripDue: needs.garden.rules.dripDue,
+  dripSavesTime: needs.garden.rules.dripSavesTime,
   bedLimit: needs.garden.rules.bedLimit,
   lostMinutes: needs.rest.rules.lostMinutes,
   nextStress: needs.rest.rules.nextStress,

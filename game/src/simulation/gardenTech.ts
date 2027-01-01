@@ -1,3 +1,4 @@
+import { rules } from '../needs/generated.ts'
 import { utilityNeed } from './reserves.ts'
 import type { State } from './state.ts'
 import { withdraw } from './independence.ts'
@@ -12,12 +13,20 @@ export function gardenKit() {
     sown: 0,
     hoed: 0,
     runs: -1,
+    life: 0,
+    mended: false,
+    retired: false,
+    repairs: 0,
+    replacements: 0,
     rack: false,
     growth: 0,
     feed: 0,
     tended: false,
     meals: [] as number[],
     passes: 0,
+    dripMinutes: 0,
+    dripSpent: 0,
+    handEstimate: 0,
   }
 }
 
@@ -30,14 +39,72 @@ type Add = (
   cost?: number,
   wh?: number,
 ) => void
+function ages(s: State) {
+  return s.cfg.upkeep && s.cfg.dripLife > 0
+}
+function repairMinutes(s: State) {
+  return s.cfg.dripRepairMin + (s.tech.life ? 0 : s.cfg.dripFailureMin)
+}
+export function dripDue(s: State) {
+  const t = s.tech
+  return ages(s) && t.runs >= 0 && (t.mended ? t.life === 0 : rules.dripDue(t.life, s.cfg.dripLife))
+}
+function wearNote(s: State) {
+  const t = s.tech
+  if (!ages(s) || t.runs < 0) return ''
+  if (!t.life)
+    return t.mended
+      ? ' · hose worn out, replace or retire'
+      : ' · connector split, repair or water by hand'
+  return dripDue(s) ? ' · connector wearing, ' + t.life + ' passes left' : ''
+}
+
 export function kitActions(s: State, add: Add) {
   const t = s.tech,
     c = s.cfg,
     shop = !c.shop && 'No shop nearby'
+  const working = !ages(s) || t.life > 0
   const spare = s.water - utilityNeed(s)
   function draw(l: number) {
     withdraw(s, 'water', l)
     s.totals.water += l
+  }
+  if (dripDue(s)) {
+    if (!t.mended)
+      add(
+        'tech:mend',
+        t.life ? 'Change the worn connector' : 'Find the split and splice the line',
+        repairMinutes(s),
+        () => {
+          t.life += c.dripExtension
+          t.mended = true
+          t.repairs++
+          return 'I fitted a connector. About ' + t.life + ' passes left on this hose.'
+        },
+        shop,
+        c.dripRepairCost,
+      )
+    else
+      add(
+        'tech:replace',
+        'Replace worn drip lines',
+        c.dripFitMin,
+        () => {
+          t.life = c.dripLife
+          t.mended = false
+          t.runs = c.dripRuns
+          t.replacements++
+          return 'I replaced the brittle hose and filter.'
+        },
+        shop,
+        c.dripPrice,
+      )
+    add('tech:retire', 'Retire drip lines and hand water', c.dripMin, () => {
+      t.runs = -1
+      t.life = 0
+      t.retired = true
+      return 'I put the lines away. I can water by hand or fit a new set later.'
+    })
   }
   if (t.runs < 0)
     add(
@@ -46,6 +113,9 @@ export function kitActions(s: State, add: Add) {
       c.dripFitMin,
       () => {
         t.runs = c.dripRuns
+        t.life = c.dripLife
+        t.mended = false
+        t.retired = false
         return (
           'I can water up to ' +
           c.dripBeds +
@@ -55,7 +125,7 @@ export function kitActions(s: State, add: Add) {
       shop,
       c.dripPrice,
     )
-  else if (!t.runs)
+  else if (working && !t.runs)
     add(
       'tech:flush',
       'Flush the drip filter',
@@ -67,7 +137,7 @@ export function kitActions(s: State, add: Add) {
       },
       spare < c.flushL && 'Keep water for the house',
     )
-  else {
+  else if (working) {
     const dry = s.beds.filter((b) => b.crop && !b.ready && !b.wet)
     const beds = dry.slice(0, Math.min(c.dripBeds, Math.max(0, Math.floor(spare / c.bedWater))))
     const litres = beds.length * c.bedWater
@@ -81,13 +151,20 @@ export function kitActions(s: State, add: Add) {
           s.totals.irrigated += litres
           for (const bed of beds) bed.wet += 3
           t.passes++
+          t.handEstimate += beds.length * c.handWaterMin
           t.runs--
+          if (ages(s)) t.life--
           return (
             litres +
             ' L through the lines to ' +
             beds.length +
             ' beds. ' +
-            (t.runs ? t.runs + ' passes until flushing.' : 'Time to flush the filter.')
+            (ages(s) && !t.life
+              ? ''
+              : t.runs
+                ? t.runs + ' passes until flushing.'
+                : 'Time to flush the filter.') +
+            wearNote(s)
           )
         },
         !beds.length && 'Keep water for the house',
@@ -144,12 +221,32 @@ export function closeKit(s: State, served: number) {
 export function tendKit(s: State, attempt: (id: string, reason?: string) => boolean) {
   const c = s.cfg,
     t = s.tech
+  const useful = rules.dripSavesTime(
+    c.annualGarden ? c.plotLimit : s.beds.length,
+    c.dripBeds,
+    c.handWaterMin,
+    c.dripMin,
+  )
+  if (dripDue(s) && s.beds.some((b) => b.crop && !b.ready)) {
+    if (!useful) attempt('tech:retire', 'Hand watering takes no longer here.')
+    else if (t.mended && t.dripMinutes >= t.handEstimate)
+      attempt('tech:retire', 'After a full hose life, upkeep took all the time I saved.')
+    else if (
+      s.cash >= cashReserve(s) + (t.mended ? c.dripPrice : c.dripRepairCost) &&
+      s.left >= 60 + (t.mended ? c.dripFitMin : repairMinutes(s))
+    )
+      attempt(
+        t.mended ? 'tech:replace' : 'tech:mend',
+        t.life ? 'I spotted wear before the next pass.' : 'The lines stopped working.',
+      )
+  }
   if (c.smartGarden || (c.ogorod && c.gardenHours > 0)) {
-    const price = t.runs < 0 ? c.dripPrice : !t.rack ? c.rackPrice : 0
+    const buyLines = t.runs < 0 && !t.retired && (!ages(s) || useful)
+    const price = buyLines ? c.dripPrice : c.smartGarden && !t.rack ? c.rackPrice : 0
     if (price && c.shop && !c.annualGarden && s.cash < cashReserve(s) + price)
       attempt('work', 'I set money aside for garden tools.')
     if (s.cash >= cashReserve(s) + price) {
-      if (t.runs < 0) attempt('tech:lines', 'I wanted to save time on watering.')
+      if (buyLines) attempt('tech:lines', 'I wanted to save time on watering.')
       else if (c.smartGarden && !t.rack)
         attempt('tech:rack', 'I wanted fresh leaves through winter.')
     }
@@ -183,7 +280,29 @@ export function kitReport(s: State, foodOnly = false) {
           'Drip lines · ' +
             t.passes +
             ' passes since arrival · ' +
-            (t.runs ? t.runs + ' left before flushing' : 'flush needed'),
+            (ages(s) && !t.life
+              ? 'stopped'
+              : t.runs
+                ? t.runs + ' left before flushing'
+                : 'flush needed') +
+            wearNote(s),
+          ...(ages(s)
+            ? [
+                `Hose passes left · ${t.life} · repairs ${t.repairs} · replacements ${t.replacements}`,
+              ]
+            : []),
+        ]
+      : []),
+    ...(!foodOnly && t.retired ? ['Drip lines retired · hand watering'] : []),
+    ...(!foodOnly && ages(s) && (t.runs >= 0 || t.retired)
+      ? [
+          'Drip since arrival · ' +
+            t.dripSpent +
+            ' zł · ' +
+            t.dripMinutes +
+            ' min including setup and service · about ' +
+            t.handEstimate +
+            ' min by hand',
         ]
       : []),
     ...(t.rack

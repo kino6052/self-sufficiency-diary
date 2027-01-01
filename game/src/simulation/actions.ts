@@ -1,4 +1,4 @@
-import { wellOpen, waterDays } from './reserves.ts'
+import { utilityNeed, wellOpen, waterDays } from './reserves.ts'
 import { utilityActions, pumpPlan, drawWell, wellLine } from './household.ts'
 import { warning } from './severe.ts'
 import { fruitActions } from './orchard.ts'
@@ -577,7 +577,7 @@ export function choices(s: State) {
     add(
       'irrigate',
       'Water the driest bed · ' + (s.beds.indexOf(dry) + 1),
-      20,
+      c.handWaterMin,
       () => {
         withdraw(s, 'water', c.bedWater)
         t.water += c.bedWater
@@ -585,7 +585,9 @@ export function choices(s: State) {
         dry.wet += 3
         return c.bedWater + ' L went to the ' + dry.crop + '. ' + s.water + ' L left for the house.'
       },
-      s.water < c.bedWater && 'Need ' + c.bedWater + ' L',
+      s.water < c.bedWater
+        ? 'Need ' + c.bedWater + ' L'
+        : c.upkeep && s.water < utilityNeed(s) + c.bedWater && 'Keep water for the house',
       0,
       0,
       s.beds.indexOf(dry),
