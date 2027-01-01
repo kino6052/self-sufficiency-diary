@@ -8,7 +8,7 @@ Keep the practice sandboxes in a separate build with separate saves. The game is
 
 **Resume** · From the repository root run `npm run --silent plan`. The [handoff](../HANDOFF.md) explains the test and update process. Use `npm run --silent plan -- --list` for a compact progress report.
 
-**Reading the plan** · Stages 1–13 already work; stage 14 is the final release verification. The checklist tracks outstanding work and verification from the handoff onward. An empty box means evidence is still needed. Stage 08 continues the existing roadmap. Stages 09–14 are a proposed route to a release candidate. The user can reprioritize them.
+**Reading the plan** · Stages 1–14 are complete at the verified candidate `b35c564`. The checklist tracks outstanding work and verification from the handoff onward and is now closed. An empty box would mean evidence is still needed. Stage 08 continued the existing roadmap. Stages 09–14 were the proposed route to this release candidate.
 
 | Stage | Player question | Exit evidence |
 |---|---|---|
@@ -84,7 +84,7 @@ Stages 1–6 cover the continuous diary, food and nutrition, compact open rows, 
 
 Stage 8 is complete. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. The [equipment checklist](plan/08-equipment.md) records heater costs, preventive service, battery wear and replacement, and a repair summary that names the most urgent job, its next action and the cost of waiting. Later stages cover shared household work, AI and learning, long-term finances and calibration.
 
-Stage 13 is complete. The world report distinguishes checked soil and access between seeded properties. The [household calibration](SIMULATION.md#household-calibration) records current setup-panel defaults, the ten-year run and the unresolved limits; [evidence provenance](SIMULATION.md#evidence-provenance) labels the practical coefficients and their units.
+Stages 13 and 14 are complete. The world report distinguishes checked soil and access between seeded properties. The [household calibration](SIMULATION.md#household-calibration) records current setup-panel defaults, the ten-year run and the unresolved limits; [evidence provenance](SIMULATION.md#evidence-provenance) labels the practical coefficients and their units. Stage 14 verified the offline package, recorded normal and difficult runs, refreshed the release documents and left the candidate on the tested branch; see [release notes](RELEASE-NOTES.md) and [stage 14](plan/14-release.md).
 
 ## Offline learning
 

@@ -2,11 +2,11 @@
 
 ## Release candidate · `handoff/current-progress`
 
-**Status.** This is a tested branch, not a published release. Nothing is merged to `main`, tagged or deployed. The game source was tested at revision `e8f1cf3` with Node `v24.22.3`; the final documentation and checklist close follow it.
+**Status.** This is a tested branch, not a published release. Nothing is merged to `main`, tagged or deployed. The game source was tested at revision `e8f1cf3` with Node `v24.22.3`; the verified candidate commit is `b35c564`, and the final documentation and checklist close follow it.
 
 **Reproduce.** From a clean checkout run `npm ci`, then `npm run build:game`, and open `dist/index.html` offline in a browser. No server is needed. Use `npm run check` for both projects and `npm run calibrate` for the comparisons in [SIMULATION.md](SIMULATION.md#household-calibration).
 
-**Checks run.** The full check passes 316 game tests and 199 sandbox tests. A fresh `npm ci` export built a standalone `index.html` (1,403,801 bytes); a copied single file in an empty directory played, exported Markdown and playable JSON, reloaded, and imported the JSON into an empty profile with 0 page errors and 0 network requests. The build reproduces the repository build byte for byte (`f7e3549…68fc`).
+**Checks run.** The full check passed 316 game tests and 199 sandbox tests at the verified candidate. A fresh `npm ci` export built a standalone `index.html` (1,403,801 bytes); a copied single file in an empty directory played, exported Markdown and playable JSON, reloaded, and imported the JSON into an empty profile with 0 page errors and 0 network requests. The build reproduces the repository build byte for byte (`f7e3549…68fc`).
 
 ## What this candidate is
 

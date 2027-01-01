@@ -4,13 +4,13 @@ Continue from the **tip** of [handoff/current-progress](https://github.com/kino6
 
 ## Release candidate
 
-The game source tested for release is revision `e8f1cf3` (Node `v24.22.3`). This branch is a tested candidate, not a published release: nothing is merged to `main`, tagged or deployed. The checklist through 14.3 is complete; 14.4 is the final release decision and is closed in the documentation commit that follows the verified candidate. See the [release notes](game/RELEASE-NOTES.md) for tested runs, limitations and deferred scope, and [simulation limits](game/SIMULATION.md#limits-and-unattainable-targets) for the model evidence.
+The verified candidate commit is `b35c564` (game source `e8f1cf3`, Node `v24.22.3`). This branch is a tested candidate, not a published release: nothing is merged to `main`, tagged or deployed. All slices 08.1–14.4 are complete; this closing documentation commit follows the verified candidate. See the [release notes](game/RELEASE-NOTES.md) for tested runs, limitations and deferred scope, and [simulation limits](game/SIMULATION.md#limits-and-unattainable-targets) for the model evidence.
 
-The full check passes 316 game tests and 199 sandbox tests. A clean `npm ci && npm run build:game` reproduces the standalone `dist/index.html`; the offline package was tested from a single copied file with network disabled, export, reload and import.
+The full check at the verified candidate passed 316 game tests and 199 sandbox tests. A clean `npm ci && npm run build:game` reproduces the standalone `dist/index.html`; the offline package was tested from a single copied file with network disabled, export, reload and import.
 
 ## Give the next AI this instruction
 
-> Read AGENTS.md and HANDOFF.md. Run `npm run --silent plan -- --list`. The 08–13 candidate and 14.1–14.3 are complete; if the user names new work, add a numbered slice to the checklist before implementing it. Keep the game playable and the evidence current. Follow the user’s current scope if they name a different task.
+> Read AGENTS.md and HANDOFF.md. Run `npm run --silent plan -- --list`. The 08–14 candidate is complete; if the user names new work, add a numbered slice to the checklist before implementing it. Keep the game playable and the evidence current. Follow the user’s current scope if they name a different task.
 
 ## Start small
 
