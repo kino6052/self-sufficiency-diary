@@ -60,7 +60,7 @@ New diaries open in **autopilot**. Pick a reading speed or use **Next page**. Th
 
 ## Manual play
 
-Read the latest diary entries and choose what happens next. **Write a note** adds your own words in sequence. **Choose another task** opens all actions and their costs. Try a soil check, clear one bed, plant and see what happens after rain. **Plan a break or repeat chores** advances time. **Notebook** holds the household balances, field guide, map, reviews, saves and starting settings. Use **Review & export** to take a playable save to another device.
+Read the latest diary entries and choose what happens next. **Write a note** adds your own words in sequence. **Choose another task** opens all actions and their costs. Try a soil check, clear one bed, plant and see what happens after rain. **Plan a break or repeat chores** advances time. **Notebook** holds the household balances, field guide, map, reviews, saves and starting settings. Use **Review & export** to export a readable Markdown diary (with a separate choice about private notes) or a playable save for another device. The readable diary is for keeping and printing; the playable save is the file to reload.
 
 **Plan one thing** lets you check the forecast and leave a specific job for tomorrow. The next entry compares the weather with the prediction. Your job stays on the page until you do it, move it or cross it off. Planning never spends the task’s materials. **Work ahead** pauses for the reminder.
 
