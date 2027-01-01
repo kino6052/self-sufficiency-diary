@@ -1,6 +1,6 @@
 # Aeroaquaponic — start here
 
-Continue from the **tip** of [handoff/current-progress](https://github.com/kino6052/self-sufficiency-diary/tree/handoff/current-progress). The original game snapshot was `662bc9a`. Keep subsequent commits. Leave `main` unchanged.
+Continue from `main`, where the completed game was merged from `handoff/current-progress` at `a2ef390` and published. The original game snapshot was `662bc9a`. Keep subsequent commits. Work on a branch for new changes.
 
 ## Work by reasoning effort
 
@@ -10,11 +10,11 @@ Run `npm run --silent plan -- --effort` to see unfinished assignments in order. 
 
 > Read AGENTS.md and HANDOFF.md. Run `npm run --silent plan -- --effort`. Work through the first batch in order. Use `npm run --silent plan` to read one assignment at a time. Verify each change, update the checklist and record evidence. When the effort changes, report the next ID and effort for handoff. If a prerequisite fails, leave it open with a reproduction and resume instruction.
 
-**Review status** · Stages 15–18 closed on game revision `2c27d1f`. See [verification and trade-offs](game/REVIEW.md). The branch is ready for offline playtesting. Leave merging, tagging and publication to the owner. New work starts with a new slice. Preserve the two historical fixtures and the rules boundary when changing reader decisions.
+**Review status** · Stages 15–18 closed on game revision `2c27d1f`; the published game also includes the beginner garden and procedural photos from `515e1e5`. It is live at [GitHub Pages](https://kino6052.github.io/self-sufficiency-diary/). See [verification and trade-offs](game/REVIEW.md). New work starts with a new slice. Preserve the two historical fixtures and the rules boundary when changing reader decisions.
 
 ## Start small
 
-Use Node 24 and run commands from the repository root. On a fresh machine clone with `git clone --branch handoff/current-progress https://github.com/kino6052/self-sufficiency-diary.git`, enter the checkout and run `npm ci`. In an existing checkout, inspect `git status -sb` and preserve local work.
+Use Node 24 and run commands from the repository root. On a fresh machine clone with `git clone https://github.com/kino6052/self-sufficiency-diary.git`, enter the checkout and run `npm ci`. In an existing checkout, inspect `git status -sb` and preserve local work.
 
 - `npm run --silent plan` prints just the next slice. `npm run --silent plan -- --list` shows progress. `npm run --silent plan -- 15.1` opens a specific slice.
 - [Rollout](game/PLAN.md) explains scope and stage order. [Specification](game/SPEC.md) defines the experience. Search [simulation notes](game/SIMULATION.md) by heading. Read short excerpts only.

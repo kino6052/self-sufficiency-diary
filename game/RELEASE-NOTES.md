@@ -1,8 +1,8 @@
 # Release notes
 
-## Release candidate · `handoff/current-progress`
+## Published game
 
-**Ready for offline playtesting** · Game revision `2c27d1f` completed stages 15–18. The [review](REVIEW.md) includes verification, unresolved risks and reproducible comparisons. The owner controls publication.
+**Live** · [Play on GitHub Pages](https://kino6052.github.io/self-sufficiency-diary/). The repository is public. The game was merged to `main` from `handoff/current-progress` at `a2ef390` and serves the standalone HTML from the `gh-pages` branch. The published build includes the beginner garden and procedural photos from `515e1e5`. The final check passes 339 game tests and 199 sandbox tests. The [review](REVIEW.md) includes verification, unresolved risks and reproducible comparisons.
 
 - Existing diaries continue in a separate slot. Incomplete settings can prompt a replay preview. Keep original JSON backups.
 - Solo trips account for the traveller and reserve water for residents at home. Retiring a bed keeps the property limit.
@@ -11,7 +11,7 @@
 
 ## Historical candidate before stages 15–18
 
-**Status.** This is a tested branch, not a published release. Nothing is merged to `main`, tagged or deployed. The game source was tested at revision `e8f1cf3` with Node `v24.22.3`; the verified candidate commit is `b35c564`, and the final documentation and checklist close follow it.
+**Status at that time.** This was a tested branch, not yet a published release. The game source was tested at revision `e8f1cf3` with Node `v24.22.3`; the verified candidate commit was `b35c564`. It is superseded by the published game above.
 
 **Reproduce.** From a clean checkout run `npm ci`, then `npm run build:game`, and open `dist/index.html` offline in a browser. No server is needed. Use `npm run check` for both projects and `npm run calibrate` for the comparisons in [SIMULATION.md](SIMULATION.md#household-calibration).
 

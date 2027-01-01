@@ -43,7 +43,7 @@ All incurred 2,340 zł fixed bills. The adverse case owed 1,755 zł and missed 9
 
 ## Verification and recommendation
 
-**Recommend the offline game for playtesting.** The household still depends on shopping, paid work and grid power. The 80% food aspiration and a 20-hour week for two remain unproven. The compact and adverse settings show why. Leave merging, tagging and publication to the owner.
+**Recommend the offline game for playtesting.** The household still depends on shopping, paid work and grid power. The 80% food aspiration and a 20-hour week for two remain unproven. The compact and adverse settings show why. The game was merged to `main` and published at [GitHub Pages](https://kino6052.github.io/self-sufficiency-diary/); tagging remains a release decision.
 
 - Compared an archive of `a9317c4` with the recorded `b0546d6` diary. Ten pages incorrectly gave 280 zł and the next study failed. Rules 3 restores 185 zł and accepts the study. The `cfb74db` fixture still gives 280 zł. The first divergence involved counting tray attention and a day-three planning decision. Confirmed both historical formats, a mixed-settings preview and preserved original slots. Compatibility covers tested histories. A hand-edited file that exactly mimics a different generation can still be ambiguous.
 - Rechecked Lublin-18 after three days. With 165 zł, marking rows took 70 minutes and reserved 142 zł. With 900 zł, treatment took priority at 420 zł plus a 211 zł reserve. Direct action and reader callbacks agreed on time, cash, water, totals, practice, plot and stress.

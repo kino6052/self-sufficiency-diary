@@ -2,15 +2,15 @@
 
 Use modern tools and knowledge to make a homestead manageable.
 
-**Play** — Open `dist/index.html` after running `npm ci` and `npm run build` with Node.js 24. The file itself is the offline game. No server required.
+**Play** — [Play online](https://kino6052.github.io/self-sufficiency-diary/), or open `dist/index.html` after running `npm ci` and `npm run build` with Node.js 24. The file itself is the offline game. No server required.
 
-**Offline playtest** — Game revision `2c27d1f` passed a clean build and offline Chromium checks. [Review the results](game/REVIEW.md) for three-year comparisons, recovery paths and limits. Publication remains with the owner.
+**Published** — The game is merged to `main` and live on [GitHub Pages](https://kino6052.github.io/self-sufficiency-diary/). The published build includes the beginner garden and procedural photos from `515e1e5`. [Review the results](game/REVIEW.md) for three-year comparisons, recovery paths and limits.
 
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
 **Continue development** — Read the [handoff](HANDOFF.md) and [living checklist](game/PLAN.md). Stages 15–18 are complete. Run `node scripts/transition.js` to compare the beginner diary and prepared gardens.
 
-**Known limits** — Compact plans reach 76–77% home food against the 80% goal; the two-person compact plan peaks at 35.1 h/week against 20 h; backup heat lacks a usage price; no local Lublin measurement validates the coefficients; a decade-long save takes about 13.5 s to restore here. See [limits and unattainable targets](game/SIMULATION.md#limits-and-unattainable-targets) and the [release notes](game/RELEASE-NOTES.md).
+**Known limits** — Compact plans reach 76–77% home food against the 80% goal; the two-person compact plan peaks at 35.1 h/week against 20 h; backup heat uses an illustrative metered rate, not a measured tariff; no local Lublin measurement validates the coefficients; long histories can take several seconds to restore. See [limits and unattainable targets](game/SIMULATION.md#limits-and-unattainable-targets) and the [release notes](game/RELEASE-NOTES.md).
 
 **Deferred** — [Healthcare costs, mental health, stress-related drinking and smoking, accidents and fires](game/PLAN.md#planned-healthcare-costs-and-household-emergencies) remain outside household budgets and risk estimates. The sensor and solar-drying experiments remain optional, and city life and land acquisition are a separate first-stage simulation.
 
