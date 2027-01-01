@@ -103,6 +103,10 @@ Count backwards from yesterday in seven-day blocks over the last 365 completed d
 
 **What I ate** shows the calculation twice. Only homegrown intake contributes to the index. All sources also includes purchases, opening stock and exchanges. Food lots represent weekly ingredients, and the daily inventory deductions simplify how those ingredients are portioned. The game omits micronutrients, individual requirements, preparation losses and long-term health effects. The health indicator still checks immediate shortages. A full score cannot establish dietary adequacy.
 
+The same entry names the weakest of the four homegrown targets and the meteorological season with the lowest homegrown score. Each figure is shown beside its all-sources value, so purchases, opening stock and exchanges are visible separately instead of raising homegrown credit. Seasonal coverage is recalculated inside each season (December–February, March–May, June–August, September–November); a weekly block cannot lend food across a boundary. A new diary reports a partial year and any days missing from its own counter rather than implying a full year. Vitamins, minerals, fibre and individual requirements remain unmodelled and the report says so.
+
+Evidence: [nutrition tests](tests/nutrition.test.js), [food checklist](plan/12-food.md).
+
 ## Food variety
 
 The diary counts kilograms eaten by crop over the same rolling window as the index. It groups completed days into seven-day blocks counting back from yesterday. A week qualifies if the household ate at least three different crops. Any older partial week contributes only to the weight totals. This measure says nothing about nutritional adequacy and awards no index points.

@@ -7,13 +7,13 @@
 **Start** · `simulation/nutrition.ts`, `independence.ts`, `provisions.ts`, `pantry.ts` and `foodYear.ts`. Run `nutrition`, `diversity`, `preserves` and `firstHarvest` tests.
 
 - Reconcile eaten food
-  - [ ] Follow one batch from seed through harvest, spoilage, storage and meals. Check kg, calories, protein, fat and vegetables against the existing weekly calculation and number of residents.
-  - [ ] Check opening food, traded food, produce held for seed and an early microgreen cut. Stored inventory earns credit only when eaten. Preserve the current garnish assumption unless a supported portion model is added.
+  - [x] Follow one batch from seed through harvest, spoilage, storage and meals. Check kg, calories, protein, fat and vegetables against the existing weekly calculation and number of residents.
+  - [x] Check opening food, traded food, produce held for seed and an early microgreen cut. Stored inventory earns credit only when eaten. Preserve the current garnish assumption unless a supported portion model is added.
 - Report only what is known
-  - [ ] Show the weakest tracked target and the greatest seasonal gap. Distinguish enough overall food from enough homegrown food. Handle missing weeks and a partial year.
-  - [ ] Verify a potato-heavy diet cannot mask the gap. Label unmodelled dietary needs. Confirm an old annual entry stays unchanged after the next harvest.
+  - [x] Show the weakest tracked target and the greatest seasonal gap. Distinguish enough overall food from enough homegrown food. Handle missing weeks and a partial year.
+  - [x] Verify a potato-heavy diet cannot mask the gap. Label unmodelled dietary needs. Confirm an old annual entry stays unchanged after the next harvest.
 
-Proof pending
+Proof game/tests/nutrition.test.js · Lublin-18, one resident, potato batch from planting through storage and meals · kg/kcal/protein/fat/vegetables stay tied to residents, seasonal gap names Summer 2026 with fat weakest, purchases shown separately, partial year and missing days explicit, year-one entry text unchanged after harvest · npm run build:game passes; no interactive browser available in this environment
 
 ## 12.2 Compare one more bed with the existing plot
 
