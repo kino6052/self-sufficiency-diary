@@ -8,10 +8,15 @@ Keep the practice sandboxes in a separate build with separate saves. The game is
 
 - **Dental care** — Occasional checkups and unexpected treatment bills, including travel and time away.
 - **Seasonal illness** — Colds and flu can bring care costs, extra rest and several days of reduced capacity.
+- **Mental health** — Prolonged stress, isolation and poor sleep can leave the resident anxious, irritable or unable to concentrate. Allow time and money for support, care and recovery.
+- **Coping under pressure** — The resident may reach for an occasional beer to unwind. Some evenings may turn into binge drinking. Under sustained stress they may start smoking or return to it. Keep these outcomes possible without making them inevitable.
+- **Feedback and recovery** — Show how spending, lost mornings and unfinished chores can add to stress. Give the resident ways to break the cycle through lighter commitments, rest, social support and professional help.
 - **Mishaps and accidents** — Injuries during chores or repairs can mean treatment, lost income and help with essential work.
 - **Short circuits and fires** — An electrical fault can interrupt power, damage equipment or start a fire. Account for emergency expenses, repairs and temporary loss of shelter.
 
 Track both money and recovery time. Can the household still cover essentials while someone is ill or the house needs repairs?
+
+## Playable increments
 
 | Increment | Playable outcome | Acceptance check |
 |---|---|---|
