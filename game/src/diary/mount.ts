@@ -1154,6 +1154,13 @@ export function mount({
         'Two copies run to 1 March with the same weather, chores, harvesting and paid work when cash runs low. Neither plants new crops. One also tries to seal the house and build a store.',
       )
       button(winter, 'Compare both winters', () => act('winter:compare'), 'No time used')
+      const budget = panel(report, 'Rehearse a purchase')
+      add(
+        budget,
+        'small',
+        'Same household, cash and jobs. Compare buying now, saving, repairing and doing without; the reserve keeps bills, food and known services first.',
+      )
+      button(budget, 'Compare purchase choices', () => act('money:compare'), 'No time used')
     }
     const all = panel(choices, 'Choose another task')
     for (const group of new Set(options.map((a) => a.group))) {

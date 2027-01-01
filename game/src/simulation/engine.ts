@@ -24,6 +24,7 @@ import { choices, type Action } from './actions.ts'
 import { close } from './day.ts'
 import { note, stock, weather, type State } from './state.ts'
 import { spend, earn } from './money.ts'
+import { purchaseTrial } from './moneyPlan.ts'
 
 export const actions = (s: State) => choices(s).map(({ work, ...view }) => view)
 function perform(s: State, a: Action) {
@@ -153,6 +154,7 @@ function apply(s: State, id: string) {
   if (id.startsWith('supply:')) return supplyTrial(s, id, apply)
   if (id.startsWith('maintenance:')) return pumpTrial(s, id, apply)
   if (id.startsWith('winter:')) return winter(s, id, apply)
+  if (id.startsWith('money:')) return purchaseTrial(s, id)
   if (id.startsWith('debug:')) return debugChange(s, id)
   if (id.startsWith('status:')) {
     note(s, statusEntry(s, id.slice(7)), {

@@ -28,6 +28,12 @@ Orders, postage and travel meals are ordinary purchases in the same ledger, wher
 
 The month-end entry in the diary names the largest change from the previous month, its size and one concrete reason (for example paid jobs or the monthly bill). Its expandable daily record carries the two reconciliations, the cost split, the project memo and the help and exchange figures. The statement is stored with the month, not rebuilt from current prices, so it survives later months, a reloaded diary and a bill read in the middle of a reader page; closing a day manually produces the same entry.
 
+## Household reserve and purchase choices
+
+The reserve keeps cash for the next bill, a week of food, a winter fuel top-up and service intervals already observed: pump or valve spare, heater service, filter cartridge and retest, truck or container service. Overlapping parts are one obligation. The planned project subtotal is cash, not a reserve part, so the report does not count it twice. Unknown lives and the unmodelled roof, tools, health, accidents and fire risks are named rather than given a made-up date. The report shows each unavoidable amount and how many paid jobs it takes at the configured wage; zero wage, no cell coverage, no signal and no shop produce a finite explanation, not a promise to earn.
+
+A purchase comparison uses the same seed, household and prices. It compares buying now, saving, repairing and doing without. A composting toilet is compared with keeping the sealed tank: regular pump-outs and container service may save so little that the toilet does not pay back in the configured months, in which case the reader keeps the tank and postpones. The comparison entry uses no time and changes no cash; it reports which choice the household would make and why.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.

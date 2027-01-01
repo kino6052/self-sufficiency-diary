@@ -23,6 +23,7 @@ import { serviceDue } from './maintenance.ts'
 import { choices, type Action } from './actions.ts'
 import { date, stock, weather, type State } from './state.ts'
 import { moneyLines } from './money.ts'
+import { planLines } from './moneyPlan.ts'
 
 function maintenanceUrgent(s: State) {
   const c = s.cfg,
@@ -478,7 +479,7 @@ export function statusEntry(s: State, topic: string) {
       break
     }
     case 'money':
-      lines.push(...moneyLines(s))
+      lines.push(...moneyLines(s), ...planLines(s))
       break
     case 'progress':
       if (c.restFirst) {
