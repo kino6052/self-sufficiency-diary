@@ -1208,6 +1208,7 @@ export function mount({
         'Same seed, weather and starting pantry for one year. One copy keeps the plan, one adds a bed, one shifts a bed’s area into open rows and one tries a simpler mixed basket.',
       )
       button(expansion, 'Compare the plot', () => act('garden:compare'), 'No time used')
+      button(expansion, 'Compare under short days or stress', () => act('garden:time'), 'No time used')
       if (options.some((a) => a.id === 'expand' && !a.block))
         button(expansion, 'Mark out another bed', () => act('expand'), 'Normal action')
       if (options.some((a) => a.id === 'plot:open' && !a.block))

@@ -19,6 +19,8 @@ type Result = {
   bought: number
   spoiled: number
   eaten: number
+  arrears: number
+  mistakes: number
 }
 const round = (n: number) => Math.round(n * 10) / 10
 const signed = (n: number) => (n > 0 ? '+' : '') + round(n)
@@ -34,6 +36,8 @@ const empty = (why = ''): Result => ({
   bought: 0,
   spoiled: 0,
   eaten: 0,
+  arrears: 0,
+  mistakes: 0,
 })
 function canAdd(s: State) {
   if (!s.cfg.ogorod && land(s).remaining < s.cfg.bedM2)
@@ -50,9 +54,12 @@ function canShift(s: State) {
 }
 // Same seed, weather and start for every branch. Each branch uses the ordinary
 // reader actions for one year; the diary itself is never advanced.
-function play(s: State, variant: Variant, apply: Apply): Result {
+type Setup = (s: State) => void
+function play(s: State, variant: Variant, apply: Apply, setup?: Setup): Result {
   const copy = structuredClone(s)
+  copy.garden.plan = ''
   const c = copy.cfg
+  setup?.(copy)
   const why = variant === 'add' ? canAdd(copy) : variant === 'rows' ? canShift(copy) : ''
   if (why) return empty(why)
   // Hold the current plot size unless this branch adds one bed, so the
@@ -95,6 +102,8 @@ function play(s: State, variant: Variant, apply: Apply): Result {
     bought: t.bought - t0.bought,
     spoiled: t.spoiled - t0.spoiled,
     eaten: t.home - t0.home,
+    arrears: copy.arrears,
+    mistakes: copy.mind.mistakes,
   }
 }
 function line(label: string, r: Result) {
@@ -188,8 +197,45 @@ function lesson(s: State, keep: Result, add: Result, rows: Result, simpler: Resu
   return notes.join('\n')
 }
 
+function timeLine(label: string, keep: Result, add: Result) {
+  return (
+    label +
+    ' · another bed vs the plan · ' +
+    signed(add.food - keep.food) +
+    ' food points · ' +
+    signed(add.hours - keep.hours) +
+    ' garden h · ' +
+    (add.quiet === null || keep.quiet === null ? 'quiet off' : signed(add.quiet - keep.quiet) + ' quiet evenings') +
+    ' · ' +
+    round(keep.short) +
+    ' kg short · ' +
+    keep.mistakes +
+    ' mistakes · ' +
+    keep.arrears +
+    ' zł overdue'
+  )
+}
+function timeTrial(s: State, apply: Apply) {
+  const scenarios: [string, Setup][] = [
+    ['Abundant time', (x) => { x.cfg.minutes = Math.max(x.cfg.minutes, 600); x.cfg.restFirst = false }],
+    ['Short days', (x) => { x.cfg.minutes = Math.max(120, Math.round(x.cfg.minutes * 0.35)) }],
+    ['High stress', (x) => { x.mind.stress = 3; x.cfg.mentalLoad = true; x.cfg.restFirst = true }],
+    ['After a long break', (x) => { x.mind.tolerance = 0; x.mind.fitness = 0 }],
+  ]
+  const lines = scenarios.map(([label, setup]) => {
+    const keep = play(s, 'keep', apply, setup)
+    const add = play(s, 'add', apply, setup)
+    return timeLine(label, keep, add)
+  })
+  return [
+    'Time and wellbeing · the same one-bed comparison',
+    ...lines,
+    'Tolerance and conditioning change how heavy the work feels; they never erase hunger, mistakes or overdue bills.',
+  ].join('\n')
+}
 export function gardenTrial(s: State, id: string, apply: Apply) {
   if (s.mode !== 'home') throw Error('Household only')
+  if (id === 'garden:time') return note(s, timeTrial(s, apply), { kind: 'status' })
   if (id !== 'garden:compare') throw Error('Unknown garden plan')
   const keep = play(s, 'keep', apply)
   const add = play(s, 'add', apply)

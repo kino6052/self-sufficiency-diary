@@ -33,7 +33,7 @@ Each stage file holds numbered slices. Each slice has a player outcome, places t
 
 - The healthcare and emergency list below is planning scope. The current release work checks that missing costs are disclosed. If the user brings a risk into scope, give it a numbered slice with an event, observable warning, time and money consequences, recovery, fallback, diary feedback and replay test.
 - The sensor and solar drying experiments at the end remain optional. Advance one when a comparison shows a household decision worth teaching. Keep city life and land acquisition for the separate first-stage simulation.
-- Existing release items 1–16 describe the earlier rollout. Item 16 continues in [12.2](plan/12-food.md#122-compare-one-more-bed-with-the-existing-plot). Use the numbered stage files for the current work order.
+- Existing release items 1–16 describe the earlier rollout. Item 16 continues in [12.2](plan/12-food.md#122-compare-one-more-bed-with-the-existing-plot) and [12.3](plan/12-food.md#123-let-the-reader-stop-expanding). Use the numbered stage files for the current work order.
 
 ## Planned healthcare costs and household emergencies
 
@@ -76,7 +76,7 @@ Start each increment with a failing scenario. End with a playable offline build 
 13. **Playable · nutrition** — Count weekly energy, protein, fat and vegetables from homegrown meals. Compare with all food sources.
 14. **Playable · a year of food** — Estimate the beds needed for a weekly menu. Follow an equipped household through three years of planting, storage and meals.
 15. **Playable · fieldwork and assumptions** — Investigate wilting, test a guess, revisit the outcome and count time lost to wrong decisions. Track weed pressure and fatigue.
-16. **Playable · adapting the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits.
+16. **Playable · adapting the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits, then hold, shrink or expand and recheck next season.
 
 ## Integrated simulation stages
 

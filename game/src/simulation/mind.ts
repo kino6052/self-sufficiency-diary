@@ -110,6 +110,7 @@ export function outlook(s: State) {
     )
   )
     open.push('bed care')
+  if (s.tech.tray) open.push('the windowsill greens')
   if (s.tech.rack && !s.tech.tended) open.push('the spinach rack')
   if (dripDue(s) || s.tech.runs === 0 || s.valve === 0) open.push('irrigation maintenance')
   const elapsed = m.wait + 1 - c.waitDays
@@ -126,6 +127,7 @@ export function outlook(s: State) {
   // No time off from daily checks can keep a small system on my mind, too.
   const watching =
     s.plot.strips.length > 0 ||
+    s.tech.tray ||
     s.tech.rack ||
     s.beds.some((b) => b.crop && !b.ready) ||
     (s.pump === 0 && c.well)

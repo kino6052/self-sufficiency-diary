@@ -24,6 +24,10 @@ export function gardenKit() {
     repairs: 0,
     replacements: 0,
     rack: false,
+    rackDaysRun: 0,
+    rackWhSpent: 0,
+    rackFeedSpent: 0,
+    rackWaterSpent: 0,
     growth: 0,
     feed: 0,
     tended: false,
@@ -234,9 +238,15 @@ export function kitActions(s: State, add: Add) {
       c.rackMin,
       () => {
         draw(c.rackL)
-        if (refill) t.feed = c.rackDays
+        if (refill) {
+          t.feed = c.rackDays
+          t.rackFeedSpent += c.feedPrice
+        }
         t.feed--
         t.tended = true
+        t.rackDaysRun++
+        t.rackWhSpent += c.rackWh
+        t.rackWaterSpent += c.rackL
         t.growth = Math.min(c.rackDays, t.growth + 1)
         return t.growth === c.rackDays
           ? 'I cut a cup of spinach for supper.'
@@ -429,8 +439,18 @@ export function kitReport(s: State, foodOnly = false) {
                   ' Wh per day · ' +
                   t.feed +
                   ' days of seed and feed left.',
+                'Rack since build · ' +
+                  t.rackDaysRun +
+                  ' tendings · ' +
+                  roundWh(t.rackWhSpent) +
+                  ' kWh · ' +
+                  t.rackFeedSpent +
+                  ' zł feed · ' +
+                  t.rackWaterSpent +
+                  ' L water',
               ]),
         ]
       : []),
   ]
 }
+const roundWh = (wh: number) => Math.round(wh / 100) / 10
