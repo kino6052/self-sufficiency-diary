@@ -16,6 +16,8 @@ import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
 import { retention, ground, sample, finishCrop, yieldKg } from './field.ts'
 import { advice } from './adviser.ts'
+import { gardenDecision } from './gardenDecision.ts'
+import { gardenLock, nextSeason } from './returns.ts'
 import { crops, foods } from './crops.ts'
 import { course, record, study, studyChoices, channel } from '../../../shared/learning/desk.ts'
 import { stream } from '../../../shared/world/generate.ts'
@@ -515,6 +517,41 @@ export function choices(s: State) {
   if (c.ogorod && s.mode === 'home') {
     group = 'Open rows'
     plotActions(s, add)
+  }
+  if (s.mode === 'home') {
+    group = 'Garden plan'
+    const decision = gardenDecision(s)
+    const review = nextSeason(s)
+    if (!gardenLock(s))
+      add(
+        'plan:hold',
+        'Hold the garden at ' + s.beds.length + ' beds until ' + date(s, review),
+        0,
+        () => {
+          s.garden = { plan: 'hold', day: s.day, review, reason: decision.reason }
+          return 'I’ll hold the garden at ' + s.beds.length + ' beds until ' + date(s, review) + '. ' + decision.reason
+        },
+      )
+    if (!gardenLock(s) && decision.emptyBed >= 0)
+      add(
+        'plan:shrink',
+        'Retire empty bed ' + (decision.emptyBed + 1),
+        0,
+        () => {
+          s.beds.splice(decision.emptyBed, 1)
+          s.selected = Math.min(s.selected, s.beds.length - 1)
+          s.cfg.plotLimit = Math.max(1, Math.min(s.cfg.plotLimit, s.beds.length))
+          s.garden = { plan: 'shrink', day: s.day, review, reason: decision.reason }
+          return 'I retired bed ' + (decision.emptyBed + 1) + ' and will keep ' + s.beds.length + ' beds until ' + date(s, review) + '. ' + decision.reason
+        },
+      )
+    if (s.garden.plan && s.day >= s.garden.review)
+      add('plan:review', 'Recheck the garden plan', 0, () => {
+        s.garden.plan = ''
+        s.garden.day = s.day
+        const fresh = gardenDecision(s)
+        return 'Garden recheck · ' + fresh.action + ' · ' + fresh.reason + '. Reconsider ' + fresh.reviewDate + '.'
+      })
   }
   group = 'Beds & harvest'
   const plots = [s.beds[s.selected], ...s.beds.filter((_, i) => i !== s.selected)]

@@ -176,6 +176,16 @@ The garden report starts with the limiting factor: land and access after the hou
 
 Evidence: [garden trial tests](tests/gardenTrial.test.js), [food checklist](plan/12-food.md).
 
+### A manageable garden
+
+**Write a status entry → Garden & fields** now reports the garden scale before the marginal comparison. The design aims are 80% homegrown food and 20 beds per person. The report shows the current beds and food coverage, whether the 20-bed aim fits the land or is capped by the configured bed limit, the next limiting factor, one suggested reason to hold, shrink or expand, and the next season’s review date. Land, bed, water, labour, storage and cash limits remain configurable; an aim that cannot fit is named instead of being rounded away.
+
+**Hold the garden** records an explicit plan for the current plot, and **Retire empty bed N** removes one empty bed and lowers the configured bed limit. While a hold or shrink plan is active the reader does not expand; the plan expires at the stated next-season date so the decision is rechecked. Choosing the next action remains with the player. **Compare under short days or stress** runs the same one-bed comparison under abundant time, short days, stress 3 and a long break, with no day advanced. Conditioning changes the perceived load, never hunger, mistakes or overdue bills; a single weekly burst does not train as much as steady activity.
+
+Microgreen trays now count as a daily obligation even when little time remains. Continuous greens wait during food or water shortage, arrears, fatigue or high stress and resume after recovery. The rack report adds cumulative tendings, electricity, feed cost and water alongside its daily use and remaining seed and feed. Shared washing is compared in the two-person run; it adds helper loads without changing the garden aim.
+
+Evidence: [garden decision tests](tests/gardenDecision.test.js), [food checklist](plan/12-food.md).
+
 Drying requires the food store. The game assumes the store includes a dryer. It accepts homegrown carrots, potatoes and sunflower kernels once per lot portion. A batch takes 45 minutes of work, 1,200 Wh and 2 zł per kg, at most once a day. The 450-day shelf life is a game assumption. The simulation tracks fresh-weight equivalents and ignores processing losses. These rules do not establish safe storage times.
 
 The **Full annual plan** in **Garden plans · 2,000 m²** uses village seed Lublin-18. It starts with space for 96 beds, loam, 192 compost batches, a 600 kg pantry, a 600 L tank, a 400 L pump using 800 Wh per run, an empty 24 kWh battery and 12 kWh of solar generation per dry day. The grid is disconnected. The time budget is 600 minutes per day and the dryer takes up to 8 kg per batch. Starting infrastructure has no acquisition cost in this on-land scenario.

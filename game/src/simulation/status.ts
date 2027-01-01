@@ -1,5 +1,6 @@
 import { projectLine } from './projects.ts'
 import { returnNote } from './returns.ts'
+import { gardenDecisionLines } from './gardenDecision.ts'
 import { drinkNeed, potable, utilityNeed, capacity, waterDays } from './reserves.ts'
 import { batteryDecision, heaterDecision, householdLines } from './household.ts'
 import { soilLines } from './rowSoil.ts'
@@ -380,6 +381,7 @@ export function statusEntry(s: State, topic: string) {
       break
     case 'growing':
       lines.push(...gardenReport(s))
+      lines.push(...gardenDecisionLines(s))
       break
     case 'meals': {
       if (c.orchard)

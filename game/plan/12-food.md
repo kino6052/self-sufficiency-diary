@@ -39,10 +39,10 @@ Proof game/tests/gardenTrial.test.js · Lublin-18, one resident, large-garden ru
 **Start** · `simulation/projects.ts`, `independence.ts` → `pauseProjects`, `book.ts`, `effort.ts`, `mind.ts`, `returns.ts`. Use `balance`, `adaptation`, `effort`, `autoProjects` and `returns` tests.
 
 - Protect time and wellbeing
-  - [ ] Compare the same food gain under abundant time, short days, high stress and a long break. Check an isolated burst against steady weekly activity. Never use tolerance to erase hunger, mistakes or overdue bills.
-  - [ ] Count daily checks as obligations even when short. Let microgreens pause during shortages and resume after recovery. Evaluate the optional rack against winter electricity and feed.
+  - [x] Compare the same food gain under abundant time, short days, high stress and a long break. Check an isolated burst against steady weekly activity. Never use tolerance to erase hunger, mistakes or overdue bills.
+  - [x] Count daily checks as obligations even when short. Let microgreens pause during shortages and resume after recovery. Evaluate the optional rack against winter electricity and feed.
 - Verify a real decision
-  - [ ] Compare one and two people with and without shared work. Treat roughly 80% food coverage and 20 beds per person as design aims. Keep configurable limits and report infeasibility.
-  - [ ] Show one reason to hold, shrink or expand and when to reconsider. Recheck next season. Keep the player’s explicit plan and control of the next action.
+  - [x] Compare one and two people with and without shared work. Treat roughly 80% food coverage and 20 beds per person as design aims. Keep configurable limits and report infeasibility.
+  - [x] Show one reason to hold, shrink or expand and when to reconsider. Recheck next season. Keep the player’s explicit plan and control of the next action.
 
-Proof pending
+Proof game/tests/gardenDecision.test.js · Lublin-18, one and two residents · 80% food and 20 beds per person aims fit 2,000 m², a 12-bed limit and a 420 m² plot are reported, one and two residents reach about 80% with 20/40 beds, shared washing appears in the two-person run, the time trial compares one more bed under abundant time, short days, stress and a long break without advancing the diary, microgreens pause through a shortage and resume, the tray stays an obligation when the day is short, the rack records kWh/feed/water, tolerance leaves mistakes and arrears untouched, hold locks expansion until next-season review and an empty bed can be retired; balance, adaptation, effort, autoProjects, returns, mind, gardenTech, growingPlan, ogorod and entries pass; tsc --noEmit and build:game pass

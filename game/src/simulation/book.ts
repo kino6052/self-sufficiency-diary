@@ -1,6 +1,6 @@
 import { advanceProject, projectReserve } from './projects.ts'
 import { trends } from './trends.ts'
-import { returnNote } from './returns.ts'
+import { gardenAim, gardenLock, returnNote } from './returns.ts'
 import { utilityNeed, waterShort } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
@@ -273,6 +273,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   }
   if (
     !overloaded() &&
+    !gardenLock(s) &&
     !c.annualGarden &&
     (!c.restFirst ||
       (!pauseProjects(s) &&
@@ -282,7 +283,8 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     w.month <= 9 &&
     s.totals.harvest > 0 &&
     day % 7 === 0 &&
-    s.beds.length < c.bedCount + 2 * (1 + s.years.length) &&
+    s.beds.length <
+      Math.min(c.bedCount + 2 * (1 + s.years.length), gardenAim.bedsPerPerson * c.people) &&
     s.fatigue < 2
   )
     attempt(

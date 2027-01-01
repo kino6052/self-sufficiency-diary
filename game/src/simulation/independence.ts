@@ -3,6 +3,7 @@ import { nutrition, nutrients, percent, nutritionSummary } from './nutrition.ts'
 import { variety, cashReserve } from './variety.ts'
 import type { Crop } from './crops.ts'
 import type { State } from './state.ts'
+import { gardenAim, gardenLock } from './returns.ts'
 
 type Day = {
   stress: number
@@ -178,8 +179,14 @@ export function improvements(s: State, windowOpen: boolean) {
     )
   if (
     windowOpen &&
+    !gardenLock(s) &&
     s.beds.every((b) => b.crop) &&
-    s.beds.length < Math.min(c.plotLimit, c.bedCount + 2 * (s.years.length + 1)) &&
+    s.beds.length <
+      Math.min(
+        c.plotLimit,
+        c.bedCount + 2 * (s.years.length + 1),
+        gardenAim.bedsPerPerson * c.people,
+      ) &&
     (Object.values(s.seeds).some(Boolean) || (c.shop && s.cash > reserve))
   )
     offer('food', 'expand', 'My beds still cover too few meals. There’s time to plant another.')

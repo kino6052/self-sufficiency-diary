@@ -203,6 +203,12 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
       area: number
       source: 'bed' | 'rows'
     }[],
+    garden: {
+      plan: '' as '' | 'hold' | 'shrink',
+      day: -1,
+      review: -1,
+      reason: '',
+    },
     plot: plotState(),
     fruit: fruitState(),
     beds,

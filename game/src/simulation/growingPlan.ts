@@ -5,6 +5,7 @@ import { kitReport } from './gardenTech.ts'
 import { mealStock, drying, portions, ration } from './provisions.ts'
 import { stock, weather, type State, type Settings } from './state.ts'
 import { cashReserve } from './variety.ts'
+import { gardenLock } from './returns.ts'
 
 export const largeGarden: Settings = {
   restFirst: false,
@@ -48,7 +49,7 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
   const c = s.cfg,
     w = weather(s),
     { rows, total } = growingPlan(s)
-  const limit = Math.min(total, c.plotLimit)
+  const limit = Math.min(total, c.plotLimit, gardenLock(s) ? s.beds.length : total)
   if (c.ogorod) tendRows(s, attempt)
   const growing = s.beds.some((b) => b.crop)
   if (!s.shed) {
