@@ -22,13 +22,13 @@ Proof game/tests/adviser.test.js · Lublin-18, two wells with different hidden s
 **Start** · `simulation/fieldwork.ts`, `practicalSkills.ts`, `seminars.ts`, `backyard.ts` and `diary/mount.ts`. Reuse `fieldwork`, `practicalSkills` and `seminars` tests.
 
 - Follow one hidden assumption
-  - [ ] Use wilting or a failed irrigation pass. Write a counterexample with the same visible symptom and a different cause. Give inspection a real time cost.
-  - [ ] Let the player inspect, act, postpone or ask for advice. Keep the result hidden until observation. Apply lost minutes, resources and mistake stress once.
+  - [x] Use wilting or a failed irrigation pass. Write a counterexample with the same visible symptom and a different cause. Give inspection a real time cost.
+  - [x] Let the player inspect, act, postpone or ask for advice. Keep the result hidden until observation. Apply lost minutes, resources and mistake stress once.
 - Close the loop
-  - [ ] Link the diary outcome to a verified guide page, then a later independent practice attempt. Credit successful application separately from reading, downloading or guessing.
-  - [ ] Test transfer on a fresh seed, a wrong repeated answer and a mastered skill. The reader must be able to defer study for rest and resume it later.
+  - [x] Link the diary outcome to a verified guide page, then a later independent practice attempt. Credit successful application separately from reading, downloading or guessing.
+  - [x] Test transfer on a fresh seed, a wrong repeated answer and a mastered skill. The reader must be able to defer study for rest and resume it later.
 
-Proof pending
+Proof game/tests/fieldwork.test.js · same symptom and different causes with a 5 min inspection; a guess reports next morning and costs water, 15 min and stress once; an evidenced fix with the field reading verifies guide p. 100 and later patches transfer on Lublin-18 and Lublin-21; a wrong repeated answer never verifies; the tired reader defers field:read and takes it later
 
 ## 10.3 Keep a usable offline library through an outage
 
