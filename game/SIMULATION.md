@@ -34,6 +34,12 @@ The reserve keeps cash for the next bill, a week of food, a winter fuel top-up a
 
 A purchase comparison uses the same seed, household and prices. It compares buying now, saving, repairing and doing without. A composting toilet is compared with keeping the sealed tank: regular pump-outs and container service may save so little that the toilet does not pay back in the configured months, in which case the reader keeps the tank and postpones. The comparison entry uses no time and changes no cash; it reports which choice the household would make and why.
 
+## Bad-year rehearsal
+
+The comparison starts from the current diary and runs the same household, seed and weather for the next 365 days. Uninterrupted supplies are the reference. Each stress run adds one existing interruption: a blocked road (deliveries and collections), no cell signal (paid work) or a stopped pump. The runs are clones; reviewing or repeating the comparison adds only a status entry and uses no simulated time, cash or history.
+
+Each run reports its first current unmet need (food, water, heat or an unpaid bill), the first need beyond the uninterrupted baseline, the first reserve shortfall and whether the reserve recovers, and paid jobs gained or lost. A run that is still short at the horizon says so and gives no recovery date. The report names one preventive decision: keep or buy a spare where it is affordable, or hold the known reserve. The annual report and release notes disclose the costs the model does not price: dental care, seasonal illness, mental health, coping, accidents and fires. These scenarios stay visible in the report panel for later work.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.

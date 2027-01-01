@@ -1161,6 +1161,13 @@ export function mount({
         'Same household, cash and jobs. Compare buying now, saving, repairing and doing without; the reserve keeps bills, food and known services first.',
       )
       button(budget, 'Compare purchase choices', () => act('money:compare'), 'No time used')
+      const badYear = panel(report, 'Rehearse a bad year')
+      add(
+        badYear,
+        'small',
+        'Same household and weather. One run has uninterrupted supplies; the others add a blocked road, no signal for paid work, or a stopped pump. The comparison uses no time and keeps the real diary.',
+      )
+      button(badYear, 'Compare a bad year', () => act('resilience:compare'), 'No time used')
     }
     const all = panel(choices, 'Choose another task')
     for (const group of new Set(options.map((a) => a.group))) {

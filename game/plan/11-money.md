@@ -37,10 +37,10 @@ Proof `node --test game/tests/moneyPlan.test.js` and the focused `autoProjects`,
 **Start** · `simulation/winter.ts`, `supplyTrial.ts`, `severe.ts` and `household.ts`. See [planned risks](../PLAN.md#planned-healthcare-costs-and-household-emergencies). Use `winter`, `severe` and `household` tests.
 
 - Use existing risks first
-  - [ ] Compare the same household and weather with uninterrupted supplies versus delayed deliveries, unavailable paid work and a broken pump. Keep comparison runs isolated from the real diary.
-  - [ ] Surface the first unmet need, reserve depleted, time to recovery and extra paid hours. Never invent a date of recovery when the run ends in shortage.
+  - [x] Compare the same household and weather with uninterrupted supplies versus delayed deliveries, unavailable paid work and a broken pump. Keep comparison runs isolated from the real diary.
+  - [x] Surface the first unmet need, reserve depleted, time to recovery and extra paid hours. Never invent a date of recovery when the run ends in shortage.
 - Make the boundary explicit
-  - [ ] Audit the estimate against the planned health and emergency list. Name missing costs in the annual report and release notes. Keep those scenarios visible for later work as requested.
-  - [ ] Verify reviewing or repeating the comparison costs no simulated time, changes no history and teaches one affordable preventive decision. Check an actual outage in the offline diary.
+  - [x] Audit the estimate against the planned health and emergency list. Name missing costs in the annual report and release notes. Keep those scenarios visible for later work as requested.
+  - [x] Verify reviewing or repeating the comparison costs no simulated time, changes no history and teaches one affordable preventive decision. Check an actual outage in the offline diary.
 
-Proof pending
+Proof `node --test game/tests/badYear.test.js` plus focused winter, severe, household and money-plan evidence · the cloned 365-day runs compare uninterrupted supplies with a blocked road, no cell signal and a stopped pump; the entry names first needs, reserve shortfalls, recovery or an unfinished shortage without inventing a date, paid jobs, one affordable spare decision and the missing dental/illness/mental-health/coping/accident/fire costs. Repeating the comparison adds only a status entry; a cell outage blocks paid work while the diary still advances and can be reviewed.
