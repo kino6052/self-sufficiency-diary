@@ -7,13 +7,13 @@
 **Start** · `simulation/day.ts` → monthly bills, `engine.ts` → `perform`, `seasons.ts`, `independence.ts` and `trends.ts`. Check `firstHarvest`, `trends` and `balance` tests.
 
 - Reconcile before adding categories
-  - [ ] Follow a partial first month, February and a month with arrears. Distinguish billed, actually paid and still due. Include orders, travel and purchases made outside ordinary actions.
-  - [ ] Test opening cash + cash income − cash outflows = closing cash. Separately prove opening arrears + new charges − bill payments = closing arrears. Include an unpaid bill later settled.
+  - [x] Follow a partial first month, February and a month with arrears. Distinguish billed, actually paid and still due. Include orders, travel and purchases made outside ordinary actions.
+  - [x] Test opening cash + cash income − cash outflows = closing cash. Separately prove opening arrears + new charges − bill payments = closing arrears. Include an unpaid bill later settled.
 - Explain costs
-  - [ ] Split unavoidable, optional and capital costs without double-counting project subtotals. Exchange and help stay visible without invented cash values. Savings earmarked for projects remain cash.
-  - [ ] Put the biggest change and one reason in the existing month-end entry. Keep details expandable. Check a bill in the middle of a reader page, manual day close and reloaded history.
+  - [x] Split unavoidable, optional and capital costs without double-counting project subtotals. Exchange and help stay visible without invented cash values. Savings earmarked for projects remain cash.
+  - [x] Put the biggest change and one reason in the existing month-end entry. Keep details expandable. Check a bill in the middle of a reader page, manual day close and reloaded history.
 
-Proof pending
+Proof `node --test game/tests/money.test.js` · partial April, leap-safe February, orders/travel/optional purchase, project memo, low-cash arrears then later work, reader page crossing 30 Nov and reloaded save · every statement reconciles cash and arrears, cost split equals outflows, month entry names biggest change and survives page/manual/reload.
 
 ## 11.2 Plan for the next failure
 

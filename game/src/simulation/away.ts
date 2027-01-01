@@ -5,6 +5,7 @@ import { date, note, stock, weather, type State } from './state.ts'
 import { basket } from './variety.ts'
 import { ready } from './ogorod.ts'
 import { choices } from './actions.ts'
+import { spend } from './money.ts'
 
 export const tripLengths = [7, 14]
 function harvest(s: State) {
@@ -114,6 +115,7 @@ export function trip(s: State, id: string) {
     lost = s.plot.lost
   s.cash -= cost
   t.spent += cost
+  spend(s, 'travel', cost, true)
   t.bought += s.cfg.people * days
   let cold = 0
   for (let i = 0; i < days; i++) {
