@@ -1,3 +1,4 @@
+import { returnNote } from './returns.ts'
 import { drinkNeed, potable, utilityNeed, capacity } from './reserves.ts'
 import { householdLines } from './household.ts'
 import { soilLines } from './rowSoil.ts'
@@ -253,7 +254,7 @@ export function statusEntry(s: State, topic: string) {
       break
     case 'fieldwork':
       lines.push(...fieldReport(s))
-      if (s.tech.rows || s.tech.rack || s.tech.retired || s.tech.runs >= 0)
+      if (s.tech.trays || s.tech.rows || s.tech.rack || s.tech.retired || s.tech.runs >= 0)
         lines.push(...indexLines(s).slice(1, 2), ...kitReport(s))
       break
     case 'growing':
@@ -282,6 +283,7 @@ export function statusEntry(s: State, topic: string) {
       break
     }
     case 'balance': {
+      lines.push(returnNote(s.years))
       if (c.ogorod && c.soilCycles) lines.push(soilLines(s)[0])
       if (c.orchard)
         lines.push(

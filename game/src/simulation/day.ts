@@ -1,3 +1,4 @@
+import { gardenYear } from './returns.ts'
 import { utilityNeed, waterShort } from './reserves.ts'
 import { closeHome, drinkToday } from './household.ts'
 import { closeFruit } from './orchard.ts'
@@ -191,7 +192,7 @@ export function close(s: State, away = false) {
   s.scraps += spoiled
   t.spoiled += spoiled
   if (spoiled) note(s, spoiled + ' kg left the pantry as waste.')
-  if (s.day % 365 === 0) s.years.push({ day: s.day, stats: { ...t } })
+  if (s.day % 365 === 0) s.years.push({ day: s.day, stats: { ...t }, ...gardenYear(s) })
   const delivery = deliverSpare(s)
   const next = weather(s)
   const dry = s.beds.find((b) => b.crop && !b.ready && !b.wet)
@@ -237,6 +238,8 @@ export function close(s: State, away = false) {
   note(
     s,
     (warning(next) ? warning(next) + '\n' : '') +
+      (s.tech.trayNews ? s.tech.trayNews + '\n' : '') +
+      (s.mind.progress ? s.mind.progress + '\n' : '') +
       (s.mind.news ? s.mind.news + '\n' : '') +
       (s.field.news ? s.field.news + '\n' : '') +
       (prompt ? prompt + '\n' : '') +

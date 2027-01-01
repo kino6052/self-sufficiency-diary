@@ -6,6 +6,11 @@ import { cashReserve } from './variety.ts'
 
 export function gardenKit() {
   return {
+    tray: 0,
+    trays: 0,
+    cuts: 0,
+    dryDays: 0,
+    trayNews: '',
     rows: false,
     checkedLot: '',
     jam: false,
@@ -68,6 +73,40 @@ export function kitActions(s: State, add: Add) {
   function draw(l: number) {
     withdraw(s, 'water', l)
     s.totals.water += l
+  }
+  if (c.microgreens && !s.today.includes('tech:cut')) {
+    if (!t.tray)
+      add(
+        'tech:tray',
+        'Sow windowsill microgreens · ' + c.trayDays + ' days · 1 L',
+        5,
+        () => {
+          draw(1)
+          t.trays++
+          t.tray = 1
+          t.dryDays = 0
+          return 'I sowed microgreens on the sill. A quick crop while I wait for the beds.'
+        },
+        shop || (spare < 1 && 'Keep water for tonight'),
+        c.trayCost,
+      )
+    else if (!s.today.includes('tech:tray') && !s.today.includes('tech:mist')) {
+      if (t.tray >= c.trayDays)
+        add('tech:cut', 'Cut microgreens for supper', 3, () => {
+          t.tray = 0
+          t.cuts++
+          return (
+            'I cut ' +
+            (t.cuts === 1 ? 'my first' : 'more') +
+            ' microgreens. Just a garnish, but I grew it.'
+          )
+        })
+      else
+        add('tech:mist', 'Check and mist microgreens · day ' + (t.tray + 1), c.trayMin, () => {
+          t.tray++
+          return 'I checked the tray and misted it from the litre I set aside.'
+        })
+    }
   }
   if (dripDue(s)) {
     if (!t.mended)
@@ -212,6 +251,27 @@ export function kitActions(s: State, add: Add) {
 
 export function closeKit(s: State, served: number) {
   const t = s.tech
+  t.trayNews = ''
+  if (s.cfg.microgreens) {
+    if (s.today.includes('tech:tray'))
+      t.trayNews =
+        'I sowed microgreens on the sill. About ' + s.cfg.trayDays + ' days to a first cut.'
+    else if (s.today.includes('tech:cut'))
+      t.trayNews =
+        'I cut ' +
+        (t.cuts === 1 ? 'my first' : 'more') +
+        ' microgreens. Just a garnish, but I grew it.'
+    else if (t.tray) {
+      if (s.today.includes('tech:mist')) {
+        t.dryDays = 0
+        if (t.tray === 3) t.trayNews = 'Tiny green leaves on the sill. The seeds took.'
+        if (t.tray === s.cfg.trayDays) t.trayNews = 'The microgreens are ready to cut tomorrow.'
+      } else if (++t.dryDays >= 2) {
+        t.tray = 0
+        t.trayNews = 'I missed two checks and lost the tray of microgreens.'
+      } else t.trayNews = 'I missed the microgreens today. I need to check the tray tomorrow.'
+    }
+  }
   t.meals.push(Number(served > 0 && t.tended && t.growth === s.cfg.rackDays))
   if (t.meals.length > 365) t.meals.shift()
   if (!t.tended) t.growth = Math.max(0, t.growth - 1)
@@ -221,6 +281,11 @@ export function closeKit(s: State, served: number) {
 export function tendKit(s: State, attempt: (id: string, reason?: string) => boolean) {
   const c = s.cfg,
     t = s.tech
+  if (c.microgreens) {
+    if (t.tray) attempt(t.tray >= c.trayDays ? 'tech:cut' : 'tech:mist')
+    else if (!t.trays && !s.totals.harvest && s.cash >= cashReserve(s) + c.trayCost)
+      attempt('tech:tray')
+  }
   const useful = rules.dripSavesTime(
     c.annualGarden ? c.plotLimit : s.beds.length,
     c.dripBeds,
@@ -264,6 +329,14 @@ export function kitReport(s: State, foodOnly = false) {
   const t = s.tech,
     c = s.cfg
   return [
+    ...(t.trays
+      ? [
+          'Microgreens · ' +
+            (t.tray ? 'day ' + t.tray + '/' + c.trayDays + ' · ' : '') +
+            t.cuts +
+            ' cuts · garnish only',
+        ]
+      : []),
     ...(!foodOnly && t.rows
       ? [
           'Since arrival · ' +

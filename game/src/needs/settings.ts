@@ -124,6 +124,10 @@ export const settings = {
     skipChance: [15, 'Unchecked plate jam · %', 0, 100],
     hoeSetup: [5, 'Set wheel hoe · min per day', 0, 100000],
     hoeMin: [6, 'Wheel hoe and hand finish · min per bed', 1, 100000],
+    microgreens: [false, 'Windowsill microgreens'],
+    trayDays: [10, 'Days of tray care before cutting', 4, 30],
+    trayCost: [5, 'Tray seed and medium · zł', 1, 100],
+    trayMin: [2, 'Daily tray care · min', 1, 30],
     smartGarden: [false, 'Buy drip lines and a spinach rack'],
     dripBeds: [6, 'Drip line capacity · beds', 1, 100000],
     dripLife: [180, 'Drip line life · passes (0 disables wear)', 0, 100000],
@@ -193,6 +197,7 @@ export const settings = {
   },
   rest: {
     restFirst: [true, 'Protect evenings before expanding'],
+    waitDays: [14, 'Days before waiting for a first crop weighs on me (0 off)', 0, 120],
     mentalLoad: [true, 'Track mental load'],
     attentionLimit: [4, 'Responsibilities before overload', 1, 100000],
     quietMin: [60, 'Free time to switch off · min', 1, 100000],

@@ -1,3 +1,4 @@
+import { returnNote } from './returns.ts'
 import { utilityNeed } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
@@ -123,7 +124,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   const ready = s.beds.findIndex((b) => b.ready)
   if (
     s.mode === 'home' &&
-    (dripDue(s) || c.smartGarden || s.tech.rack || (c.ogorod && c.gardenHours > 0))
+    (c.microgreens || dripDue(s) || c.smartGarden || s.tech.rack || (c.ogorod && c.gardenHours > 0))
   )
     tendKit(s, attempt)
   if (c.annualGarden) workGarden(s, attempt)
@@ -363,7 +364,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       : s.day % 365 === 0
         ? yearReview
         : (keyEvent ??
-          (s.day % 7 === 0
+          (!s.mind.progress && s.day % 7 === 0
             ? 'So far · ' +
               s.totals.home +
               ' kg eaten from home, ' +
@@ -374,7 +375,24 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
             : ''))
   note(
     s,
-    [main, outcome, s.day % 365 === 0 && outcome !== yearReview ? yearReview : '']
+    [
+      main,
+      s.tech.trayNews,
+      s.mind.progress,
+      w.bill && c.bill
+        ? 'Monthly bill · ' +
+          c.bill +
+          ' zł. Paid ' +
+          delta('paid') +
+          ' zł · ' +
+          s.arrears +
+          ' zł overdue · ' +
+          s.cash +
+          ' zł left.'
+        : '',
+      outcome,
+      s.day % 365 === 0 && outcome !== yearReview ? yearReview : '',
+    ]
       .filter(Boolean)
       .join('\n'),
     {
@@ -405,6 +423,7 @@ function annualEntry(s: State) {
       amount('meals') +
       ' kg we ate.' +
       comparison,
+    returnNote(s.years),
     other.join(' · '),
     amount('preserved') || amount('fromJars')
       ? amount('preserved') + ' kg put up · ' + amount('fromJars') + ' kg eaten from jars'

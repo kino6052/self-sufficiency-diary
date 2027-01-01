@@ -1,3 +1,4 @@
+import { returnNote } from '../simulation/returns.ts'
 import { potable, utilityNeed, capacity } from '../simulation/reserves.ts'
 import { headings } from '../needs/generated.ts'
 import { wellCases } from '../simulation/household.ts'
@@ -175,7 +176,7 @@ export function mount({
         m === 'home'
           ? 'A daily diary with no end date.'
           : scenarios[m].question + ' Review after ' + scenarios[m].days + ' days.'
-      edits = m === 'home' ? { seasonChance: gardenRisk, upkeep: true } : {}
+      edits = m === 'home' ? { seasonChance: gardenRisk, microgreens: true, upkeep: true } : {}
       form.replaceChildren()
       const base = begin(m, seed.value.trim() || 'Lublin-17', edits)
       const people = panel(form, 'Village names')
@@ -312,6 +313,7 @@ export function mount({
               ? balancedGarden
               : largeGarden),
           ...(pace.selectedIndex < 2 && orchard.checked ? fruitPlan(pace.selectedIndex + 1) : {}),
+          microgreens: true,
           upkeep: source.selectedIndex < wellCases.length,
           wellCase: source.selectedIndex % wellCases.length,
           seasonChance: Number(risks.value),
@@ -854,6 +856,7 @@ export function mount({
       const [score, ...detail] = indexLines(s)
       const progress = panel(info, score)
       progress.className = 'condition'
+      add(progress, 'small', returnNote(s.years))
       for (const line of detail) add(progress, 'small', line)
       const suggestion = improvements(s, w.window).find((item) =>
         actions(s).some(
@@ -1256,7 +1259,7 @@ export function mount({
         fresh(
           practice ? names[1] : 'home',
           practice ? 'Lublin-17' : 'Lublin-18',
-          practice ? {} : { seasonChance: gardenRisk, upkeep: true },
+          practice ? {} : { seasonChance: gardenRisk, microgreens: true, upkeep: true },
         ),
         true,
       )
@@ -1266,7 +1269,7 @@ export function mount({
       fresh(
         practice ? names[1] : 'home',
         practice ? 'Lublin-17' : 'Lublin-18',
-        practice ? {} : { seasonChance: gardenRisk, upkeep: true },
+        practice ? {} : { seasonChance: gardenRisk, microgreens: true, upkeep: true },
       ),
     )
   }

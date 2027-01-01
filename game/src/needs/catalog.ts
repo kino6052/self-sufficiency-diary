@@ -1,7 +1,7 @@
 import type { settings } from './settings.ts'
 
 export const aim =
-  'Meet human needs with less recurring work, stress and dependence. Protect time for living.'
+  'Use self-sufficiency to improve quality of life. Weigh each extra gain against work, stress and time for living.'
 export const priorities = [
   'Survival',
   'Security',
@@ -195,8 +195,12 @@ export const needs = {
     pressure: 'A higher score can consume the time it was meant to free.',
     response: 'Choose what is enough, enjoy free time and reflect in the diary.',
     dependsOn: ['rest', 'community', 'learning'],
-    sources: ['book', 'status', 'engine'],
-    test: 'entries',
-    rules: {},
+    sources: ['returns', 'book', 'status', 'engine'],
+    test: 'returns',
+    rules: {
+      // Compare the marginal hours per food percentage point with last year's average.
+      diminishingReturns: (points: number, hours: number, gain: number, extra: number) =>
+        points > 0 && hours > 0 && gain > 0 && extra > 0 && extra * points > hours * gain + 1e-9,
+    },
   },
 } satisfies Record<Id, Need>

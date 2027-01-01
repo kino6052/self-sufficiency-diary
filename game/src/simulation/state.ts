@@ -15,6 +15,7 @@ import { generate, configure, stream } from '../../../shared/world/generate.ts'
 import { emptyDesk } from '../../../shared/learning/desk.ts'
 import { crops, foods, emptyMeal, type Crop } from './crops.ts'
 
+import type { GardenYear } from './returns.ts'
 export type Mode = string
 export { defaults, labels, limits, type Config } from '../needs/config.ts'
 export type Settings = Partial<Config> & {
@@ -195,6 +196,11 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
       waited: 0,
     },
     mind: {
+      wait: 0,
+      stalled: false,
+      progress: '',
+      sample: '',
+      growth: 0,
       watchDays: 0,
       highDays: 0,
       quietDays: 0,
@@ -250,7 +256,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
       bed?: number
       due: number
     }[],
-    years: [] as { day: number; stats: ReturnType<typeof totals> }[],
+    years: [] as (GardenYear & { day: number; stats: ReturnType<typeof totals> })[],
     answers: [] as string[],
     applied: [] as string[],
     read: [] as string[],

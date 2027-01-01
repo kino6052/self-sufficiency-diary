@@ -14,6 +14,7 @@ const responsibilities: [string, RegExp][] = [
     'beds',
     /^(fruit:|gravity:|plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
   ],
+  ['windowsill', /^tech:(tray|mist|cut)$/],
   ['spinach rack', /^tech:(tend|rack)$/],
   ['pantry', /^(dry|portion|preserve|jars|shop:|basket)/],
   ['building', /^(store:|build|order|collect|borrow|return|frame:|cover:|open:)/],
@@ -21,6 +22,60 @@ const responsibilities: [string, RegExp][] = [
   ['promises', /^(promise|help|trade|repayPart)$/],
   ['planning', /^(advice|forecast|study:|seminar:|try:|answer:)/],
 ]
+// Follow one planting until the first outdoor harvest. A cut buys breathing room.
+function waiting(s: State) {
+  return (
+    s.cfg.waitDays > 0 &&
+    !s.totals.harvest &&
+    !s.today.includes('tech:cut') &&
+    (s.beds.some((b) => b.crop && !b.ready) || s.plot.strips.some((b) => !ready(s, b)))
+  )
+}
+function checkGrowth(s: State, away: boolean) {
+  const m = s.mind
+  m.progress = ''
+  m.wait = waiting(s) ? m.wait + 1 : 0
+  if (!m.wait) {
+    m.sample = ''
+    m.stalled = false
+    return
+  }
+  if (away || m.wait % 7) return
+  const bed = s.beds.find((b) => b.crop && !b.ready)
+  const row = s.plot.strips.find((b) => !ready(s, b))
+  const crop = bed ?? row
+  if (!crop) return
+  const key = bed
+    ? 'bed' + s.beds.indexOf(bed) + '/' + bed.planted
+    : 'row' + row?.start + '/' + row?.day
+  const comparison = m.sample === key ? m.growth : 0
+  const age = s.day - ('planted' in crop ? crop.planted : crop.day)
+  m.stalled = crop.growth <= comparison
+  const sign =
+    crop.growth > comparison
+      ? 'New growth.'
+      : crop.growth < comparison
+        ? 'Some growth lost.'
+        : 'No new growth.'
+  const feeling =
+    m.wait === Math.ceil(s.cfg.waitDays / 7) * 7
+      ? ' Waiting for a first harvest is wearing on me.'
+      : m.stalled
+        ? ' I’m starting to doubt my plan.'
+        : ''
+  m.progress =
+    'I checked the ' +
+    crop.crop +
+    ' · day ' +
+    age +
+    (bed ? ' of about ' + bed.days : '') +
+    '. ' +
+    sign +
+    (bed?.cause ? ' Last check · ' + bed.cause + '.' : '') +
+    feeling
+  m.sample = key
+  m.growth = crop.growth
+}
 // Group related chores into one concern. Only visible conditions enter the diary.
 export function outlook(s: State) {
   const c = s.cfg,
@@ -56,6 +111,9 @@ export function outlook(s: State) {
     open.push('bed care')
   if (s.tech.rack && !s.tech.tended) open.push('the spinach rack')
   if (dripDue(s) || s.tech.runs === 0 || s.valve === 0) open.push('irrigation maintenance')
+  const elapsed = m.wait + 1 - c.waitDays
+  const unsure = waiting(s) && elapsed >= 0 && elapsed % (m.stalled ? 4 : 8) === 0
+  if (unsure) open.push('waiting for the first harvest')
   const rest = s.today.some((id) => ['film', 'visit', 'read'].includes(id))
   const plan = s.today.includes('think') || !!(s.intent && s.intent.due > s.day)
   // A written plan can put one nonurgent concern aside. Leisure never erases a shortage.
@@ -72,11 +130,16 @@ export function outlook(s: State) {
     (s.pump === 0 && c.well)
   const watchDays = watching && !rest ? m.watchDays + 1 : 0
   const alwaysOn = watchDays >= c.strainDays && !plan
-  const burden = urgent.length * 2 + pending + ((crowded && !rest) || alwaysOn ? 2 : 0)
+  // Space out worry so it cannot displace the same weekly lesson every time.
+  const worry = Number(unsure)
+  const burden = worry + urgent.length * 2 + pending + ((crowded && !rest) || alwaysOn ? 2 : 0)
   const quiet =
-    !urgent.length && pending <= 1 && (rest || (!crowded && !alwaysOn && s.left >= c.quietMin))
+    !urgent.length &&
+    pending + worry <= 1 &&
+    (rest || (!crowded && !alwaysOn && s.left >= c.quietMin))
   const pressure = burden >= 4 ? 2 : burden >= 2 ? 1 : 0
-  const recovery = quiet ? (rest ? 2 : 1) : Number(rest)
+  const recovery =
+    (quiet ? (rest ? 2 : 1) : Number(rest)) + Number(s.today.includes('tech:cut') && !urgent.length)
   const strain = !quiet && !rest && m.streak >= c.strainDays - 1 && pressure === 0 ? 1 : 0
   const tomorrow = rules.nextStress(m.stress, pressure, strain, recovery)
   return { urgent, open, domains, watchDays, alwaysOn, quiet, plan, rest, tomorrow }
@@ -86,6 +149,7 @@ export function closeMind(s: State, away = false) {
   const { urgent, open, quiet, tomorrow, watchDays } = away
     ? { urgent: [], open: [], quiet: true, tomorrow: Math.max(0, m.stress - 1), watchDays: 0 }
     : outlook(s)
+  checkGrowth(s, away)
   m.watchDays = watchDays
   m.news = ''
   if (m.stress < 3 && tomorrow >= 3)

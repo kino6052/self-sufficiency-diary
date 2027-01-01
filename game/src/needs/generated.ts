@@ -47,4 +47,5 @@ export const rules = {
   bedLimit: needs.garden.rules.bedLimit,
   lostMinutes: needs.rest.rules.lostMinutes,
   nextStress: needs.rest.rules.nextStress,
+  diminishingReturns: needs.purpose.rules.diminishingReturns,
 }
