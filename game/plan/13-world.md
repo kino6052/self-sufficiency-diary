@@ -38,10 +38,10 @@ Proof - `npm run calibrate` records revision, Node v24.22.3, resolved settings, 
 **Start** · `game/SPEC.md` → Fidelity and evidence, `game/SIMULATION.md`, `needs/settings.ts`, `needs/catalog.ts`, `scripts/tests/needs.test.js`.
 
 - Audit the numbers used for decisions
-  - [ ] Check crop yields and timing, heat demand, water and power, recurring costs, activity thresholds and repair intervals. Label measured, sourced, derived and invented values with units.
-  - [ ] Replace stale sample runs or label their original configuration. Keep settings and rules in TypeScript. Generate bindings, then check the need map and parameter bounds.
+  - [x] Check crop yields and timing, heat demand, water and power, recurring costs, activity thresholds and repair intervals. Label measured, sourced, derived and invented values with units.
+  - [x] Replace stale sample runs or label their original configuration. Keep settings and rules in TypeScript. Generate bindings, then check the need map and parameter bounds.
 - Check what is actually promised
-  - [ ] Verify the in-game explanation of the index, rolling windows, omitted nutrients, time budgets and household costs. Include Eastern Poland assumptions, local uncertainty and unresolved evidence.
-  - [ ] Document cases where the design targets are unattainable. Link the reproducible comparison, never a guaranteed outcome.
+  - [x] Verify the in-game explanation of the index, rolling windows, omitted nutrients, time budgets and household costs. Include Eastern Poland assumptions, local uncertainty and unresolved evidence.
+  - [x] Document cases where the design targets are unattainable. Link the reproducible comparison, never a guaranteed outcome.
 
-Proof pending
+Proof - `SIMULATION.md` now labels invented, derived and sourced practical coefficients with units (crop yields and timing, heat demand, water, power, costs, activity thresholds, repair intervals and nutrition), notes that no local Lublin value is measured, and marks earlier sample runs as the older compact configuration. The in-game **What this model assumes** panel explains the 365-day index and seven-day blocks, omitted nutrients, the 300-minute day, the 65 zł bill, the provisional Eastern Poland setting, local uncertainty and unresolved heater/target evidence; the built HTML embeds all three new paragraphs. [Limits and unattainable targets](SIMULATION.md#limits-and-unattainable-targets) links the reproducible calibration for the 80% food miss, 35.1 h/week peak and free backup-heat loop. `npm run generate` left bindings unchanged. `npm run build:game` and `npx tsc -p game --noEmit` passed. A full `npm run check` on the final code and docs ran 249 tests with 248 passing; the sole failure was this slice still showing `Proof pending`. After adding the proof, `node --test scripts/tests/plan.test.js scripts/tests/needs.test.js scripts/tests/calibration.test.js` 8 passed.

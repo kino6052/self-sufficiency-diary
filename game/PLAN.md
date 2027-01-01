@@ -84,6 +84,8 @@ Stages 1–6 cover the continuous diary, food and nutrition, compact open rows, 
 
 Stage 8 is complete. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. The [equipment checklist](plan/08-equipment.md) records heater costs, preventive service, battery wear and replacement, and a repair summary that names the most urgent job, its next action and the cost of waiting. Later stages cover shared household work, AI and learning, long-term finances and calibration.
 
+Stage 13 is complete. The world report distinguishes checked soil and access between seeded properties. The [household calibration](SIMULATION.md#household-calibration) records current setup-panel defaults, the ten-year run and the unresolved limits; [evidence provenance](SIMULATION.md#evidence-provenance) labels the practical coefficients and their units.
+
 ## Offline learning
 
 **Playable** — Use The Self-Sufficient Backyard as the first reference for new households. Connect a need to a page, a task and a later review. Keep online seminars available as a second route to the same skills.
