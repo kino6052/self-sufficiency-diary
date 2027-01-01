@@ -482,7 +482,11 @@ Heat demand depends on cold and insulation. Equipment ages, live mains can damag
 
 ## Household calibration
 
-These are current setup-panel defaults, not bare `begin()`. New households start with `seasonChance 40`, `microgreens: true`, `autoProjects: true` and `upkeep: true`. Compact plans use `compactGarden(n)` plus those four switches, `wellCase 0`, `soilCare: true`, `gardenHours: 20` and `smartGarden: false`, on seed `Lublin-18`. New-household runs use both `Lublin-17` and `Lublin-18`.
+**Current results** · See the [stages 15–18 review](REVIEW.md) for arrival settings, measured mass versus nutritional coverage, optional rows, backup billing, matched runs and sensitivity tests.
+
+### Historical setup before stage 15
+
+The following tables predate the beginner row trial and metered backup heating. The historical home food column used the nutrition score even where labelled kg.
 
 `npm run calibrate` records the git revision, Node version, resolved settings, seed, action path and horizon; `--json` prints the full resolved configuration. This run was made at revision `e8f1cf3`; Node `v24.22.3`. The new-household path is `book:goalDay` × days. Compact paths add `status:growing` before the days and `status:balance` after them. `npm run calibrate` reruns the exact recorded scenarios. These are comparisons within the simulation, not guarantees for real land.
 
@@ -557,7 +561,7 @@ The numbers below are the practical coefficients most likely to be read as advic
 
 - **80% food goal.** Current setup-panel defaults reach 76–77% homegrown food in the compact one- and two-person plans, below the visible 80% goal. The earlier compact setup reached about 86% but uses different switches. Reproduce with [calibration](#household-calibration).
 - **20 h/week goal.** The compact two-person plan peaks at 35.1 h/week with 11 high-stress days. The model assumes one worker, so the visible weekly target is effectively a one-worker budget. The same default cannot keep two residents within 20 h/week. Reproduce with [calibration](#household-calibration).
-- **Backup heat.** A new-household Lublin-18 run has a heater break on day 959, uses 76 backup nights and about 171 kWh from the mains, and repairs it on day 1056 for 280 zł; the run ends with 7 cold nights. There is no electricity usage price, so the model can postpone the 280 zł repair while backup is available. Adding a tariff would add an invented cost coefficient; this remains unresolved.
+- **Backup heat.** New arrivals pay an assumed extra 100 gr/kWh for direct mains backup. The default Lublin-18 replay services the heater on day 939. [See the bill calculation](REVIEW.md#cost-and-workload-boundaries).
 - **No local validation.** Eastern Poland near Lublin is a provisional setting. Soil, weather, yields, prices, wear and stress thresholds are synthetic; no local trial, supplier quote or household measurement supports the point values. Use the reproducible comparisons as model evidence, not a guaranteed outcome.
 
-The full current table, the wilting fix and the adverse run are in [Household calibration](#household-calibration). The script records revision, Node, settings and path; the test checks the recorded UI switches and metrics.
+Current measurements are in the [review](REVIEW.md). The [historical calibration](#household-calibration) provides the earlier comparison.

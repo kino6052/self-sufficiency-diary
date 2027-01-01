@@ -88,7 +88,7 @@ Stages 1–6 cover the continuous diary, food and nutrition, compact open rows, 
 
 Stage 8 is complete. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. The [equipment checklist](plan/08-equipment.md) records heater costs, preventive service, battery wear and replacement, and a repair summary that names the most urgent job, its next action and the cost of waiting. Later stages cover shared household work, AI and learning, long-term finances and calibration.
 
-Stages 13 and 14 are complete. The world report distinguishes checked soil and access between seeded properties. The [household calibration](SIMULATION.md#household-calibration) records current setup-panel defaults, the ten-year run and the unresolved limits; [evidence provenance](SIMULATION.md#evidence-provenance) labels the practical coefficients and their units. Stage 14 verified the offline package, recorded normal and difficult runs, refreshed the release documents and left the candidate on the tested branch; see [release notes](RELEASE-NOTES.md) and [stage 14](plan/14-release.md).
+Stages 13–14 verified the earlier candidate. Stages 15–18 protect historical diaries and household accounts, add a reversible staple trial, price electric backup and verify the offline build. See the [current review](REVIEW.md) and [coefficient sources](SIMULATION.md#evidence-provenance).
 
 ## Offline learning
 

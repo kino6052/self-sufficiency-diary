@@ -2,7 +2,14 @@
 
 ## Release candidate · `handoff/current-progress`
 
-**Follow-up review** · Release on hold. [Stage 15](plan/15-correctness.md) records an older reader save that fails replay and three household regressions. The results below describe the earlier candidate.
+**Ready for offline playtesting** · Game revision `2c27d1f` completed stages 15–18. The [review](REVIEW.md) includes verification, unresolved risks and reproducible comparisons. The owner controls publication.
+
+- Existing diaries continue in a separate slot. Incomplete settings can prompt a replay preview. Keep original JSON backups.
+- Solo trips account for the traveller and reserve water for residents at home. Retiring a bed keeps the property limit.
+- A beginner can try rain-fed staples, buy missing menu ingredients and return to beds after harvest. The meter adds direct backup heating to monthly bills. Exports include dated chart readings.
+- Clean Node 24 checks passed across both builds. A long diary can take several seconds to reopen. Household outcomes are estimates.
+
+## Historical candidate before stages 15–18
 
 **Status.** This is a tested branch, not a published release. Nothing is merged to `main`, tagged or deployed. The game source was tested at revision `e8f1cf3` with Node `v24.22.3`; the verified candidate commit is `b35c564`, and the final documentation and checklist close follow it.
 

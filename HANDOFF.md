@@ -10,7 +10,7 @@ Run `npm run --silent plan -- --effort` to see unfinished assignments in order. 
 
 > Read AGENTS.md and HANDOFF.md. Run `npm run --silent plan -- --effort`. Work through the first batch in order. Use `npm run --silent plan` to read one assignment at a time. Verify each change, update the checklist and record evidence. When the effort changes, report the next ID and effort for handoff. If a prerequisite fails, leave it open with a reproduction and resume instruction.
 
-**Review status** · Stages 08–14 closed at candidate `b35c564` (game source `e8f1cf3`, Node 24). A later review found old-save replay failures, household accounting errors and a permanent garden cap after downsizing. Stage 15 tracks these findings. The [candidate notes](game/RELEASE-NOTES.md) and [simulation limits](game/SIMULATION.md#limits-and-unattainable-targets) are the comparison baseline. Keep the release on hold through independent review.
+**Review status** · Stages 15–18 closed on game revision `2c27d1f`. See [verification and trade-offs](game/REVIEW.md). The branch is ready for offline playtesting. Leave merging, tagging and publication to the owner. New work starts with a new slice. Preserve the two historical fixtures and the rules boundary when changing reader decisions.
 
 ## Start small
 
