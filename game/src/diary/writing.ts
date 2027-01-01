@@ -1,6 +1,17 @@
 // Keep every word in its final position so the lines never reflow while writing.
 export function writeEntry(article: Element) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const controls = document.querySelectorAll<HTMLElement>('header, main > :not(.entries)')
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // There is no typing to finish, but the click that opened this page must not
+    // be followed by a second click on the freshly drawn controls.
+    controls.forEach((el) => (el.inert = true))
+    document.body.dataset.writing = ''
+    window.setTimeout(() => {
+      controls.forEach((el) => (el.inert = false))
+      delete document.body.dataset.writing
+    }, 300)
+    return
+  }
   const paragraph = article.querySelector('p')!
   const text = paragraph.lastChild as Text
   const words = text.data.match(/\S+\s*/gu)
@@ -14,7 +25,6 @@ export function writeEntry(article: Element) {
     parts.push(span)
   }
   text.replaceWith(...parts)
-  const controls = document.querySelectorAll<HTMLElement>('header, main > :not(.entries)')
   controls.forEach((el) => (el.inert = true))
   document.body.dataset.writing = ''
   const delay = Math.min(95, 2100 / parts.length)

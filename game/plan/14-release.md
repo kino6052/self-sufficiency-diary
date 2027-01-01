@@ -7,14 +7,14 @@
 **Start** · `game/template.html`, `diary/mount.ts`, `reader.ts`, `writing.ts`, `illustrate.ts`, `chart.ts` and `simulation/book.ts`. Run `entries`, `book` and `trends` tests.
 
 - Read an actual first fortnight
-  - [ ] Open the offline file in a fresh browser profile at phone and desktop widths. Autopilot starts, pause works and the latest entry stays in view. Check reduced motion and keyboard controls.
-  - [ ] Read the first crop, a mistake, a rest day and a monthly bill. Edit repetition and unexplained numbers. Use a subject emoji only where it aids scanning. Preserve private notes verbatim.
+  - [x] Open the offline file in a fresh browser profile at phone and desktop widths. Autopilot starts, pause works and the latest entry stays in view. Check reduced motion and keyboard controls.
+  - [x] Read the first crop, a mistake, a rest day and a monthly bill. Edit repetition and unexplained numbers. Use a subject emoji only where it aids scanning. Preserve private notes verbatim.
 - Take over
-  - [ ] During writing, hide choices and prevent double actions. Test skipping, then confirm the small menu returns after the entry. Read earlier entries without being pulled to the bottom.
-  - [ ] Choose a manual action, plan tomorrow, write a status entry and resume playback. Ensure one choice gives one effect. Check chart dates, labels, units, keyboard selection and a text equivalent.
-  - [ ] Test large text, long configurable names and a long history. Record any clipped controls or inaccessible information and verify fixes offline.
+  - [x] During writing, hide choices and prevent double actions. Test skipping, then confirm the small menu returns after the entry. Read earlier entries without being pulled to the bottom.
+  - [x] Choose a manual action, plan tomorrow, write a status entry and resume playback. Ensure one choice gives one effect. Check chart dates, labels, units, keyboard selection and a text equivalent.
+  - [x] Test large text, long configurable names and a long history. Record any clipped controls or inaccessible information and verify fixes offline.
 
-Proof pending
+Proof game/tests/{entries,book,trends}.test.js (19 passing) · offline Chromium file:///dist/index.html at 390×844 and 1280×900: fresh profiles autoplay, pause holds, Escape skips the typing and the controls return, the latest entry stays fully in view, and double click adds one action (normal and reduced motion); reduced motion paints the full paragraph with no typed spans · year-ten 3,650-day fixture restored in 0.6 s, showed the last ten entries, and the earlier anchor stayed at 104.6→104.2 px; the first fortnight shows the first crop, a near-mistake, chores and the monthly bill, with private notes still verbatim · a paid editing job, a pump planned for tomorrow and status:balance each added one path id; keyboard Enter selected the first chart week, changing the caption and values (0% home food, 0 min garden, 5/5 stress, 65 zł) and the weekly label/range date now agree on the end year; the rest line reads “A film and a quiet evening. I feel less wound up.” · fixed the weekly hint date inconsistency, a 48-character village name clipping a report paragraph at 390 px (overflow-wrap on p) and the same clipping in the notebook map summary (overflow-wrap on summary), and a reduced-motion double click that added two days (300 ms inert lock with no typed spans); verified 0 horizontal overflow at 390 px and at 200% desktop zoom.
 
 ## 14.2 Leave with a useful personal plan
 
