@@ -7,13 +7,13 @@
 **Start** · `shared/world/generate.ts`, `shared/world/map.ts`, `simulation/state.ts` → `weather`, `severe.ts` and `field.ts`. Use `home`, `severe` and `fieldwork` tests.
 
 - Establish determinism
-  - [ ] Select two existing seeds with distinct observed soil, access, weather or water constraints. Repeat the same seed and actions. Compare state and weather through a year boundary.
-  - [ ] Change the player and neighbour names. Outcomes must stay the same. Opening a report or adding an independent event stream must not shift weather draws.
+  - [x] Select two existing seeds with distinct observed soil, access, weather or water constraints. Repeat the same seed and actions. Compare state and weather through a year boundary.
+  - [x] Change the player and neighbour names. Outcomes must stay the same. Opening a report or adding an independent event stream must not shift weather draws.
 - Show consequences
-  - [ ] Trace one soil or rainfall difference into water use and crop growth, and one access difference into a delayed service or purchase. Repair missing links only where player decisions change.
-  - [ ] Let the world entry explain observations with one small drawing or short line. Check that diagnosis, advice and tooltips never reveal hidden quality or future outcomes before a check.
+  - [x] Trace one soil or rainfall difference into water use and crop growth, and one access difference into a delayed service or purchase. Repair missing links only where player decisions change.
+  - [x] Let the world entry explain observations with one small drawing or short line. Check that diagnosis, advice and tooltips never reveal hidden quality or future outcomes before a check.
 
-Proof pending
+Proof - `Lublin-17`/`Lublin-18` show different loam/clay samples, 50/48 min trips and weather; a 366-day plan kept state and weather distinct, replay matched, and more than 300 days differed. Renaming player/neighbour kept 20-day totals identical; `status:world` and `forecast` left daily weather unchanged. Dry sand took 70 L vs clay 50 L for the same crop; heavy rain cut clay harvest 4→0 kg; Cottage's 96 min trip held a spare one day while Lublin-18's 48 min trip delivered. The world entry shows 0/2 beds checked and no quality; after a check it shows the sample. `node --test game/tests/home.test.js game/tests/severe.test.js game/tests/fieldwork.test.js` 26 passed; `npx tsc -p game --noEmit` and `npm run build:game` passed.
 
 ## 13.2 Calibrate whole households
 
