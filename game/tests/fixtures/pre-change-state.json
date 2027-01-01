@@ -1,0 +1,18 @@
+{
+  "day": 31,
+  "cash": 1355,
+  "pump": 0,
+  "breakdowns": 1,
+  "billed": 65,
+  "paid": 65,
+  "adaptive": true,
+  "reserve": 5,
+  "intent": "think",
+  "helperDays": 0,
+  "helperMinutes": 0,
+  "helperAvailable": false,
+  "meals": 20,
+  "short": 42,
+  "water": 0,
+  "food": 0
+}
