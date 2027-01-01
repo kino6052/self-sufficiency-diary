@@ -16,7 +16,10 @@
     "build": "npm run build:game",
     "build:all": "npm run build:game && npm run build:sandboxes",
     "check": "npm run check:game && npm run check:sandboxes",
-    "chapters": "node sandboxes/chapters.js"
+    "chapters": "node sandboxes/chapters.js",
+    "needs": "node scripts/needs.js",
+    "generate": "node scripts/needs.js --write",
+    "prebuild:game": "npm run generate"
   },
   "devDependencies": {
     "typescript": "5.9.3"

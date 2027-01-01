@@ -1,4 +1,4 @@
-import { capacity } from './household.ts'
+import { capacity } from './reserves.ts'
 import { note, type State } from './state.ts'
 
 export function debugFields(s: State) {

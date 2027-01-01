@@ -1,4 +1,5 @@
-import { wellOpen, wellLine, utilityNeed, drinkNeed, potable } from './household.ts'
+import { drinkNeed, potable, utilityNeed, wellOpen } from './reserves.ts'
+import { wellLine } from './household.ts'
 import { notes } from './backyard.ts'
 import { fieldHint } from './fieldwork.ts'
 import { surplus } from './pantry.ts'

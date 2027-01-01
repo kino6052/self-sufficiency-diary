@@ -6,6 +6,12 @@ Use modern tools and knowledge to make a homestead manageable.
 
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
+## Find a simulation rule
+
+Run `npm run --silent needs` for the overview or `npm run --silent needs -- water power` to see pressures, responses, dependencies, settings, files and tests together.
+
+Edit [needs and rules](game/src/needs/catalog.ts) or [settings and bounds](game/src/needs/settings.ts). Run `npm run generate` to refresh [bindings](game/src/needs/generated.ts). The game build also regenerates and type-checks them. The catalog describes interactions. The simulation modules still own action timing, state changes and rules specific to those modules.
+
 ## Goal
 
 Meet essential needs while leaving time and attention for life outside the property. Use **Write a status entry → Is the work worth it?** to weigh independence against labour, spending, shortages and stress. [Compare both garden plans](game/SIMULATION.md#protecting-evenings). Tap the score under the latest entry to see the shares of food, water, heat and electricity supplied on the property. The score starts after the first night and covers up to 365 completed days. **Write a status entry → Self-sufficiency so far** records a snapshot. See the [formula and assumptions](game/SIMULATION.md#self-sufficiency-index).

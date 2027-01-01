@@ -1,4 +1,5 @@
-import { householdLines, potable, capacity } from './household.ts'
+import { drinkNeed, potable, utilityNeed, capacity } from './reserves.ts'
+import { householdLines } from './household.ts'
 import { soilLines } from './rowSoil.ts'
 import { fruitLines } from './orchard.ts'
 import { gravityLine } from './gravity.ts'
@@ -107,8 +108,10 @@ export function statusEntry(s: State, topic: string) {
         'Tonight I need ' +
           c.people +
           ' kg food, ' +
-          c.people * c.use +
-          ' L water and ' +
+          (c.upkeep
+            ? drinkNeed(s) + ' L drinking, ' + utilityNeed(s) + ' L utility'
+            : c.people * c.use + ' L water') +
+          ' and ' +
           w.heat +
           ' fuel bundles.',
         (c.well ? 'Pump runs left · ' + s.pump : 'No well') +

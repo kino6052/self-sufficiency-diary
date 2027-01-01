@@ -1,3 +1,4 @@
+import { utilityNeed } from './reserves.ts'
 import { withdraw } from './independence.ts'
 import type { State } from './state.ts'
 
@@ -39,7 +40,7 @@ export function gravityActions(s: State, add: Add) {
       )
     return
   }
-  const amount = Math.min(c.gravityCapacity - g.litres, Math.max(0, s.water - c.use * c.people))
+  const amount = Math.min(c.gravityCapacity - g.litres, Math.max(0, s.water - utilityNeed(s)))
   if (g.litres < c.gravityCapacity)
     add(
       'gravity:fill',

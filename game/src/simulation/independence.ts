@@ -1,4 +1,4 @@
-import { capacity } from './household.ts'
+import { capacity, wellOpen, waterDays } from './reserves.ts'
 import { nutrition, nutrients, percent, nutritionSummary } from './nutrition.ts'
 import { variety, cashReserve } from './variety.ts'
 import type { Crop } from './crops.ts'
@@ -184,7 +184,7 @@ export function improvements(s: State, windowOpen: boolean) {
   if (!s.insulated && c.house && s.boards)
     offer('heat', 'seal', 'A board in the draughty wall can save fuel every cold night.')
   if (s.fuel < 6) offer('heat', 'wood', 'I can set aside wood from here for the next cold night.')
-  if (c.well && s.pump && s.water < c.people * c.use * 2)
+  if (c.well && wellOpen(s) && s.pump && waterDays(s) < 2)
     offer('water', 'pump', 'I can fill the tank here instead of bringing water in.')
   return candidates.sort((a, b) => b.gap - a.gap)
 }

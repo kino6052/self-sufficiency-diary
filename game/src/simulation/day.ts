@@ -1,4 +1,5 @@
-import { closeHome, drinkToday, utilityNeed, waterShort } from './household.ts'
+import { utilityNeed, waterShort } from './reserves.ts'
+import { closeHome, drinkToday } from './household.ts'
 import { closeFruit } from './orchard.ts'
 import { warning } from './severe.ts'
 import { waterByGravity } from './gravity.ts'
@@ -45,7 +46,7 @@ export function close(s: State, away = false) {
   if (
     s.valve > 0 &&
     target &&
-    s.water >= c.bedWater + c.people * c.use &&
+    s.water >= c.bedWater + utilityNeed(s) &&
     (w.grid || s.charge >= c.valveWh)
   ) {
     power(s, c.valveWh, w)
@@ -202,8 +203,8 @@ export function close(s: State, away = false) {
         ? 'I promised ' + s.world.settings.neighbour + ' some time today.'
         : s.due === s.day
           ? 'I still have the drill. It’s due back today.'
-          : s.water < c.people * c.use
-            ? 'Just ' + s.water + ' L left. I need ' + c.people * c.use + ' L tonight.'
+          : s.water < utilityNeed(s)
+            ? 'Just ' + s.water + ' L left. I need ' + utilityNeed(s) + ' L tonight.'
             : stock(s) < c.people
               ? 'There isn’t enough in the pantry for today.'
               : s.beds.some((b) => b.ready)

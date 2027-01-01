@@ -1,4 +1,6 @@
-import { wellCases, capacity, potable, utilityNeed } from '../simulation/household.ts'
+import { potable, utilityNeed, capacity } from '../simulation/reserves.ts'
+import { headings } from '../needs/generated.ts'
+import { wellCases } from '../simulation/household.ts'
 import { gardenRisk } from '../simulation/severe.ts'
 import { fruitPlan } from '../simulation/orchard.ts'
 import { gravityLine } from '../simulation/gravity.ts'
@@ -182,18 +184,6 @@ export function mount({
         input.maxLength = 48
         input.value = base.world.settings[k]
         input.oninput = () => (edits[k] = input.value.trim())
-      }
-      const headings: Partial<Record<keyof Config, string>> = {
-        player: 'Household',
-        cash: 'Income and prices',
-        upkeep: 'Household services',
-        partPrice: 'Parts and delivery',
-        tank: 'Water and electricity',
-        fuel: 'House and beds',
-        backyard: 'Garden tools',
-        annualGarden: 'Annual plan',
-        groceries: 'Pantry and time',
-        seasonChance: 'Weather and outages',
       }
       let group = people
       for (const k of Object.keys(labels) as (keyof Config)[]) {

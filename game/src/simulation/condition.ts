@@ -1,11 +1,10 @@
-import { waterShort, potable, drinkNeed } from './household.ts'
+import { drinkNeed, potable, waterShort } from './reserves.ts'
+import { rules } from '../needs/generated.ts'
 import { sky } from './severe.ts'
 import { serviceDue } from './maintenance.ts'
 import { stock, weather, type State } from './state.ts'
 
-export function lostMinutes(fatigue: number, minutes: number) {
-  return Math.min(minutes, 15 * fatigue)
-}
+export const lostMinutes = rules.lostMinutes
 
 // The valve always reserves the household water allowance before irrigation.
 export function condition(s: State) {

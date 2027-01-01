@@ -1,3 +1,4 @@
+import { utilityNeed } from './reserves.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import { withdraw } from './independence.ts'
 import type { State } from './state.ts'
@@ -184,7 +185,7 @@ export function tend(s: State, rain: number, attempt: (id: string, reason?: stri
   if (i && !i.tried) {
     // A successful first guess encourages repeating the same fix.
     const guess = f.lastFix ?? 'soak'
-    const canWater = s.water >= s.cfg.people * s.cfg.use + i.beds.length * s.cfg.bedWater
+    const canWater = s.water >= utilityNeed(s) + i.beds.length * s.cfg.bedWater
     if (!f.studied && !f.mistakes && !i.look && !i.probe && (guess !== 'soak' || canWater))
       attempt(
         'field:' + guess,
@@ -199,7 +200,7 @@ export function tend(s: State, rain: number, attempt: (id: string, reason?: stri
         attempt('pump', 'I saved enough water for the house first.')
       if (
         remedy &&
-        (remedy !== 'soak' || s.water >= s.cfg.people * s.cfg.use + i.beds.length * s.cfg.bedWater)
+        (remedy !== 'soak' || s.water >= utilityNeed(s) + i.beds.length * s.cfg.bedWater)
       )
         attempt('field:' + remedy, 'I followed the evidence.')
     }

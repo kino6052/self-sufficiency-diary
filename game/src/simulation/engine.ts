@@ -1,4 +1,5 @@
-import { tendHome, potable, drinkNeed, wellOpen } from './household.ts'
+import { drinkNeed, potable, utilityNeed, waterShort, wellOpen } from './reserves.ts'
+import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
 import { trip } from './away.ts'
 import { outlook } from './mind.ts'
@@ -112,8 +113,7 @@ function apply(s: State, id: string) {
       'wood',
     ]) {
       if (s.intent?.id === key) continue
-      if (key === 'pump' && s.water >= s.cfg.use * s.cfg.people + s.cfg.wash + s.cfg.bedWater)
-        continue
+      if (key === 'pump' && s.water >= utilityNeed(s) + s.cfg.wash + s.cfg.bedWater) continue
       if (key === 'fix' && !s.diagnosed) continue
       if (key === 'wash' && s.dirt < 3) continue
       if (key === 'irrigate' && s.valve > 0) continue
@@ -145,7 +145,7 @@ function apply(s: State, id: string) {
         s.promise === s.day ||
         s.due === s.day ||
         s.arrears ||
-        s.water < s.cfg.use * s.cfg.people ||
+        waterShort(s) > 0 ||
         stock(s) < s.cfg.people ||
         weather(s).day === 1 ||
         s.diagnosed ||
@@ -287,8 +287,8 @@ export function priority(s: State) {
     s.desk.notes.some((x) => !x.verified) ? 'study:verify' : '',
     s.desk.notes.some((x) => !s.desk.index.includes(x.topic)) ? 'study:index' : '',
     !s.pump && c.well ? 'inspect' : '',
-    s.water < c.people * c.use ? 'pump' : '',
-    s.water < c.people * c.use ? 'carry' : '',
+    s.water < utilityNeed(s) ? 'pump' : '',
+    s.water < utilityNeed(s) ? 'carry' : '',
     stock(s) < c.people ? 'shop:potato' : '',
     stock(s) < c.people ? 'shop:' : '',
     stock(s) < c.people ? 'trade' : '',

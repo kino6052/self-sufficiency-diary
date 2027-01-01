@@ -1,3 +1,4 @@
+import { rules } from '../needs/generated.ts'
 import { crops, foods, type Crop } from './crops.ts'
 import type { State } from './state.ts'
 
@@ -44,7 +45,7 @@ export function nutrition(s: State) {
       }
       let met = 0
       for (const key of keys) {
-        const covered = Math.min(days, block[key] / (targets[key] * s.cfg.people))
+        const covered = rules.nutrientDays(days, block[key], targets[key], s.cfg.people)
         result[key] += covered
         met += covered
       }

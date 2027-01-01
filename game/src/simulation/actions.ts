@@ -1,4 +1,5 @@
-import { utilityActions, pumpPlan, drawWell, wellOpen, wellLine } from './household.ts'
+import { wellOpen, waterDays } from './reserves.ts'
+import { utilityActions, pumpPlan, drawWell, wellLine } from './household.ts'
 import { warning } from './severe.ts'
 import { fruitActions } from './orchard.ts'
 import { gravityActions } from './gravity.ts'
@@ -77,12 +78,12 @@ export function choices(s: State) {
     add('think', 'Sit down and plan one thing', 15, () => {
       t.plans++
       const foodDays = Math.floor(stock(s) / c.people),
-        waterDays = Math.floor(s.water / (c.people * c.use))
+        reserveDays = waterDays(s)
       return (
         'I have food for ' +
         foodDays +
         ' days and water for ' +
-        waterDays +
+        reserveDays +
         ' before washing. ' +
         (s.promise === s.day
           ? 'I promised to help today.'

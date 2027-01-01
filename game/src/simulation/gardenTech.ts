@@ -1,3 +1,4 @@
+import { utilityNeed } from './reserves.ts'
 import type { State } from './state.ts'
 import { withdraw } from './independence.ts'
 import { cashReserve } from './variety.ts'
@@ -33,7 +34,7 @@ export function kitActions(s: State, add: Add) {
   const t = s.tech,
     c = s.cfg,
     shop = !c.shop && 'No shop nearby'
-  const spare = s.water - c.people * c.use
+  const spare = s.water - utilityNeed(s)
   function draw(l: number) {
     withdraw(s, 'water', l)
     s.totals.water += l

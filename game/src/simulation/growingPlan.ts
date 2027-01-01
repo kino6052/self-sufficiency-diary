@@ -1,3 +1,4 @@
+import { utilityNeed } from './reserves.ts'
 import { plotLines, tendRows } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { kitReport } from './gardenTech.ts'
@@ -136,9 +137,9 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
   }
   if (!w.rain) {
     while (s.left >= 60 && s.beds.some((b) => b.crop && !b.ready && !b.wet)) {
-      if (s.water < c.bedWater + c.use * c.people && !attempt('pump')) break
+      if (s.water < c.bedWater + utilityNeed(s) && !attempt('pump')) break
       if (s.tech.runs === 0) attempt('tech:flush', 'The drip filter was due.')
-      if (s.water < c.bedWater + c.use * c.people) break
+      if (s.water < c.bedWater + utilityNeed(s)) break
       if (s.tech.runs > 0 && attempt('tech:run')) continue
       if (!attempt('irrigate')) break
     }

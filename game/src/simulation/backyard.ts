@@ -1,3 +1,4 @@
+import { waterDays } from './reserves.ts'
 import { lessons as library } from '../../../shared/guide/content.ts'
 import type { State } from './state.ts'
 
@@ -176,7 +177,7 @@ export function bookLine(id: string) {
 export function readingChoice(s: State) {
   const c = s.cfg
   const order = [
-    c.well && (!s.pump || s.water < c.use * c.people * 2) && 'water',
+    c.well && (!s.pump || waterDays(s) < 2) && 'water',
     s.field.issue && 'wilt',
     s.beds.some((b) => b.ready) && 'storage',
     s.beds.some((b) => b.covered) && 'shelter',

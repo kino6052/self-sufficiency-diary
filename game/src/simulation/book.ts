@@ -1,3 +1,4 @@
+import { utilityNeed } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
 import { tendFruit } from './orchard.ts'
@@ -27,7 +28,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   const start = s.log.length,
     day = s.day,
     before = { ...s.totals }
-  const use = c.people * c.use
+  const use = utilityNeed(s)
   const previousBest = s.bestHomeDays
   const stories: string[] = []
   let milestoneAction: string | undefined

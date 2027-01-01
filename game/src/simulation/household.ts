@@ -1,3 +1,5 @@
+import { drinkNeed, potable, utilityNeed, capacity, wellOpen } from './reserves.ts'
+import { rules } from '../needs/generated.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import type { Config, State, weather } from './state.ts'
 import { withdraw } from './independence.ts'
@@ -58,16 +60,6 @@ export function homeState(c: Config, seed: string) {
     outages: 0,
     spent: 0,
   }
-}
-export const drinkNeed = (s: State) =>
-  s.cfg.upkeep ? Math.min(s.cfg.drinkUse, s.cfg.use) * s.cfg.people : 0
-export const potable = (s: State) => s.home.local + s.home.bought
-export const utilityNeed = (s: State) => s.cfg.use * s.cfg.people - drinkNeed(s)
-export const waterShort = (s: State) =>
-  Math.max(0, drinkNeed(s) - potable(s)) + Math.max(0, utilityNeed(s) - s.water)
-export const capacity = (s: State) => Math.floor((s.cfg.capacity * s.home.health) / 100)
-export function wellOpen(s: State) {
-  return !s.cfg.upkeep || s.home.result === 'clear' || s.home.result === 'treated'
 }
 export function pumpPlan(s: State) {
   const c = s.cfg,
@@ -412,7 +404,7 @@ export function closeHome(s: State, w: Sky, away: boolean, draw: number, events:
   if ((s.day + 1) % 365 === 0) h.health = Math.max(0, h.health - 2)
   if (s.charge > capacity(s)) withdraw(s, 'charge', s.charge - capacity(s))
   const rng = stream(s.world.seed, 'home/pests/' + s.day)
-  if (!h.pest && rng(1000) < c.pestRisk * (h.grime > 6 ? 3 : 1) * (h.screen ? 0.2 : 1)) {
+  if (!h.pest && rng(1000) < rules.pestChance(c.pestRisk, h.grime, h.screen)) {
     h.pest = w.temp > 15 && h.grime > 4 ? 'flies' : rng(2) ? 'mice' : 'rats'
     news.push('Signs of ' + h.pest + ' in the kitchen.')
   }
@@ -523,8 +515,7 @@ export function tendHome(s: State, w: Sky, attempt: (id: string, why?: string) =
   if (w.heat && !h.heatLeft) tryJob('heat:backup')
   if (
     !h.truck &&
-    h.waste &&
-    ((h.monthly && s.day + c.truckDays >= h.next) || h.waste >= c.wasteCapacity * 0.75 || h.toilet)
+    rules.truckDue(h.monthly, s.day + c.truckDays, h.next, h.waste, c.wasteCapacity, h.toilet)
   )
     tryJob('waste:book')
   if (h.toilet && h.toiletUse + c.people > c.toiletLimit) tryJob('waste:service')

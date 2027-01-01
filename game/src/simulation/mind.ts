@@ -1,4 +1,5 @@
-import { waterShort } from './household.ts'
+import { waterShort } from './reserves.ts'
+import { rules } from '../needs/generated.ts'
 import { ready } from './ogorod.ts'
 import { stock, weather, type State } from './state.ts'
 
@@ -73,7 +74,7 @@ export function outlook(s: State) {
   const pressure = burden >= 4 ? 2 : burden >= 2 ? 1 : 0
   const recovery = quiet ? (rest ? 2 : 1) : Number(rest)
   const strain = !quiet && !rest && m.streak >= c.strainDays - 1 && pressure === 0 ? 1 : 0
-  const tomorrow = Math.max(0, Math.min(5, m.stress + pressure + strain - recovery))
+  const tomorrow = rules.nextStress(m.stress, pressure, strain, recovery)
   return { urgent, open, domains, watchDays, alwaysOn, quiet, plan, rest, tomorrow }
 }
 export function closeMind(s: State, away = false) {

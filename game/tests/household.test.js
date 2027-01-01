@@ -103,3 +103,9 @@ test('a fence prevents trespass but leaves pantry risks', () => {
   assert.equal(b.home.visitsOutside, 0)
   assert.ok(b.home.pest)
 })
+test('planning counts full days with both kinds of water', () => {
+  const plan = (options) => step(start(options), 'think').log.at(-1).text
+  assert.match(plan({ drinking: 0 }), /water for 0 before washing/)
+  assert.match(plan({ water: 10 }), /water for 2 before washing/)
+  assert.match(plan({ water: 0, use: 3, drinking: 9 }), /water for 3 before washing/)
+})

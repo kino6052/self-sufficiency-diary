@@ -1,3 +1,4 @@
+import { utilityNeed } from './reserves.ts'
 import { withdraw } from './independence.ts'
 import { soilState, markRows, finishRows, maturePile, soilActions, tendSoil } from './rowSoil.ts'
 import { put, weather, type State } from './state.ts'
@@ -127,7 +128,7 @@ export function plotActions(s: State, add: RowAdd) {
         section.lastWater = s.day
         return 'I watered one section. ' + s.water + ' L left in the house tank.'
       },
-      s.water < litres + c.people * c.use && 'Leave enough water for the house',
+      s.water < litres + utilityNeed(s) && 'Leave enough water for the house',
     )
   }
   if (c.soilCycles) soilActions(s, areas, add)
@@ -233,8 +234,7 @@ export function tendRows(s: State, attempt: (id: string, why?: string) => boolea
   if (w.spell === 'drought') {
     const target = rescue(s)
     const reserve =
-      s.cfg.people * s.cfg.use +
-      s.cfg.bedWater * s.beds.filter((b) => b.crop && !b.ready && !b.wet).length
+      utilityNeed(s) + s.cfg.bedWater * s.beds.filter((b) => b.crop && !b.ready && !b.wet).length
     if (
       target &&
       s.water >= reserve + target.litres &&

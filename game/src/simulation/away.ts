@@ -1,3 +1,4 @@
+import { drinkNeed, potable, waterShort } from './reserves.ts'
 import { gravityLine } from './gravity.ts'
 import { close } from './day.ts'
 import { date, note, stock, weather, type State } from './state.ts'
@@ -17,6 +18,9 @@ export function tripPlan(s: State, days: number) {
     s.food.filter((f) => f.expires <= s.day + days).reduce((n, f) => n + f.kg, 0) +
     (s.portionExpiry <= s.day + days ? s.portions : 0)
   const risks: string[] = []
+  if (s.cfg.upkeep && waterShort(s)) risks.push('Water is short for the first night back.')
+  if (s.cfg.upkeep && s.home.waste && !s.home.truck && s.home.next <= s.day + days)
+    risks.push('Pump-out due before I return.')
   if (due(s.promise) || due(s.due) || due(s.near.due)) risks.push('A promise or loan comes due.')
   if (s.intent && s.intent.due < s.day + days) risks.push('Planned · ' + s.intent.label)
   if (s.fruit.apple.ripe + s.fruit.berry.ripe)
@@ -53,7 +57,8 @@ export function tripPlan(s: State, days: number) {
 }
 export function firstJob(s: State) {
   const ids = [
-    s.water < s.cfg.use * s.cfg.people ? 'pump' : '',
+    waterShort(s) ? 'pump' : '',
+    potable(s) < drinkNeed(s) ? 'well:buy' : '',
     stock(s) < s.cfg.people ? 'basket' : '',
     stock(s) < s.cfg.people ? 'shop:potato' : '',
     s.fuel < weather(s).heat ? 'wood' : '',
