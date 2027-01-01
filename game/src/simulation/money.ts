@@ -259,7 +259,8 @@ export function monthDetail(s: State, m: CashMonth) {
 function reason(m: CashMonth, key: 'earned' | 'spent' | 'paid') {
   if (key === 'earned')
     return m.jobs ? m.jobs + ' paid job' + (m.jobs === 1 ? '' : 's') : 'no paid work this month'
-  if (key === 'paid') return m.billed ? 'the monthly bill and any arrears' : 'money set aside earlier'
+  if (key === 'paid')
+    return m.billed ? 'the monthly bill and any arrears' : 'money set aside earlier'
   if (m.orders && m.orders >= m.travel && m.orders >= m.costs.capital) return 'orders and postage'
   if (m.travel && m.travel >= m.costs.capital) return 'travel meals'
   if (m.costs.capital && m.costs.capital >= m.costs.optional) return 'equipment and building'
@@ -280,8 +281,7 @@ export function monthHeadline(s: State, m: CashMonth) {
   ]
   const top = previous
     ? [...lines].sort(
-        (a, b) =>
-          Math.abs(b.value - (b.prior ?? 0)) - Math.abs(a.value - (a.prior ?? 0)),
+        (a, b) => Math.abs(b.value - (b.prior ?? 0)) - Math.abs(a.value - (a.prior ?? 0)),
       )[0]
     : [...lines].sort((a, b) => b.value - a.value)[0]
   const delta = previous ? top.value - (top.prior ?? 0) : top.value
@@ -347,9 +347,13 @@ export function moneyLines(s: State) {
       ' kg given · ' +
       current.received +
       ' kg received. No cash value is invented.',
-    'Savings earmarked for projects · ' +
-      s.project.fund +
-      ' zł still count as cash.',
+    'Savings earmarked for projects · ' + s.project.fund + ' zł still count as cash.',
   ]
   return lines
+}
+
+// Only direct mains draw for backup heat is outside the fixed monthly bill.
+// Cumulative rounding keeps fractions across month boundaries.
+export function pendingHeat(s: State) {
+  return Math.round((s.totals.backupGridWh * s.cfg.backupGrosz) / 100000) - s.totals.backupBilled
 }

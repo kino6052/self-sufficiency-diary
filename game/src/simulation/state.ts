@@ -11,7 +11,7 @@ import { practicalJournal } from './practicalSkills.ts'
 import { courseState } from './seminars.ts'
 import { gardenKit } from './gardenTech.ts'
 import { fieldJournal } from './fieldwork.ts'
-import { ration, portions } from './provisions.ts'
+import { menu, ration, portions } from './provisions.ts'
 import { ledger } from './independence.ts'
 import { cashBook } from './money.ts'
 import { ground } from './field.ts'
@@ -104,6 +104,8 @@ export function totals() {
     cold: 0,
     backupNights: 0,
     backupWh: 0,
+    backupGridWh: 0,
+    backupBilled: 0,
     dirty: 0,
     grid: 0,
     battery: 0,
@@ -175,6 +177,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     interruptions: [] as { from: number; until: number; system: 'grid' | 'cell' | 'road' }[],
     world,
     cfg,
+    replayRules: 3,
     start,
     day: 0,
     left: cfg.minutes,
@@ -434,7 +437,7 @@ export function put(s: State, crop: Crop, kg: number, source: Food['source'], lo
   s.food.sort((a, b) => a.expires - b.expires)
   return amount
 }
-export function remove(s: State, kg: number) {
+export function remove(s: State, kg: number, meal = false) {
   const removed = {
     opened: 0,
     eaten: emptyMeal(),
@@ -459,7 +462,15 @@ export function remove(s: State, kg: number) {
     f.release === undefined ? (f.expires <= s.day + 5 ? 0 : 2) : f.release > s.day ? 3 : 1
   const order = s.food.some((f) => f.release !== undefined)
     ? [...s.food].sort((a, b) => rank(a) - rank(b))
-    : s.food
+    : [...s.food]
+  if (meal && s.plot.trial && kg) {
+    const crop = menu[(s.day - s.plot.menuDay) % menu.length]
+    order.sort(
+      (a, b) =>
+        Number(b.crop === crop && b.release === undefined) -
+        Number(a.crop === crop && a.release === undefined),
+    )
+  }
   for (const f of order) {
     const n = Math.min(kg, f.kg)
     if (f.release !== undefined) removed.opened += n

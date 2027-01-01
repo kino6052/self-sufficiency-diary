@@ -144,11 +144,11 @@ test('heater visits distinguish preventive service from a breakdown without a se
       kind === 'preventive' ? [1, 0] : [0, 1],
     )
     assert.equal(
-      (kind === 'preventive' ? visit.home.heatPreventiveSpent : visit.home.heatBreakdownSpent),
+      kind === 'preventive' ? visit.home.heatPreventiveSpent : visit.home.heatBreakdownSpent,
       cost,
     )
     assert.equal(
-      (kind === 'preventive' ? visit.home.heatPreventiveMin : visit.home.heatBreakdownMin),
+      kind === 'preventive' ? visit.home.heatPreventiveMin : visit.home.heatBreakdownMin,
       60,
     )
     const line = step(visit, 'status:services').last
@@ -157,10 +157,7 @@ test('heater visits distinguish preventive service from a breakdown without a se
   }
 })
 test('only a completed heater visit is recorded and blocked calls change nothing', () => {
-  const cases = [
-    start({ signalLoss: 100 }),
-    start({ cash: 0 }),
-  ]
+  const cases = [start({ signalLoss: 100 }), start({ cash: 0 })]
   for (const s of cases) {
     s.day = 260
     s.home.heatLeft = 0
@@ -314,7 +311,12 @@ test('thirty days compare early service with temporary backup and cold nights', 
         )
           s = step(s, 'heat:repair')
       }
-      if (backup && !s.home.heatLeft && w.heat && actions(s).some((a) => a.id === 'heat:backup' && !a.block))
+      if (
+        backup &&
+        !s.home.heatLeft &&
+        w.heat &&
+        actions(s).some((a) => a.id === 'heat:backup' && !a.block)
+      )
         s = step(s, 'heat:backup')
       s = step(s, 'end')
     }
@@ -455,7 +457,10 @@ test('battery replacement records money, minutes, dates and installs an empty ba
   assert.equal(after.home.replacements.length, 1)
   const services = step(after, 'status:services').last
   assert.match(services, /Battery replacements · 1 · 90 min ·/)
-  assert.match(services, /installed empty \(was 800 Wh capacity, 1500 Wh charge, 600 Wh local; now 2000 Wh usable\)/)
+  assert.match(
+    services,
+    /installed empty \(was 800 Wh capacity, 1500 Wh charge, 600 Wh local; now 2000 Wh usable\)/,
+  )
 })
 test('battery replacement waits for the bill and a pump run compares now with saving first', () => {
   const base = {
@@ -479,7 +484,10 @@ test('battery replacement waits for the bill and a pump run compares now with sa
   replacing.cash = cashReserve(replacing) + cost
   assert.equal(batteryDecision(waiting).kind, 'saving')
   assert.match(batteryDecision(waiting).why, /next bill and groceries/)
-  assert.match(batteryDecision(waiting).why, /pump run needs 800 Wh; this bank holds 500 Wh and cannot cover it/)
+  assert.match(
+    batteryDecision(waiting).why,
+    /pump run needs 800 Wh; this bank holds 500 Wh and cannot cover it/,
+  )
   assert.equal(batteryDecision(replacing).kind, 'replace')
   const savedDay = step(waiting, 'end')
   const waitingPump = actions(savedDay).find((a) => a.id === 'pump')
@@ -501,10 +509,7 @@ test('a reload before a surge replays the same guard and damage outcome', () => 
   assert.equal(guarded.home.guardFits.length, 1)
   assert.equal(step(s, 'end').home.health, before - 5)
   assert.deepEqual(restore({ ...save, path: [...save.path, 'power:guard', 'end'] }), guarded)
-  assert.deepEqual(
-    restore({ ...save, path: [...save.path, 'end'] }),
-    step(s, 'end'),
-  )
+  assert.deepEqual(restore({ ...save, path: [...save.path, 'end'] }), step(s, 'end'))
 })
 test('a panel neither removes an outage nor makes rainy charging free', () => {
   const s = start({
@@ -524,4 +529,52 @@ test('a panel neither removes an outage nor makes rainy charging free', () => {
   assert.equal(after.charge, 0)
   assert.equal(after.coverage.local.charge, 0)
   assert.equal(after.home.outages, 1)
+})
+
+test('backup billing counts direct mains only and carries rounding through month close', () => {
+  const s = start({ solar: 0, backupGrosz: 100, cash: 0 })
+  s.day = 260
+  s.home.heatLeft = 0
+  const heated = step(s, 'heat:backup')
+  assert.equal(heated.totals.backupGridWh, heated.totals.backupWh)
+  let closed = heated
+  while (!weather(closed).bill) closed = step(closed, 'end')
+  closed = step(closed, 'end')
+  const extra = Math.round(heated.totals.backupWh / 1000)
+  assert.equal(closed.arrears, s.cfg.bill + extra)
+  assert.equal(closed.money.months.at(-1).billed, s.cfg.bill + extra)
+  assert.equal(step(closed, 'end').totals.billed, closed.totals.billed)
+  const battery = structuredClone(s)
+  battery.cfg.grid = false
+  battery.charge = 10000
+  assert.equal(step(battery, 'heat:backup').totals.backupGridWh, 0)
+  assert.equal(run(s, Array(closed.day - s.day).fill('end')).totals.billed, s.cfg.bill)
+})
+
+test('a lost signal interrupts the repair, then the reader returns to ordinary work', () => {
+  for (const backupGrosz of [50, 175]) {
+    const s = start({ autoProjects: true, backupGrosz, solar: 0, grid: true, outage: 0 })
+    s.day = 260
+    s.home.heatLeft = 0
+    s.interruptions.push({ from: 260, until: 261, system: 'cell' })
+    const waiting = step(s, 'tomorrow:clear')
+    const first = step(waiting, 'book:goalDay')
+    assert.equal(first.totals.backupNights, 1)
+    assert.equal(first.totals.cold, 0)
+    assert.equal(first.home.heatLeft, 0)
+    assert.equal(first.intent.id, 'clear')
+    const manual = step(first, 'heat:repair')
+    assert.equal(first.cash - manual.cash, s.cfg.heatRepair)
+    const second = step(first, 'book:goalDay')
+    assert.equal(second.home.heatBreakdowns, 1)
+    assert.ok(second.beds[0].cleared)
+    assert.equal(second.totals.backupNights, 1)
+    assert.equal(second.totals.cold, 0)
+    let paid = second
+    while (!paid.totals.billed) paid = step(paid, 'end')
+    assert.equal(
+      paid.totals.backupBilled,
+      Math.round((first.totals.backupGridWh * backupGrosz) / 100000),
+    )
+  }
 })

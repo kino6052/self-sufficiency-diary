@@ -1,3 +1,6 @@
+import { nutritionLines } from './nutrition.ts'
+import { peakWeek } from './helper.ts'
+import { indexLines } from './independence.ts'
 import { date, labels, stock, weather, type Config, type Entry, type State } from './state.ts'
 import { review } from './engine.ts'
 import { period } from './seasons.ts'
@@ -46,6 +49,25 @@ function diary(s: State, notes: Record<string, string>, includePrivate: boolean)
     if (entry.kind === 'private' && !includePrivate) continue
     add(entry.day, (entry.kind === 'private' ? 'My note · ' : '') + entry.text)
     for (const line of entry.record ?? []) add(entry.day, line)
+    const point = entry.chart?.at(-1)
+    if (point)
+      add(
+        entry.day,
+        point.from +
+          ' – ' +
+          point.to +
+          ' · Home food ' +
+          Math.round(point.food * 1000) / 10 +
+          '% · Garden ' +
+          point.minutes +
+          ' min · ' +
+          (point.stress === null
+            ? 'Stress untracked'
+            : 'Avg stress ' + Math.round(point.stress * 10) / 10 + '/5') +
+          ' · Costs ' +
+          point.cost +
+          ' zł including bills.',
+      )
     add(entry.day, receipt(entry))
   }
   for (const [key, text] of Object.entries(notes)) {
@@ -97,7 +119,8 @@ function taskLines(s: State) {
         ' zł' +
         (s.intent.wh ? ' · ' + s.intent.wh + ' Wh' : ''),
     )
-  if (s.near.due >= 0) tasks.push('Return a spare part to ' + n + ' by ' + date(s, s.near.due) + '.')
+  if (s.near.due >= 0)
+    tasks.push('Return a spare part to ' + n + ' by ' + date(s, s.near.due) + '.')
   if (s.promise >= 0) tasks.push('Help ' + n + ' on ' + date(s, s.promise) + '.')
   if (s.due >= 0) tasks.push('Borrowed drill · return by ' + date(s, s.due) + '.')
   if (s.spareDue >= 0) tasks.push(shipment(s) + '.')
@@ -173,9 +196,7 @@ function inputLines(s: State) {
     'Planning estimate for a year · ' +
       plan.total +
       ' beds · ' +
-      plan.rows
-        .map((row) => row.crop + ' ' + row.kg + ' kg · ' + row.beds + ' beds')
-        .join(' · ') +
+      plan.rows.map((row) => row.crop + ' ' + row.kg + ' kg · ' + row.beds + ' beds').join(' · ') +
       '. Assumes 12% extra for losses; yields depend on soil and weather.',
     ...yieldLines(s),
   ]
@@ -197,7 +218,9 @@ function serviceLines(s: State) {
         (h.test === 1 ? '' : 's') +
         '.'
       : '',
-    h.reportDay >= 0 ? 'Water report · dated ' + date(s, h.reportDay) + ' · ' + wellStatus(s) + '.' : '',
+    h.reportDay >= 0
+      ? 'Water report · dated ' + date(s, h.reportDay) + ' · ' + wellStatus(s) + '.'
+      : '',
     h.bore ? 'New bore · contractor due in ' + h.bore + ' days.' : '',
     lastBattery
       ? 'Battery replacements · ' +
@@ -236,11 +259,7 @@ function serviceLines(s: State) {
       : '',
     t.runs >= 0
       ? 'Drip lines · ' +
-        (t.retired
-          ? 'retired'
-          : t.life
-            ? t.life + ' hose passes left'
-            : 'stopped or worn out') +
+        (t.retired ? 'retired' : t.life ? t.life + ' hose passes left' : 'stopped or worn out') +
         ' · ' +
         t.repairs +
         ' repairs · ' +
@@ -263,6 +282,13 @@ function billLines(s: State) {
       ' zł · charged on the last day of each month · next ' +
       date(s, nextBillDay(s)) +
       '.',
+    'Backup heat · ' +
+      t.backupGridWh / 1000 +
+      ' kWh direct mains at ' +
+      c.backupGrosz +
+      ' gr/kWh extra · ' +
+      t.backupBilled +
+      ' zł included in bills.',
     'Bills realized · ' +
       t.billed +
       ' zł billed · ' +
@@ -276,7 +302,8 @@ function billLines(s: State) {
             c.truckCost +
             ' zł a visit · ' +
             (h.monthly
-              ? 'booked every 30 days' + (h.next >= 0 ? ' · next booked day ' + date(s, h.next) : '')
+              ? 'booked every 30 days' +
+                (h.next >= 0 ? ' · next booked day ' + date(s, h.next) : '')
               : 'booked when the ' + c.wasteCapacity + ' L tank fills') +
             '.',
         ]
@@ -321,12 +348,7 @@ function billLines(s: State) {
 
 function assumptionLines(s: State) {
   const t = s.totals
-  const keys = [
-    ...new Set([
-      ...s.read,
-      ...s.read.flatMap((id) => lessonById.get(id)?.refs ?? []),
-    ]),
-  ]
+  const keys = [...new Set([...s.read, ...s.read.flatMap((id) => lessonById.get(id)?.refs ?? [])])]
   const readAudits = keys.flatMap((key) => {
     const audit = audits[key]
     return audit
@@ -366,7 +388,9 @@ function assumptionLines(s: State) {
     ...(s.arrears ? ['Open bill · ' + s.arrears + ' zł still due.'] : []),
     ...readAudits,
     ...lastUnknown.map((line) => 'Last AI answer still open · ' + line),
-    ...(s.read.length ? [] : ['No guide lesson read yet; no source assumption has been checked in this diary.']),
+    ...(s.read.length
+      ? []
+      : ['No guide lesson read yet; no source assumption has been checked in this diary.']),
     audits.tools.bookStatus,
     audits.tools.seminarStatus,
   ]
@@ -406,7 +430,9 @@ function sourceLines(s: State) {
           (s.applied.includes(lesson.id) ? ' · applied in a chore' : ''),
       )
     }
-    lines.push('References · page numbers and links are references, not independently checked text.')
+    lines.push(
+      'References · page numbers and links are references, not independently checked text.',
+    )
   }
   if (s.course.saved || s.course.skills.length)
     lines.push(
@@ -428,7 +454,8 @@ export function journal(s: State, options: JournalOptions = {}) {
   const notes = options.notes ?? {}
   const privateTotal = privateCount(s, notes)
   const lines = diary(s, notes, includePrivate)
-  const sections = (title: string, body: readonly string[]) => '## ' + title + '\n\n' + body.join('\n\n')
+  const sections = (title: string, body: readonly string[]) =>
+    '## ' + title + '\n\n' + body.join('\n\n')
   const parts = [
     [
       '# ' + s.world.settings.village + ' · ' + date(s),
@@ -454,6 +481,22 @@ export function journal(s: State, options: JournalOptions = {}) {
         : 'Private notes · none recorded.',
     ].join('\n\n'),
     sections('Balances · realized counters', review(s)),
+    sections('Household · ' + count(s.cfg.people, 'resident'), [
+      ...indexLines(s),
+      ...(s.day ? nutritionLines(s).slice(0, 6) : ['No completed meals yet.']),
+      'Purchased · ' +
+        s.totals.bought +
+        ' kg since arrival. High stress · ' +
+        s.mind.highDays +
+        ' days.',
+      s.day
+        ? 'Peak garden work · ' +
+          Math.round(peakWeek(s.field.minutes) / 6) / 10 +
+          ' h over up to seven days in the last ' +
+          s.coverage.days.length +
+          ' days.'
+        : 'No work history yet.',
+    ]),
     sections('Land', landLines(s)),
     sections('Seasonal tasks and dates', taskLines(s)),
     sections('Inputs and stores', inputLines(s)),
@@ -477,18 +520,15 @@ export function journal(s: State, options: JournalOptions = {}) {
     ),
     sections(
       'Seasons · realized',
-      s.seasons.length ? s.seasons.flatMap((season) => period(s, season)) : ['No season has closed yet.'],
+      s.seasons.length
+        ? s.seasons.flatMap((season) => period(s, season))
+        : ['No season has closed yet.'],
     ),
     sections('Sources and lesson references', sourceLines(s)),
-    sections(
-      'My settings and assumptions',
-      [
-        'Settings used · these values drive costs, yields, intervals and limits in this diary. They are model assumptions, not measurements.',
-        ...Object.entries(s.cfg).map(
-          ([key, value]) => labels[key as keyof Config] + ' · ' + value,
-        ),
-      ],
-    ),
+    sections('My settings and assumptions', [
+      'Settings used · these values drive costs, yields, intervals and limits in this diary. They are model assumptions, not measurements.',
+      ...Object.entries(s.cfg).map(([key, value]) => labels[key as keyof Config] + ' · ' + value),
+    ]),
     '## Diary · chronological, newest last' +
       (lines.length
         ? '\n\n' +

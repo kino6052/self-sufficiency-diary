@@ -1,3 +1,4 @@
+import { pendingHeat } from './money.ts'
 import { drinkNeed, potable, utilityNeed, capacity, waterShort, wellOpen } from './reserves.ts'
 import { rules } from '../needs/generated.ts'
 import { stream } from '../../../shared/world/generate.ts'
@@ -530,6 +531,22 @@ export function householdLines(s: State, when: (day: number) => string = (day) =
     h.toilet
       ? 'Composting toilet · ' + h.toiletUse + '/' + c.toiletLimit + ' uses'
       : 'Flush toilet',
+    '⚡ Backup · ' +
+      s.totals.backupGridWh / 1000 +
+      ' kWh direct mains · ' +
+      c.backupGrosz +
+      ' gr/kWh extra · ' +
+      s.totals.backupBilled +
+      ' zł billed · ' +
+      pendingHeat(s) +
+      ' zł on the next bill (scenario).',
+    'Fixed bill · ' +
+      c.bill +
+      ' zł/month including ordinary loads. Heater service ' +
+      c.heatService +
+      ' zł · breakdown ' +
+      c.heatRepair +
+      ' zł.',
     'Heater · ' + h.heatLeft + ' nights left · ' + (s.insulated ? 'insulated' : 'draughty'),
     ...(h.heatPreventive + h.heatBreakdowns
       ? [
@@ -655,7 +672,11 @@ export function batteryDecision(s: State) {
     return {
       kind: 'unavailable' as const,
       action: 'wait' as const,
-      why: 'Battery replacement is unavailable: no shop nearby. I have ' + h.health + '% health.' + task,
+      why:
+        'Battery replacement is unavailable: no shop nearby. I have ' +
+        h.health +
+        '% health.' +
+        task,
     }
   if (waterShort(s))
     return {
@@ -727,13 +748,9 @@ export function heaterDecision(s: State, w: Sky) {
         kind: 'preventive' as const,
         action: 'heat:repair' as const,
         why:
-          'The heater has ' +
-          h.heatLeft +
-          ' cold nights left. I can service it before it fails.',
+          'The heater has ' + h.heatLeft + ' cold nights left. I can service it before it fails.',
         fallback:
-          'I couldn’t book the heater service today. It still has ' +
-          h.heatLeft +
-          ' nights left.',
+          'I couldn’t book the heater service today. It still has ' + h.heatLeft + ' nights left.',
       }
     return {
       kind: 'delay' as const,
@@ -780,10 +797,7 @@ export function tendHome(s: State, w: Sky, attempt: (id: string, why?: string) =
       const backup = tryJob('heat:backup', '')
       if (backup)
         say(heat.why + ' The service call failed, so I switched to the electric backup tonight.')
-      else
-        say(
-          'No heat tonight. The repair call failed and the backup needs power I don’t have.',
-        )
+      else say('No heat tonight. The repair call failed and the backup needs power I don’t have.')
     } else {
       say((w.signal ? '' : 'No signal. ') + heat.fallback)
     }

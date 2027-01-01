@@ -1,3 +1,4 @@
+import { pendingHeat } from './money.ts'
 import { crops, foods, emptyMeal, type Crop } from './crops.ts'
 import { weather, type State } from './state.ts'
 
@@ -19,20 +20,28 @@ export function basket(c: State['cfg'], weekly: boolean) {
 export function cashReserve(s: State) {
   const c = s.cfg
   return (
-    s.arrears + c.bill + (s.varied ? basket(c, s.useWeeklyBasket).cost : c.foodPrice * c.people * 7)
+    s.arrears +
+    c.bill +
+    pendingHeat(s) +
+    (s.varied ? basket(c, s.useWeeklyBasket).cost : c.foodPrice * c.people * 7)
   )
 }
 
 // Each part is cash that must stay available for a known obligation. Parts
 // are intentionally disjoint so the report can sum them without overlap.
-export type ReservePart = { label: string; amount: number; kind: 'bill' | 'food' | 'fuel' | 'service' }
+export type ReservePart = {
+  label: string
+  amount: number
+  kind: 'bill' | 'food' | 'fuel' | 'service'
+}
 export function reserveParts(s: State): ReservePart[] {
   const c = s.cfg,
     h = s.home,
     w = weather(s)
   const parts: ReservePart[] = []
   if (s.arrears) parts.push({ label: 'Bills already due', amount: s.arrears, kind: 'bill' })
-  if (c.bill) parts.push({ label: 'Next monthly bill', amount: c.bill, kind: 'bill' })
+  if (c.bill + pendingHeat(s))
+    parts.push({ label: 'Next monthly bill', amount: c.bill + pendingHeat(s), kind: 'bill' })
   const food = s.varied ? basket(c, s.useWeeklyBasket).cost : c.foodPrice * c.people * 7
   if (food) parts.push({ label: 'Food for a week', amount: food, kind: 'food' })
   if (w.heat && c.shop && c.fuelReserveDays && s.fuel <= w.heat * c.fuelReserveDays)
@@ -56,8 +65,7 @@ export function reserveParts(s: State): ReservePart[] {
     })
   if (
     c.well &&
-    (h.result === 'spent' ||
-      (h.result === 'treated' && h.life <= c.use * c.people * 30))
+    (h.result === 'spent' || (h.result === 'treated' && h.life <= c.use * c.people * 30))
   )
     parts.push({
       label: 'Filter cartridge and retest',

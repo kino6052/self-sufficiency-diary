@@ -1,3 +1,4 @@
+import { fresh, restore } from '../src/simulation/saves.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { begin, put, stock } from '../src/simulation/state.ts'
@@ -18,11 +19,19 @@ test('the garden aim is 80% food and 20 beds per person, with limits and infeasi
   assert.equal(gardenAimInfo(two).desiredBeds, 40)
   assert.equal(gardenAimInfo(one).fits, true)
   assert.equal(gardenAimInfo(two).fits, true)
-  const limited = begin('home', 'Lublin-18', { ...compactGarden(1), plotLimit: 12, enoughPercent: 80 })
+  const limited = begin('home', 'Lublin-18', {
+    ...compactGarden(1),
+    plotLimit: 12,
+    enoughPercent: 80,
+  })
   const tight = gardenAimInfo(limited)
   assert.equal(tight.limited, true)
   assert.equal(tight.allowedBeds, 12)
-  const small = begin('home', 'Lublin-18', { ...compactGarden(1), propertyM2: 420, enoughPercent: 80 })
+  const small = begin('home', 'Lublin-18', {
+    ...compactGarden(1),
+    propertyM2: 420,
+    enoughPercent: 80,
+  })
   assert.equal(gardenAimInfo(small).fits, false)
   const text = step(limited, 'status:growing').last
   assert.match(text, /Garden scale · aim 80% homegrown food · 20 beds per person/)
@@ -30,7 +39,9 @@ test('the garden aim is 80% food and 20 beds per person, with limits and infeasi
 })
 test('a hold stops automatic expansion, retires an empty bed at a lower limit, and waits for the season review', () => {
   const s = begin('home', 'Lublin-18', { ...compactGarden(1), plotLimit: 20, enoughPercent: 80 })
-  s.beds.forEach((b) => { b.crop = 'carrot' })
+  s.beds.forEach((b) => {
+    b.crop = 'carrot'
+  })
   s.seeds.carrot = 1
   const base = step(s, 'end').coverage.days[0]
   s.coverage.days = [{ ...structuredClone(base), food: 0.1 }]
@@ -39,7 +50,10 @@ test('a hold stops automatic expansion, retires an empty bed at a lower limit, a
   assert.equal(held.garden.plan, 'hold')
   assert.equal(held.garden.review, nextSeason(s))
   assert.equal(gardenLock(held), 'hold')
-  assert.equal(improvements(held, true).some((a) => a.id === 'expand'), false)
+  assert.equal(
+    improvements(held, true).some((a) => a.id === 'expand'),
+    false,
+  )
   assert.match(held.last, /I’ll hold the garden at 2 beds until/)
   const due = structuredClone(held)
   due.day = due.garden.review
@@ -50,7 +64,7 @@ test('a hold stops automatic expansion, retires an empty bed at a lower limit, a
   const empty = begin('home', 'Lublin-18', { ...compactGarden(1), plotLimit: 20 })
   const shrunk = step(empty, 'plan:shrink')
   assert.equal(shrunk.beds.length, empty.beds.length - 1)
-  assert.equal(shrunk.cfg.plotLimit, empty.beds.length - 1)
+  assert.equal(shrunk.cfg.plotLimit, empty.cfg.plotLimit)
   assert.equal(shrunk.garden.plan, 'shrink')
 })
 test('the decision asks to shrink above 20 beds per person and holds when stress or a short day pauses projects', () => {
@@ -75,7 +89,12 @@ test('the decision asks to shrink above 20 beds per person and holds when stress
   s.beds = Array.from({ length: 21 }, () => structuredClone(s.beds[0]))
   assert.equal(gardenDecision(s).action, 'shrink')
   assert.equal(gardenDecision(s).perPerson, 21)
-  const stressed = begin('home', 'Lublin-18', { ...compactGarden(1), plotLimit: 20, mentalLoad: true, restFirst: true })
+  const stressed = begin('home', 'Lublin-18', {
+    ...compactGarden(1),
+    plotLimit: 20,
+    mentalLoad: true,
+    restFirst: true,
+  })
   stressed.mind.stress = 3
   assert.ok(pauseProjects(stressed))
   assert.equal(gardenDecision(stressed).action, 'hold')
@@ -83,14 +102,31 @@ test('the decision asks to shrink above 20 beds per person and holds when stress
   assert.ok(pauseProjects(stressed))
 })
 test('one and two residents reach the design aim, and shared washing shows up in two-person work', () => {
-  const one = run(begin('home', 'Lublin-18', { ...compactGarden(1), plotLimit: 20, enoughPercent: 80 }), Array(1095).fill('book:goalDay'))
-  const two = run(begin('home', 'Lublin-18', { ...compactGarden(2), plotLimit: 40, enoughPercent: 80 }), Array(1095).fill('book:goalDay'))
+  const one = run(
+    begin('home', 'Lublin-18', { ...compactGarden(1), plotLimit: 20, enoughPercent: 80 }),
+    Array(1095).fill('book:goalDay'),
+  )
+  const two = run(
+    begin('home', 'Lublin-18', { ...compactGarden(2), plotLimit: 40, enoughPercent: 80 }),
+    Array(1095).fill('book:goalDay'),
+  )
   assert.ok(independence(one).shares.food >= 0.8)
   assert.ok(independence(two).shares.food >= 0.79)
   assert.equal(one.beds.length, 20)
   assert.equal(two.beds.length, 40)
-  const without = run(begin('home', 'Lublin-18', { ...compactGarden(2), plotLimit: 40, helperDays: 0 }), Array(180).fill('book:goalDay'))
-  const withHelper = run(begin('home', 'Lublin-18', { ...compactGarden(2), plotLimit: 40, helperDays: 7, helperMinutes: 200 }), Array(180).fill('book:goalDay'))
+  const without = run(
+    begin('home', 'Lublin-18', { ...compactGarden(2), plotLimit: 40, helperDays: 0 }),
+    Array(180).fill('book:goalDay'),
+  )
+  const withHelper = run(
+    begin('home', 'Lublin-18', {
+      ...compactGarden(2),
+      plotLimit: 40,
+      helperDays: 7,
+      helperMinutes: 200,
+    }),
+    Array(180).fill('book:goalDay'),
+  )
   assert.equal(without.totals.helperLoads, 0)
   assert.ok(withHelper.totals.helperLoads > 0)
   assert.ok(withHelper.totals.helperMinutes > 0)
@@ -133,7 +169,12 @@ test('the rack records winter electricity, feed and water, and tolerance never e
   assert.equal(s.tech.rackWaterSpent, 3 * s.cfg.rackL)
   const report = step(s, 'status:fieldwork').last
   assert.match(report, /Rack since build · 3 tendings · 2\.9 kWh · 20 zł feed · 6 L water/)
-  const calm = begin('home', 'Lublin-18', { mentalLoad: true, effortStress: true, adaptiveStress: true, autoProjects: true })
+  const calm = begin('home', 'Lublin-18', {
+    mentalLoad: true,
+    effortStress: true,
+    adaptiveStress: true,
+    autoProjects: true,
+  })
   calm.mind.houseMinutes = 0
   calm.mind.manualMinutes = 0
   calm.mind.outings = 0
@@ -142,7 +183,10 @@ test('the rack records winter electricity, feed and water, and tolerance never e
   const untrained = structuredClone(calm)
   calm.mind.tolerance = 10
   assert.equal(effort(calm).load, effort(untrained).load)
-  assert.equal(advanceProject(calm, () => true), false)
+  assert.equal(
+    advanceProject(calm, () => true),
+    false,
+  )
 })
 test('the time trial compares one bed under four conditions without changing the diary', () => {
   const s = begin('home', 'Lublin-18', {
@@ -159,4 +203,31 @@ test('the time trial compares one bed under four conditions without changing the
   for (const label of ['Abundant time', 'Short days', 'High stress', 'After a long break'])
     assert.ok(text.includes(label), label)
   assert.match(text, /never erase hunger, mistakes or overdue bills/)
+})
+
+test('retirement expires at review and preserves land and time constraints', () => {
+  const start = begin('home', 'Lublin-18')
+  const shrunk = step(start, 'plan:shrink')
+  const reviewed = run(shrunk, [...Array(shrunk.garden.review).fill('book:goalDay'), 'plan:review'])
+  assert.equal(reviewed.cfg.plotLimit, start.cfg.plotLimit)
+  const expanded = step(reviewed, 'expand')
+  assert.equal(expanded.left, reviewed.left - start.cfg.markMin)
+  assert.equal(expanded.beds.length, start.beds.length)
+})
+
+test('downsizing keeps the physical boundary and replays a later expansion', () => {
+  const s = begin('home', 'Lublin-18', { propertyM2: 420 })
+  const small = step(s, 'plan:shrink')
+  const path = [
+    'plan:shrink',
+    ...Array(small.garden.review).fill('book:goalDay'),
+    'plan:review',
+    'expand',
+  ]
+  const back = run(s, path)
+  assert.equal(back.beds.length, 2)
+  assert.equal(back.cfg.plotLimit, s.cfg.plotLimit)
+  assert.equal(s.cfg.plotLimit, 2)
+  assert.throws(() => step(step(back, 'end'), 'expand'))
+  assert.deepEqual(restore({ ...fresh('home', 'Lublin-18', { propertyM2: 420 }), path }), back)
 })

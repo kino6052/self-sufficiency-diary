@@ -1,7 +1,18 @@
 import { crops, type Crop } from './crops.ts'
 import type { State } from './state.ts'
 
-export const ration = { potato: 1, bean: 2, carrot: 3, sunflower: 1, tomato: 0 }
+export const menu: readonly Crop[] = [
+  'carrot',
+  'bean',
+  'potato',
+  'carrot',
+  'sunflower',
+  'bean',
+  'carrot',
+]
+export const ration = Object.fromEntries(
+  crops.map((crop) => [crop, menu.filter((item) => item === crop).length]),
+) as Record<Crop, number>
 export const portions = Object.values(ration).reduce((a, b) => a + b, 0)
 export function mealStock(s: State) {
   const lots = s.food.filter(

@@ -1,3 +1,4 @@
+import { pendingHeat } from './money.ts'
 import { adapt, effort, effortDay } from './effort.ts'
 import { waterShort } from './reserves.ts'
 import { dripDue } from './gardenTech.ts'
@@ -13,7 +14,7 @@ const responsibilities: [string, RegExp][] = [
   ['heating', /^(wood|fuel|seal)$/],
   [
     'beds',
-    /^(fruit:|gravity:|plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
+    /^(rows:|fruit:|gravity:|plot:|clear|expand|soil:|amend:|compost|plant:|seed:|lift:|keep:|mulch:|field:|irrigate|tech:(sow|hoe|run|test))/,
   ],
   ['windowsill', /^tech:(tray|mist|cut)$/],
   ['spinach rack', /^tech:(tend|rack)$/],
@@ -92,7 +93,7 @@ export function outlook(s: State) {
   if (c.upkeep && s.home.waste >= c.wasteCapacity * 0.75) urgent.push('the sealed tank')
   if (c.well && !s.pump) urgent.push('the stopped pump')
   else if (c.well && s.pump < c.wear && s.pump <= c.serviceWarning) open.push('pump service')
-  if (s.arrears || (w.bill && s.cash < c.bill)) urgent.push('unpaid bills')
+  if (s.arrears || (w.bill && s.cash < c.bill + pendingHeat(s))) urgent.push('unpaid bills')
   if (s.field.issue && !s.field.issue.tried) urgent.push('wilting plants')
   if (s.promise === s.day || (s.drill && s.due <= s.day)) urgent.push('a promise due today')
   else if (s.promise > s.day || s.drill || s.near.due >= 0) open.push('a commitment')
@@ -110,7 +111,7 @@ export function outlook(s: State) {
     )
   )
     open.push('bed care')
-  if (s.tech.tray) open.push('the windowsill greens')
+  if (s.replayRules !== 1 && s.tech.tray) open.push('the windowsill greens')
   if (s.tech.rack && !s.tech.tended) open.push('the spinach rack')
   if (dripDue(s) || s.tech.runs === 0 || s.valve === 0) open.push('irrigation maintenance')
   const elapsed = m.wait + 1 - c.waitDays
@@ -127,7 +128,7 @@ export function outlook(s: State) {
   // No time off from daily checks can keep a small system on my mind, too.
   const watching =
     s.plot.strips.length > 0 ||
-    s.tech.tray ||
+    (s.replayRules !== 1 && s.tech.tray) ||
     s.tech.rack ||
     s.beds.some((b) => b.crop && !b.ready) ||
     (s.pump === 0 && c.well)

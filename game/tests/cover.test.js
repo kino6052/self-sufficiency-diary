@@ -55,10 +55,16 @@ test('one helper can cover one harvest and one water check per available day, wi
   const a = step(s, 'away:goAlone:3')
   assert.equal(a.totals.helperHarvests, 1)
   assert.ok(a.totals.helperWaterChecks > 0)
-  assert.equal(a.totals.helperMinutes, a.workDays.helper.reduce((sum, min) => sum + min, 0))
+  assert.equal(
+    a.totals.helperMinutes,
+    a.workDays.helper.reduce((sum, min) => sum + min, 0),
+  )
   assert.ok(a.workDays.helper.every((min) => min <= 60))
   assert.equal(a.totals.work, 0)
-  assert.equal(a.workDays.diarist.reduce((sum, min) => sum + min, 0), 0)
+  assert.equal(
+    a.workDays.diarist.reduce((sum, min) => sum + min, 0),
+    0,
+  )
   const record = a.log.at(-1).record
   const harvest = record.filter((line) => /Ala · \d+ kg stored/.test(line))
   const water = record.filter((line) => /Ala · \d+ L went to/.test(line))
@@ -76,7 +82,10 @@ test('a helper one minute short cannot finish the harvest, and one that is absen
   assert.ok(blocked.workDays.helper.every((min) => min <= 44))
   assert.ok(blocked.totals.fieldLoss > 0)
 
-  const absent = step(harvestReady(home(2, { helperDays: 7, helperMinutes: 60 }), true), 'away:go:3')
+  const absent = step(
+    harvestReady(home(2, { helperDays: 7, helperMinutes: 60 }), true),
+    'away:go:3',
+  )
   assert.equal(absent.totals.helperMinutes, 0)
   assert.equal(absent.totals.helperHarvests, 0)
   assert.equal(absent.totals.helperWaterChecks, 0)
@@ -188,4 +197,50 @@ test('an alone trip previews the helper stay and replays deterministically', () 
   assert.equal(a.totals.atHomeMeals, 7)
   assert.equal(a.totals.helperMinutes, 0)
   assert.deepEqual(a, restore(JSON.parse(JSON.stringify(save))))
+})
+
+test('solo travel charges only the traveller and protects everyone at home', () => {
+  for (const people of [2, 3, 4])
+    for (const extra of [-1, 0]) {
+      const s = home(people, {
+        helperDays: 7,
+        helperMinutes: 60,
+        water: (people - 1) * 5 + 10 + extra,
+      })
+      Object.assign(s.beds[0], {
+        crop: 'potato',
+        planted: s.day - 20,
+        days: 100,
+        growth: 20,
+        wet: 0,
+      })
+      const a = step(s, 'away:goAlone:3')
+      assert.equal(a.totals.bought - s.totals.bought, 3)
+      assert.equal(a.totals.atHomeMeals, 3 * (people - 1))
+      assert.equal(a.workDays.helper[0], extra === 0 ? s.cfg.handWaterMin : 0)
+      assert.equal(a.totals.irrigated, extra === 0 ? 10 : 0)
+      assert.equal(a.totals.travelSpent, tripPlan(s, 3, true).cost)
+    }
+})
+
+test('the first solo night keeps ten utility litres for two, even when later nights run short', () => {
+  const s = begin('home', 'Lublin-18', {
+    ...base,
+    people: 3,
+    helperDays: 7,
+    helperMinutes: 60,
+    water: 15,
+  })
+  Object.assign(s.beds[0], { crop: 'potato', planted: -20, days: 100, growth: 20, wet: 0 })
+  const a = step(s, 'away:goAlone:3')
+  assert.equal(a.workDays.helper[0], 0)
+  assert.equal(a.totals.irrigated, 0)
+  assert.equal(a.totals.thirst, 15)
+  assert.ok(
+    !a.log.at(-1).record.some((line) => line.startsWith('17 Apr') && line.includes('L short')),
+  )
+  assert.equal(s.cash - a.cash, tripPlan(s, 3, true).cost)
+  assert.equal(a.totals.travelMeals, 3)
+  assert.equal(a.totals.atHomeMeals, 6)
+  assert.match(a.last, /2 residents ate 6 kg/)
 })

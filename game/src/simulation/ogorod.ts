@@ -26,6 +26,9 @@ export type Strip = {
 }
 export function plotState() {
   return {
+    surveyed: false,
+    trial: 0,
+    menuDay: 0,
     soil: soilState(),
     grams: { bean: 0, potato: 0, sunflower: 0 },
     strips: [] as Strip[],
@@ -41,7 +44,7 @@ export function land(s: State) {
   const orchard =
     (s.fruit.apple.planted ? c.appleArea : 0) + (s.fruit.berry.planted ? c.berryArea : 0)
   const available = c.propertyM2 - c.homeM2 - beds
-  const field = c.ogorod ? Math.min(available, c.rowsM2 * c.people) : 0
+  const field = c.ogorod ? Math.min(available, (s.plot.trial || c.rowsM2) * c.people) : 0
   const potato = Math.floor(field / 15),
     sunflower = Math.floor(field / 6)
   return {
@@ -50,6 +53,19 @@ export function land(s: State) {
     orchard,
     remaining: available - field - orchard,
     areas: { potato, sunflower, bean: field - potato - sunflower },
+  }
+}
+// Reserve every possible bed before committing open ground for a season.
+export function rowTrial(s: State) {
+  const c = s.cfg
+  const free = land(s).remaining - (c.plotLimit - s.beds.length) * c.bedM2
+  const area = Math.min(Math.floor(free / c.people), c.rowsM2, c.trialArea)
+  const potatoes = Math.floor((area * c.people) / 15)
+  return {
+    free,
+    area,
+    seed: Math.ceil(potatoes * spec.potato.seed),
+    minutes: 10 + Math.min(c.rowBatch, potatoes) * Math.max(spec.potato.plant, spec.potato.lift),
   }
 }
 const age = (s: State, b: Strip) => s.day - b.day
@@ -285,6 +301,11 @@ export function plotLines(s: State) {
       (a.orchard ? a.orchard + ' for fruit · ' : '') +
       a.remaining +
       ' free',
+    ...(p.trial
+      ? [
+          '🥔 Rain-fed trial · compare the harvest with the seed bill and your busiest week. After lifting the last section you can go back to beds.',
+        ]
+      : []),
     'Open rows · ' +
       a.field +
       ' m² · ' +

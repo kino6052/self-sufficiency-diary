@@ -10,7 +10,7 @@ export function gardenAimInfo(s: State) {
   const c = s.cfg,
     desired = gardenAim.bedsPerPerson * c.people,
     orchard = land(s).orchard,
-    rows = c.ogorod ? c.rowsM2 * c.people : 0,
+    rows = c.ogorod ? (s.plot.trial || c.rowsM2) * c.people : 0,
     needed = c.homeM2 + desired * c.bedM2 + rows + orchard
   return {
     food: Math.min(c.enoughPercent, gardenAim.food) / 100,
@@ -40,7 +40,8 @@ export function gardenDecision(s: State) {
   if (food < aim.food - 1e-9) {
     if (pause) reason = pause
     else if (diminishing)
-      reason = 'Last year’s extra garden hours did not add food coverage; I’ll hold before trying another bed.'
+      reason =
+        'Last year’s extra garden hours did not add food coverage; I’ll hold before trying another bed.'
     else if (limit === 'none' && s.beds.length < c.plotLimit) {
       action = 'expand'
       reason =
@@ -60,7 +61,8 @@ export function gardenDecision(s: State) {
       round(per) +
       ' beds per person; that is above the ' +
       gardenAim.bedsPerPerson +
-      '-bed aim.' + (emptyBed >= 0 ? ' One empty bed can be retired.' : '')
+      '-bed aim.' +
+      (emptyBed >= 0 ? ' One empty bed can be retired.' : '')
   else if (diminishing)
     reason =
       'Food coverage stayed at ' +
@@ -96,7 +98,11 @@ export function gardenDecisionLines(s: State) {
   const d = gardenDecision(s),
     aim = d.aim
   return [
-    'Garden scale · aim ' + gardenAim.food + '% homegrown food · ' + gardenAim.bedsPerPerson + ' beds per person',
+    'Garden scale · aim ' +
+      gardenAim.food +
+      '% homegrown food · ' +
+      gardenAim.bedsPerPerson +
+      ' beds per person',
     'Now · ' +
       d.beds +
       ' beds (' +
@@ -105,10 +111,15 @@ export function gardenDecisionLines(s: State) {
       percent(d.food) +
       ' homegrown food',
     '20-bed aim · ' +
-      (aim.fits ? 'fits the plot' : 'does not fit: ' + aim.needed + ' m² needed, ' + aim.free + ' m² free') +
+      (aim.fits
+        ? 'fits the plot'
+        : 'does not fit: ' + aim.needed + ' m² needed, ' + aim.free + ' m² free') +
       (aim.limited ? ' · configured limit ' + s.cfg.plotLimit + ' beds' : ''),
     'Next constraint · ' + aim.limit.line,
     'Suggested · ' + d.action + ' · ' + d.reason + '.',
-    'Reconsider · ' + d.reviewDate + (d.locked ? ' · holding as planned until then' : '') + ' · the next action stays yours.',
+    'Reconsider · ' +
+      d.reviewDate +
+      (d.locked ? ' · holding as planned until then' : '') +
+      ' · the next action stays yours.',
   ]
 }

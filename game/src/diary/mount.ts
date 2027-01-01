@@ -1,3 +1,4 @@
+import { arrival } from '../simulation/arrival.ts'
 import { chart } from './chart.ts'
 import { illustrate } from './illustrate.ts'
 import { trends } from '../simulation/trends.ts'
@@ -43,7 +44,12 @@ import {
 import { actions, step, priority, review } from '../simulation/engine.ts'
 import { seminars } from '../simulation/seminars.ts'
 import { lessons } from '../simulation/school.ts'
-import { fresh as createSave, restore as replay, type Save } from '../simulation/saves.ts'
+import {
+  ambiguousReader,
+  fresh as createSave,
+  restore as replay,
+  type Save,
+} from '../simulation/saves.ts'
 import { landscape } from '../../../shared/world/map.ts'
 type Collection = {
   begin: typeof household
@@ -61,7 +67,35 @@ export function mount({
   const scenarios = extension?.scenarios ?? {}
   const fresh = (mode: string, seed: string, settings?: Settings) =>
     createSave(mode, seed, settings, begin)
-  const restore = (save: Save, kind: 'game' | 'practice') => replay(save, kind, begin)
+  const selectedRules = new WeakMap<Save, 1 | 2>()
+  function restore(save: Save, kind: 'game' | 'practice') {
+    if (kind === 'practice' || !ambiguousReader(save)) return replay(save, kind, begin)
+    for (const legacy of [1, 2] as const) {
+      let preview: State
+      try {
+        preview = replay({ ...save, legacy }, kind, begin)
+      } catch {
+        continue
+      }
+      if (
+        window.confirm(
+          'Incomplete settings. Reader ' +
+            legacy +
+            ' replayed every action. ' +
+            date(preview) +
+            ' · ' +
+            preview.cash +
+            ' zł · ' +
+            preview.water +
+            ' L. Open this result? Cancel to skip.',
+        )
+      ) {
+        selectedRules.set(save, legacy)
+        return preview
+      }
+    }
+    throw Error('No recovery selected')
+  }
   const main = document.querySelector('main')!
   const drawer = document.querySelector('dialog')!
   const pages = document.querySelector('#pages')!
@@ -133,6 +167,19 @@ export function mount({
     book?.set(autoplay && !s.debug)
     render(save.path.length === 0)
   }
+  // Keep an untouched slot when an older diary is continued or edited.
+  function writableSlot() {
+    const original = slot()
+    if (practice || original.rules) return original
+    const copy: Save = {
+      ...structuredClone(original),
+      legacy: selectedRules.get(original) ?? original.legacy,
+      rules: 3,
+      history: original.path.length,
+    }
+    index = slots.push(copy) - 1
+    return copy
+  }
   function act(id: string, recheck?: string) {
     const text = slot().notes[s.day]?.trim()
     const ids = text && !id.startsWith('note:') ? ['note:' + text, id] : [id]
@@ -151,8 +198,9 @@ export function mount({
     if (recheck) ids.push(recheck)
     const day = s.day
     s = ids.reduce(step, s)
-    delete slot().notes[day]
-    slot().path.push(...ids)
+    const active = writableSlot()
+    delete active.notes[day]
+    active.path.push(...ids)
     render(true)
   }
   function download(name: string, text: string) {
@@ -187,10 +235,7 @@ export function mount({
         m === 'home'
           ? 'A daily diary with no end date.'
           : scenarios[m].question + ' Review after ' + scenarios[m].days + ' days.'
-      edits =
-        m === 'home'
-          ? { seasonChance: gardenRisk, microgreens: true, autoProjects: true, upkeep: true }
-          : {}
+      edits = m === 'home' ? { ...arrival } : {}
       form.replaceChildren()
       const base = begin(m, seed.value.trim() || 'Lublin-17', edits)
       const people = panel(form, 'Village names')
@@ -427,7 +472,7 @@ export function mount({
     const submit = button(diary, 'Add to diary', () => act('note:' + input.value.trim()))
     submit.disabled = !input.value.trim()
     input.oninput = () => {
-      slot().notes[s.day] = input.value
+      writableSlot().notes[s.day] = input.value
       submit.disabled = !input.value.trim()
       save()
     }
@@ -547,9 +592,7 @@ export function mount({
     function show() {
       list.replaceChildren()
       const extra = home
-        ? Object.fromEntries(
-            Object.entries(notes).map(([id, n]) => [id, n.idea + ' ' + n.number]),
-          )
+        ? Object.fromEntries(Object.entries(notes).map(([id, n]) => [id, n.idea + ' ' + n.number]))
         : {}
       const items = searchGuide(search.value, home ? bookLessons : lessons, extra)
       items.sort(
@@ -871,11 +914,16 @@ export function mount({
           i +
             1 +
             ' · ' +
-            (x.path.includes('debug:start') ? 'DEBUG · ' : '') +
-            branchLabel(x.path) +
-            x.config.player +
-            ' · ' +
-            (x.mode === 'home' ? x.config.village : title(x.mode)),
+            (!x?.config ||
+            !Array.isArray(x.path) ||
+            !x.path.every((id) => typeof id === 'string') ||
+            (x.mode === 'home') === practice
+              ? 'Recovery copy'
+              : (x.path.includes('debug:start') ? 'DEBUG · ' : '') +
+                branchLabel(x.path) +
+                x.config.player +
+                ' · ' +
+                (x.mode === 'home' ? x.config.village : title(x.mode))),
         ).value = String(i)),
     )
     menu.selectedIndex = index
@@ -1016,8 +1064,11 @@ export function mount({
     add(choicesTitle, 'small', s.left + ' min left')
     const options = actions(s),
       pick =
-        (slot().path.at(-1)?.match(/^away:go(?:Alone)?:/) ? firstJob(s) : undefined) ??
-        priority(s)
+        (slot()
+          .path.at(-1)
+          ?.match(/^away:go(?:Alone)?:/)
+          ? firstJob(s)
+          : undefined) ?? priority(s)
     function action(p: Element, a: (typeof options)[number], recheck?: string) {
       const cost = [a.min + ' min', a.cost ? a.cost + ' zł' : '', a.wh ? a.wh + ' Wh' : '']
         .filter(Boolean)
@@ -1197,7 +1248,12 @@ export function mount({
         'Same seed, weather and starting pantry for one year. One copy keeps the plan, one adds a bed, one shifts a bed’s area into open rows and one tries a simpler mixed basket.',
       )
       button(expansion, 'Compare the plot', () => act('garden:compare'), 'No time used')
-      button(expansion, 'Compare under short days or stress', () => act('garden:time'), 'No time used')
+      button(
+        expansion,
+        'Compare under short days or stress',
+        () => act('garden:time'),
+        'No time used',
+      )
       if (options.some((a) => a.id === 'expand' && !a.block))
         button(expansion, 'Mark out another bed', () => act('expand'), 'Normal action')
       if (options.some((a) => a.id === 'plot:open' && !a.block))
@@ -1364,7 +1420,14 @@ export function mount({
   menu.onchange = () => {
     book?.pause()
     const next = menu.selectedIndex
-    s = restore(slots[next], family)
+    try {
+      s = restore(slots[next], family)
+    } catch {
+      menu.selectedIndex = index
+      status.textContent = 'Could not replay this diary. Downloading its original data.'
+      download('diary-recovery.json', JSON.stringify(slots[next]))
+      return
+    }
     index = next
     render()
   }
@@ -1380,32 +1443,41 @@ export function mount({
   try {
     const data = JSON.parse(raw ?? 'null')
     if (data) {
-      if (data.slots.some((x: Save) => (x.mode === 'home') === practice))
-        throw Error('Wrong save type')
-      s = restore(data.slots[data.index], family)
+      const order = [...new Set<number>([data.index, ...data.slots.map((_: Save, i: number) => i)])]
+      const usable = order.find((i) => {
+        try {
+          s = restore(data.slots[i], family)
+          return true
+        } catch {
+          return false
+        }
+      })
+      if (usable === undefined) throw Error('No readable diary')
       slots = data.slots
-      index = data.index
+      index = usable
       render()
+      if (index !== data.index)
+        status.textContent = 'Opened a readable diary. Select the failed diary to export its data.'
     } else
       load(
         fresh(
           practice ? names[1] : 'home',
           practice ? 'Lublin-17' : 'Lublin-18',
-          practice
-            ? {}
-            : { seasonChance: gardenRisk, microgreens: true, autoProjects: true, upkeep: true },
+          practice ? {} : arrival,
         ),
         true,
       )
   } catch {
     readError = true
+    if (raw) {
+      const original = raw
+      button(document.body, 'Export original diaries', () => download('diaries.json', original))
+    }
     load(
       fresh(
         practice ? names[1] : 'home',
         practice ? 'Lublin-17' : 'Lublin-18',
-        practice
-          ? {}
-          : { seasonChance: gardenRisk, microgreens: true, autoProjects: true, upkeep: true },
+        practice ? {} : arrival,
       ),
     )
   }

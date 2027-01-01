@@ -1,14 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { begin } from '../game/src/simulation/state.ts'
-import { step } from '../game/src/simulation/engine.ts'
+import { run } from '../game/src/simulation/engine.ts'
 import { compactGarden } from '../game/src/simulation/growingPlan.ts'
-import { gardenRisk } from '../game/src/simulation/severe.ts'
+import { arrival } from '../game/src/simulation/arrival.ts'
 import { independence } from '../game/src/simulation/independence.ts'
 import { nutrition } from '../game/src/simulation/nutrition.ts'
 
 // The actual switches in the setup panel for a new household. Bare begin() has
 // different defaults (seasonChance 0, microgreens/autoProjects/upkeep false).
-export const UI = { seasonChance: gardenRisk, microgreens: true, autoProjects: true, upkeep: true }
+export const UI = arrival
 
 // The setup panel's default "Open rows" preset: standard budget, source 0,
 // seasonal risk 40%, paced at 20 h/week, soil care on, no orchard or smart kit.
@@ -16,6 +16,8 @@ export function compactUI(people = 1) {
   return {
     ...compactGarden(people),
     ...UI,
+    exploreRows: false,
+    backupGrosz: 0,
     wellCase: 0,
     soilCare: true,
     gardenHours: 20,
@@ -26,7 +28,9 @@ export function compactUI(people = 1) {
 const ADVERSE = { minutes: 150, wellCase: 3, boreChance: 0, outage: 60, signalLoss: 75 }
 
 function pathKind(days, plan) {
-  return plan ? ['status:growing', ...Array(days).fill('book:goalDay'), ...(days ? ['status:balance'] : [])] : Array(days).fill('book:goalDay')
+  return plan
+    ? ['status:growing', ...Array(days).fill('book:goalDay'), ...(days ? ['status:balance'] : [])]
+    : Array(days).fill('book:goalDay')
 }
 
 export function scenarios() {
@@ -97,17 +101,22 @@ function repairSpend(s) {
   )
 }
 
+export function homeMassShare(s) {
+  const days = s.coverage.days
+  return days.length ? days.reduce((n, d) => n + d.food, 0) / (days.length * s.cfg.people) : null
+}
+
 export function capture(scenario) {
-  let s = begin('home', scenario.seed, scenario.settings)
-  const start = s.day
+  const initial = begin('home', scenario.seed, scenario.settings)
+  const start = initial.day
   let noWorkDays = 0
-  let maxStress = s.mind.stress
-  for (const id of scenario.path) {
-    const before = s.totals.work
-    s = step(s, id)
+  let maxStress = initial.mind.stress
+  let before = initial.totals.work
+  const s = run(initial, scenario.path, (s, id) => {
     if (id === 'book:goalDay' && s.totals.work === before) noWorkDays++
     maxStress = Math.max(maxStress, s.mind.stress)
-  }
+    before = s.totals.work
+  })
   const ind = independence(s),
     nut = nutrition(s),
     t = s.totals,
@@ -124,7 +133,14 @@ export function capture(scenario) {
     horizon: s.day - start,
     resolved: s.cfg,
     metrics: {
-      foodHomeKg: ind.shares.food,
+      foodHomeKg: homeMassShare(s),
+      heat: ind.shares.heat,
+      shortKg: t.short,
+      boughtKg: t.bought,
+      spoiledKg: t.spoiled,
+      backupNights: t.backupNights,
+      backupGridWh: t.backupGridWh,
+      backupBilled: t.backupBilled,
       foodHomeTarget: nut.home,
       foodAllTarget: nut.overall,
       water: ind.shares.water,
@@ -206,19 +222,29 @@ export function runCalibration(args = [], print = console.log) {
     return records
   }
   print('Household calibration · revision ' + revision() + ' · Node ' + process.version)
-  print('New household: UI switches ' + JSON.stringify(UI) + '; all other fields are begin() defaults; path: book:goalDay × days.')
-  print('Compact: Lublin-18, compactGarden(n), ' + JSON.stringify({
-    microgreens: true,
-    autoProjects: true,
-    upkeep: true,
-    wellCase: 0,
-    seasonChance: gardenRisk,
-    soilCare: true,
-    gardenHours: 20,
-    smartGarden: false,
-  }) + '; path: status:growing, book:goalDay × days, status:balance.')
+  print(
+    'New household: UI switches ' +
+      JSON.stringify(UI) +
+      '; all other fields are begin() defaults; path: book:goalDay × days.',
+  )
+  print(
+    'Compact: Lublin-18, compactGarden(n), ' +
+      JSON.stringify({
+        microgreens: true,
+        autoProjects: true,
+        upkeep: true,
+        wellCase: 0,
+        seasonChance: gardenRisk,
+        soilCare: true,
+        gardenHours: 20,
+        smartGarden: false,
+      }) +
+      '; path: status:growing, book:goalDay × days, status:balance.',
+  )
   print('Adverse: compact 1 plus ' + JSON.stringify(ADVERSE) + '; path as compact.')
-  print('Food home kg is independence() share; targets are nutrition().home and nutrition().overall. No-work days are days whose recorded work minutes did not rise.')
+  print(
+    'Food home kg is independence() share; targets are nutrition().home and nutrition().overall. No-work days are days whose recorded work minutes did not rise.',
+  )
   print(table(records))
   return records
 }

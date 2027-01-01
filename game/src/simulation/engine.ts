@@ -51,7 +51,7 @@ function perform(s: State, a: Action) {
       : null
   if (
     s.mode === 'home' &&
-    (/^(fruit:|gravity:|plot:|soil:|amend:|plant:|lift:|keep:|mulch:|try:|tech:|field:)/.test(
+    (/^(rows:|fruit:|gravity:|plot:|soil:|amend:|plant:|lift:|keep:|mulch:|try:|tech:|field:)/.test(
       a.id,
     ) ||
       ['expand', 'clear', 'compost', 'irrigate'].includes(a.id))
@@ -73,7 +73,9 @@ function perform(s: State, a: Action) {
     t.backupWh += a.wh
   }
   if (a.group === 'Household services') s.home.spent += a.cost
+  const beforeGrid = t.grid
   power(s, a.wh, weather(s))
+  if (a.id === 'heat:backup') t.backupGridWh += t.grid - beforeGrid
   if (a.group === 'Study & AI') t.study += a.min
   else if (!['film', 'read', 'visit'].includes(a.id)) {
     t.work += a.min
@@ -272,9 +274,12 @@ function apply(s: State, id: string) {
   perform(s, a)
   if (s.priority === id) s.priority = ''
 }
-export function run(initial: State, path: string[]) {
+export function run(initial: State, path: string[], observe?: (s: State, id: string) => void) {
   const state = structuredClone(initial)
-  for (const id of path) apply(state, id)
+  for (const id of path) {
+    apply(state, id)
+    observe?.(state, id)
+  }
   return state
 }
 export const step = (s: State, id: string) => run(s, [id])

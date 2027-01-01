@@ -19,7 +19,7 @@ const errand =
 const indoor =
   /^(helper:wash$|wash$|home:(clean|pests|screen)$|portion$|dry$|preserve$|tech:(tray|mist|cut|rack|tend)$|power:|heat:backup$|waste:toilet$|seal$)/
 const yard =
-  /^(pump$|carry$|maintain$|fix$|solarKit$|install$|service$|wood$|build$|store:|well:(test|filter|replace)$|home:fence$|compost$|expand$|clear$|irrigate$|fruit:|gravity:|soil:|amend:|frame:|cover:|open:|mulch:|field:(?!read)|plot:(?!rotate)|plant:|lift:|keep:|tech:)/
+  /^(pump$|carry$|maintain$|fix$|solarKit$|install$|service$|wood$|build$|store:|well:(test|filter|replace)$|home:fence$|compost$|expand$|clear$|irrigate$|rows:|fruit:|gravity:|soil:|amend:|frame:|cover:|open:|mulch:|field:(?!read)|plot:(?!rotate)|plant:|lift:|keep:|tech:)/
 export function mistakes(s: State) {
   return s.practice.errors + s.course.errors + s.tech.skips + s.field.mistakes
 }

@@ -15,7 +15,8 @@ function harvest(s: State) {
 export function tripPlan(s: State, days: number, alone = false) {
   const c = s.cfg
   const travelers = alone ? 1 : c.people
-  const cost = (basket({ ...c, people: travelers }, true).cost * days) / 7
+  const price = (basket({ ...c, people: travelers }, true).cost * days) / 7
+  const cost = s.replayRules < 3 ? price : Math.round(price)
   const atHome = alone ? Math.max(0, c.people - 1) : 0
   const coverDays =
     alone && atHome
@@ -79,7 +80,9 @@ export function tripPlan(s: State, days: number, alone = false) {
         ' days.',
     )
     if (stock(s) < atHome * days)
-      risks.push(s.helper.name + ' has less than ' + atHome * days + ' kg at home for ' + days + ' days.')
+      risks.push(
+        'The household has less than ' + atHome * days + ' kg at home for ' + days + ' days.',
+      )
   }
   if (s.cash - cost < s.arrears + s.cfg.bill) risks.push('Less than one bill in reserve.')
   return {
@@ -114,9 +117,7 @@ function helperWork(s: State, a: Action, kind: 'harvest' | 'water') {
 function helperCover(s: State) {
   if (!s.helper.available || s.helper.minutesLeft <= 0) return
   let options = choices(s, true)
-  const harvest = options.find(
-    (a) => !a.block && !a.cost && /^(lift:|plot:lift:)/.test(a.id),
-  )
+  const harvest = options.find((a) => !a.block && !a.cost && /^(lift:|plot:lift:)/.test(a.id))
   if (harvest && harvest.min <= s.helper.minutesLeft) helperWork(s, harvest, 'harvest')
   options = choices(s, true)
   const water = options.find((a) => !a.block && !a.cost && a.id === 'irrigate')
@@ -165,10 +166,7 @@ export function trip(s: State, id: string) {
     note(
       s,
       [
-        (alone ? 'Away alone for ' : 'Away for ') +
-          days +
-          ' days · back ' +
-          date(s, s.day + days),
+        (alone ? 'Away alone for ' : 'Away for ') + days + ' days · back ' + date(s, s.day + days),
         'Meals · ' + cost + ' zł. ' + (blocked || 'Travel and lodging excluded.'),
         ...(risks.length ? risks : ['No obvious deadlines. Weather can still change.']),
       ].join('\n'),
@@ -189,7 +187,7 @@ export function trip(s: State, id: string) {
   t.spent += cost
   spend(s, 'travel', cost, true)
   t.travelSpent += cost
-  t.bought += (alone ? Math.max(0, s.cfg.people - 1) : s.cfg.people) * days
+  t.bought += (alone ? (s.replayRules < 3 ? s.cfg.people - 1 : 1) : s.cfg.people) * days
   let cold = 0
   for (let i = 0; i < days; i++) {
     if (alone) helperCover(s)
@@ -205,9 +203,9 @@ export function trip(s: State, id: string) {
   note(
     s,
     [
-      (alone
+      alone
         ? 'Back after ' + days + ' days · ' + cost + ' zł for my meals.'
-        : 'Back after ' + days + ' days · ' + cost + ' zł for meals.'),
+        : 'Back after ' + days + ' days · ' + cost + ' zł for meals.',
       t.spoiled -
         before.spoiled +
         ' kg spoiled · ' +
@@ -238,7 +236,7 @@ export function trip(s: State, id: string) {
       ...(alone
         ? [
             'At home · ' +
-              s.helper.name +
+              (s.cfg.people === 2 ? s.helper.name : s.cfg.people - 1 + ' residents') +
               ' ate ' +
               (t.atHomeMeals - before.atHomeMeals) +
               ' kg · ' +

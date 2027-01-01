@@ -1,3 +1,4 @@
+import { pendingHeat } from './money.ts'
 import { gardenYear } from './returns.ts'
 import { utilityNeed, waterShort } from './reserves.ts'
 import { closeHome, drinkToday } from './household.ts'
@@ -67,7 +68,7 @@ export function close(s: State, away: boolean | 'alone' = false) {
     if (!s.valve) problems.push('The valve needs a spare.')
   }
   const homeServed = homePeople ? Math.min(homePeople, stock(s)) : 0
-  const homeFood = homePeople ? remove(s, homeServed) : travelMeals(s, 0)
+  const homeFood = homePeople ? remove(s, homeServed, true) : travelMeals(s, 0)
   const awayFood = travelMeals(s, awayPeople)
   const { home: fromGarden, gift, shop, opening, opened, grown } = homeFood
   const eaten = homeFood.eaten
@@ -89,8 +90,7 @@ export function close(s: State, away: boolean | 'alone' = false) {
   if (homePeople) s.scraps += homeServed
   t.meals += homeServed + awayPeople
   t.short += homePeople - homeServed
-  if (homeServed < homePeople)
-    problems.push('Food short by ' + (homePeople - homeServed) + ' kg.')
+  if (homeServed < homePeople) problems.push('Food short by ' + (homePeople - homeServed) + ' kg.')
   const use = homePeople * c.use
   const drinking = homePeople ? drinkToday(s, homePeople) : { local: 0, draw: 0 }
   const utility = homePeople ? Math.min(utilityNeed(s, homePeople), s.water) : 0
@@ -101,9 +101,7 @@ export function close(s: State, away: boolean | 'alone' = false) {
   t.thirst += use - draw
   if (draw < use) problems.push('I ran ' + (use - draw) + ' L short.')
   const fire =
-    !homePeople || s.home.backup || (c.upkeep && !s.home.heatLeft)
-      ? 0
-      : Math.min(w.heat, s.fuel)
+    !homePeople || s.home.backup || (c.upkeep && !s.home.heatLeft) ? 0 : Math.min(w.heat, s.fuel)
   const localFire = withdraw(s, 'fuel', fire)
   if (c.upkeep && fire) s.home.heatLeft--
   t.heat += s.home.backup ? w.heat : fire
@@ -130,9 +128,15 @@ export function close(s: State, away: boolean | 'alone' = false) {
   }
   neighbourDay(s, problems)
   if (w.bill) {
-    s.arrears += c.bill
-    t.billed += c.bill
-    billCharge(s, c.bill)
+    // Round the cumulative meter once so sub-złoty usage carries across months.
+    const variable = pendingHeat(s)
+    t.backupBilled += variable
+    const charge = c.bill + variable
+    s.arrears += charge
+    t.billed += charge
+    billCharge(s, charge)
+    if (variable)
+      problems.push('⚡ Backup heat added ' + variable + ' zł to the ' + c.bill + ' zł fixed bill.')
   }
   if (s.arrears) {
     const pay = Math.min(s.arrears, s.cash)

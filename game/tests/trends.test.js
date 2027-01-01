@@ -53,3 +53,27 @@ test('the observation follows the selected period without claiming a harvest pai
     /less garden time/,
   )
 })
+
+import { journal } from '../src/simulation/journal.ts'
+test('the exported receipt preserves the dated chart reading', () => {
+  const s = run(begin('home', 'Lublin-18', { people: 2 }), [
+    ...Array(15).fill('book:goalDay'),
+    'status:balance',
+  ])
+  const last = s.log.at(-1).chart.at(-1)
+  const text = journal(s)
+  assert.ok(
+    text.includes(
+      last.from +
+        ' – ' +
+        last.to +
+        ' · Home food ' +
+        Math.round(last.food * 1000) / 10 +
+        '% · Garden ' +
+        last.minutes +
+        ' min',
+    ),
+  )
+  assert.ok(text.includes('Costs ' + last.cost + ' zł including bills'))
+  assert.match(text, /Household · 2 residents/)
+})

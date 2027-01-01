@@ -76,3 +76,17 @@ test('one burst per week cannot build as much conditioning as regular activity',
   assert.ok(sparse.mind.tolerance < steady.mind.tolerance / 2)
   assert.ok(sparse.mind.fitness < steady.mind.fitness)
 })
+
+test('the same stressed worker can drop fieldwork and recover, but still needs water', () => {
+  const s = run(home(), active(10))
+  s.mind.stress = 4
+  const rest = run(s, ['read', 'end'])
+  const busy = run(s, ['wood', 'clear', 'end'])
+  assert.ok(rest.mind.stress < busy.mind.stress)
+  assert.equal(rest.mind.tolerance, s.mind.tolerance)
+  assert.ok(run(rest, Array(14).fill('end')).mind.tolerance < rest.mind.tolerance)
+  s.water = 0
+  const unmet = run(s, ['read', 'end'])
+  assert.ok(unmet.mind.stress > rest.mind.stress)
+  assert.ok(unmet.totals.thirst > 0)
+})

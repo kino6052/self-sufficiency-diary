@@ -49,7 +49,8 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
   const c = s.cfg,
     w = weather(s),
     { rows, total } = growingPlan(s)
-  const limit = Math.min(total, c.plotLimit, gardenLock(s) ? s.beds.length : total)
+  const pace = s.plot.trial ? Math.max(s.beds.length, c.bedCount + 2 * s.years.length) : total
+  const limit = Math.min(total, c.plotLimit, gardenLock(s) ? s.beds.length : pace)
   if (c.ogorod) tendRows(s, attempt)
   const growing = s.beds.some((b) => b.crop)
   if (!s.shed) {
@@ -273,7 +274,11 @@ export function limitingFactor(s: State) {
   const c = s.cfg,
     l = land(s)
   const peak = s.field.minutes.reduce(
-    (high, _, i) => Math.max(high, s.field.minutes.slice(i, i + 7).reduce((n, m) => n + m, 0)),
+    (high, _, i) =>
+      Math.max(
+        high,
+        s.field.minutes.slice(i, i + 7).reduce((n, m) => n + m, 0),
+      ),
     0,
   )
   if (l.remaining < c.bedM2)
@@ -291,7 +296,12 @@ export function limitingFactor(s: State) {
   if (s.beds.length >= c.plotLimit)
     return {
       factor: 'limit' as const,
-      line: 'Bed limit · ' + s.beds.length + ' of ' + c.plotLimit + ' allowed; the land is not the limit.',
+      line:
+        'Bed limit · ' +
+        s.beds.length +
+        ' of ' +
+        c.plotLimit +
+        ' allowed; the land is not the limit.',
     }
   if (s.water < utilityNeed(s) + c.bedWater || waterShort(s))
     return {

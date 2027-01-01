@@ -3,13 +3,13 @@ import { utilityActions, pumpPlan, drawWell, wellLine } from './household.ts'
 import { warning } from './severe.ts'
 import { fruitActions } from './orchard.ts'
 import { gravityActions } from './gravity.ts'
-import { land, plotActions } from './ogorod.ts'
+import { land, plotActions, rowTrial } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
 import { courseActions } from './seminars.ts'
 import { kitActions } from './gardenTech.ts'
 import { fieldActions } from './fieldwork.ts'
-import { mealStock, portion, drying } from './provisions.ts'
+import { mealStock, portion, drying, ration } from './provisions.ts'
 import { preserve, surplus } from './pantry.ts'
 import { basket } from './variety.ts'
 import { withdraw } from './independence.ts'
@@ -67,7 +67,12 @@ export function choices(s: State, helper = false) {
     wh = 0,
     bed?: number,
   ) {
-    if (!helper && c.practicalSkills && s.mode === 'home' && (s.course.skills.length || s.read.length)) {
+    if (
+      !helper &&
+      c.practicalSkills &&
+      s.mode === 'home' &&
+      (s.course.skills.length || s.read.length)
+    ) {
       const skill = skillFor(s, id)
       if (skill && knows(s, skill)) {
         const saved = practiceSaving(s, skill, min)
@@ -390,6 +395,46 @@ export function choices(s: State, helper = false) {
       return 'I marked out bed ' + s.beds.length + '. The soil still needs checking and clearing.'
     })
   }
+  if (s.mode === 'home' && !c.ogorod && !c.annualGarden && c.rowsM2 && !gardenLock(s)) {
+    const { free, area } = rowTrial(s)
+    if (!s.plot.surveyed)
+      add('rows:survey', 'Check space for rain-fed staples', c.markMin, () => {
+        s.plot.surveyed = true
+        return (
+          '📏 After reserving paths and bed space, I have ' +
+          Math.max(0, free) +
+          ' m² left. ' +
+          (area >= 15 ? 'I can try potatoes and beans in sections.' : 'I’ll keep the beds.')
+        )
+      })
+    else if (area >= 15)
+      add(
+        'rows:start',
+        'Try ' + area * c.people + ' m² of open rows',
+        c.markMin,
+        () => {
+          s.plot.menuDay = s.day
+          s.plot.trial = area
+          c.ogorod = true
+          c.annualGarden = true
+          return (
+            '🥔 I marked ' +
+            area * c.people +
+            ' m². Planting stock and harvest work still come out of my budget.'
+          )
+        },
+        !c.shop && 'Need planting stock',
+      )
+  }
+  if (s.plot.trial && !s.plot.strips.length && !gardenLock(s)) {
+    add('rows:stop', 'Return to beds after harvest', c.markMin, () => {
+      c.ogorod = false
+      c.annualGarden = false
+      c.exploreRows = false
+      s.plot.trial = 0
+      return 'I’ll keep the beds and buy the staples for now.'
+    })
+  }
   if (s.mode === 'home' && !c.ogorod && land(s).remaining >= c.bedM2)
     add(
       'plot:open',
@@ -539,28 +584,50 @@ export function choices(s: State, helper = false) {
         0,
         () => {
           s.garden = { plan: 'hold', day: s.day, review, reason: decision.reason }
-          return 'I’ll hold the garden at ' + s.beds.length + ' beds until ' + date(s, review) + '. ' + decision.reason
+          return (
+            'I’ll hold the garden at ' +
+            s.beds.length +
+            ' beds until ' +
+            date(s, review) +
+            '. ' +
+            decision.reason
+          )
         },
       )
     if (!gardenLock(s) && decision.emptyBed >= 0)
-      add(
-        'plan:shrink',
-        'Retire empty bed ' + (decision.emptyBed + 1),
-        0,
-        () => {
-          s.beds.splice(decision.emptyBed, 1)
-          s.selected = Math.min(s.selected, s.beds.length - 1)
+      add('plan:shrink', 'Retire empty bed ' + (decision.emptyBed + 1), 0, () => {
+        s.beds.splice(decision.emptyBed, 1)
+        s.selected = Math.min(s.selected, s.beds.length - 1)
+        if (s.replayRules < 3)
           s.cfg.plotLimit = Math.max(1, Math.min(s.cfg.plotLimit, s.beds.length))
-          s.garden = { plan: 'shrink', day: s.day, review, reason: decision.reason }
-          return 'I retired bed ' + (decision.emptyBed + 1) + ' and will keep ' + s.beds.length + ' beds until ' + date(s, review) + '. ' + decision.reason
-        },
-      )
+        s.gravity.beds = s.gravity.beds.filter((i) => i !== decision.emptyBed)
+        if (s.intent?.bed === decision.emptyBed) s.intent = null
+        s.garden = { plan: 'shrink', day: s.day, review, reason: decision.reason }
+        return (
+          'I retired bed ' +
+          (decision.emptyBed + 1) +
+          ' and will keep ' +
+          s.beds.length +
+          ' beds until ' +
+          date(s, review) +
+          '. ' +
+          decision.reason
+        )
+      })
     if (s.garden.plan && s.day >= s.garden.review)
       add('plan:review', 'Recheck the garden plan', 0, () => {
         s.garden.plan = ''
         s.garden.day = s.day
         const fresh = gardenDecision(s)
-        return 'Garden recheck · ' + fresh.action + ' · ' + fresh.reason + '. Reconsider ' + fresh.reviewDate + '.'
+        return (
+          'Garden recheck · ' +
+          fresh.action +
+          ' · ' +
+          fresh.reason +
+          '. Reconsider ' +
+          fresh.reviewDate +
+          '.'
+        )
       })
   }
   group = 'Beds & harvest'
@@ -687,7 +754,11 @@ export function choices(s: State, helper = false) {
       },
       s.water < c.bedWater
         ? 'Need ' + c.bedWater + ' L'
-        : c.upkeep && s.water < utilityNeed(s, helper ? 1 : s.cfg.people) + c.bedWater && 'Keep water for the house',
+        : c.upkeep &&
+            s.water <
+              utilityNeed(s, helper ? (s.replayRules < 3 ? 1 : s.cfg.people - 1) : s.cfg.people) +
+                c.bedWater &&
+            'Keep water for the house',
       0,
       0,
       s.beds.indexOf(dry),
@@ -814,6 +885,43 @@ export function choices(s: State, helper = false) {
   const room = c.storage - stock(s)
   if (s.mode === 'home') {
     const mix = basket(c, s.useWeeklyBasket)
+    if (s.plot.trial && !s.portions) {
+      const missing = crops
+        .map((crop) => ({
+          crop,
+          kg: Math.max(
+            0,
+            ration[crop] * c.people -
+              s.food.reduce(
+                (sum, f) => sum + (f.crop === crop && f.release === undefined ? f.kg : 0),
+                0,
+              ),
+          ),
+        }))
+        .filter((x) => x.kg)
+      const kg = missing.reduce((sum, x) => sum + x.kg, 0)
+      if (kg)
+        add(
+          'shop:missing',
+          'Fill gaps in the weekly menu · ' + kg + ' kg',
+          w.trip,
+          () => {
+            for (const item of missing)
+              t.bought += put(s, item.crop, item.kg, 'shop', 'receipt-' + s.day)
+            s.plot.menuDay = s.day
+            return (
+              '🛒 I only bought what was missing · ' +
+              missing.map((x) => x.kg + ' kg ' + x.crop).join(', ') +
+              '.'
+            )
+          },
+          shop || (room < kg && 'Need room for ' + kg + ' kg'),
+          missing.reduce(
+            (n, x) => n + x.kg * (x.crop === 'potato' ? c.foodPrice : foods[x.crop].price),
+            0,
+          ),
+        )
+    }
     add(
       'basket',
       'Buy a mixed basket · ' + mix.kg + ' kg',
