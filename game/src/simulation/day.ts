@@ -18,6 +18,7 @@ import { closeSeason } from './seasons.ts'
 import { grow } from './field.ts'
 import { note, remove, stock, weather, type State } from './state.ts'
 import { billCharge, billPay, monthDetail, monthHeadline, rollMonth } from './money.ts'
+import { maintenanceDue } from '../../../shared/learning/desk.ts'
 
 import { emptyMeal } from './crops.ts'
 import { basket } from './variety.ts'
@@ -178,7 +179,7 @@ export function close(s: State, away: boolean | 'alone' = false) {
         )
       ? 0
       : s.lonely + 1
-  if (s.day % 30 === 29 && s.desk.model === 'ready') {
+  if (maintenanceDue(s.day) && s.desk.model === 'ready') {
     s.desk.model = 'maintenance'
     problems.push('The local model failed its monthly check.')
   }

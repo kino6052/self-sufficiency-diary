@@ -11,7 +11,9 @@ export const lessons = {
     text: 'The camera went round the back of a neat stack. Empty space behind the front row made the count wrong. I can compare the inventory sheet with the usable bundles in my shed.',
   },
 }
-export type Note = { topic: Topic; value: number; verified: boolean }
+// A note older than this is shown as unreliable until the player records it again.
+export const noteDays = 30
+export type Note = { topic: Topic; value: number; verified: boolean; day: number }
 export type Desk = {
   syllabus: boolean
   saved: Topic[]
@@ -33,6 +35,26 @@ export function emptyDesk(): Desk {
   }
 }
 export type Access = { network: boolean; power: boolean }
+export function maintenanceDue(day: number) {
+  return day % 30 === 29
+}
+export function noteAge(note: Note, day: number) {
+  return day - note.day
+}
+export function staleNote(note: Note, day: number) {
+  return noteAge(note, day) > noteDays
+}
+export function deskReason(d: Desk, a: Access, day: number) {
+  if (!a.power) return 'No laptop power for one study session.'
+  if (d.model === 'maintenance') return 'The local model failed its monthly check.'
+  if (d.model !== 'ready' && !a.network)
+    return 'Offline with no tested local model. Cached lessons and the guide still open.'
+  if (maintenanceDue(day) && d.model === 'ready')
+    return d.backup
+      ? 'The monthly model check is due tonight; a saved copy exists.'
+      : 'The monthly model check is due tonight; no saved copy exists.'
+  return ''
+}
 export const course = {
   syllabus: ['Download the winter syllabus', 20],
   saveHeat: ['Cache the heating video', 25],
@@ -124,10 +146,10 @@ export function study(d: Desk, id: Study): [Desk, string] {
       ]
   }
 }
-export function record(d: Desk, topic: Topic, value: number): Desk {
+export function record(d: Desk, topic: Topic, value: number, day = 0): Desk {
   return {
     ...d,
-    notes: [...d.notes.filter((n) => n.topic !== topic), { topic, value, verified: false }],
+    notes: [...d.notes.filter((n) => n.topic !== topic), { topic, value, verified: false, day }],
     index: d.index.filter((t) => t !== topic),
   }
 }

@@ -45,6 +45,14 @@ Orders, postage and travel meals are ordinary purchases in the same ledger, wher
 
 The month-end entry in the diary names the largest change from the previous month, its size and one concrete reason (for example paid jobs or the monthly bill). Its expandable daily record carries the two reconciliations, the cost split, the project memo and the help and exchange figures. The statement is stored with the month, not rebuilt from current prices, so it survives later months, a reloaded diary and a bill read in the middle of a reader page; closing a day manually produces the same entry.
 
+## Offline study library
+
+The study desk follows one chain: save the syllabus, cache and watch lessons, record a household check, verify it, index it, then download, test and back up a local model. A working backup can be restored after the monthly check fails. The first missing link was evidence age: an old count could still be presented as current. Records now carry the day they were made. A note older than 30 days is marked stale and the assistant states how old it is instead of quietly treating it as current. The monthly model check and unavailable connection or power each produce a short reason; the underlying dated record remains visible in the diary.
+
+Study actions charge their 45 or 20 minutes and laptop watt-hours only when the work completes. With no connection, a cached lesson still plays on stored power. With no power, the same action is blocked and the state is unchanged. The search index is derived from verified notes: clearing it leaves notes, reading, solved cases and practical skill intact, and rebuilding it includes only verified records. A missing source never appears merely because the index was rebuilt. The field guide opens offline and keeps the chosen entry through actions and a restored diary.
+
+`game/tests/learning.test.js` replays the whole chain through a monthly maintenance and restore, checks stale and due reasons, varies connection and grid independently, damages and rebuilds the index, and tests the reader's choice of book, cached lesson or leisure.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.

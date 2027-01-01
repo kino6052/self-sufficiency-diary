@@ -24,6 +24,7 @@ import { serviceDue } from './maintenance.ts'
 import { choices, type Action } from './actions.ts'
 import { date, stock, weather, type State } from './state.ts'
 import { moneyLines } from './money.ts'
+import { deskReason, noteAge, staleNote } from '../../../shared/learning/desk.ts'
 
 function maintenanceUrgent(s: State) {
   const c = s.cfg,
@@ -384,6 +385,33 @@ export function statusEntry(s: State, topic: string) {
           s.course.vented +
           ' covers lifted for heat',
       )
+      {
+        const w = weather(s)
+        const reason = deskReason(
+          s.desk,
+          { network: w.signal, power: w.grid || s.charge >= c.laptopWh },
+          s.day,
+        )
+        if (reason) lines.push('Study desk · ' + reason)
+        for (const item of s.desk.notes)
+          lines.push(
+            item.topic +
+              ' record · ' +
+              item.value +
+              ' · made ' +
+              date(s, item.day) +
+              ' · ' +
+              (s.desk.index.includes(item.topic)
+                ? 'indexed'
+                : item.verified
+                  ? 'verified, not indexed'
+                  : 'unchecked') +
+              (staleNote(item, s.day) ? ' · stale' : '') +
+              ' · ' +
+              noteAge(item, s.day) +
+              ' d old',
+          )
+      }
       if (s.consultations.length) {
         const last = s.consultations.at(-1)!
         lines.push('Last assistant answer · ' + date(s, last.day) + ' · ' + last.answer)

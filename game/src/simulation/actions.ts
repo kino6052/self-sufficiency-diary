@@ -17,7 +17,16 @@ import { serviceDue } from './maintenance.ts'
 import { retention, ground, sample, finishCrop, yieldKg } from './field.ts'
 import { advice, consult, remember } from './adviser.ts'
 import { crops, foods } from './crops.ts'
-import { course, record, study, studyChoices, channel } from '../../../shared/learning/desk.ts'
+import {
+  course,
+  record,
+  study,
+  studyChoices,
+  channel,
+  deskReason,
+  noteAge,
+  staleNote,
+} from '../../../shared/learning/desk.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import { blank, date, note, put, remove, stock, weather, type State } from './state.ts'
 
@@ -843,7 +852,7 @@ export function choices(s: State, helper = false) {
     )
   if (!once('count'))
     add('count', 'Count the fuel bundles', 20, () => {
-      s.desk = record(s.desk, 'stock', s.fuel)
+      s.desk = record(s.desk, 'stock', s.fuel, s.day)
       return s.fuel + ' bundles counted. My search index needs updating.'
     })
   group = 'House & tools'
@@ -1106,9 +1115,11 @@ export function choices(s: State, helper = false) {
           : ''
         const authored =
           reply.id === 'water' && s.cfg.well && c.answer !== reply.text ? ' ' + c.answer : ''
+        const reason = deskReason(s.desk, access, s.day)
         const text =
           (channel(s.desk, access) === 'local' ? 'Local AI' : 'Online AI') +
           ' · ' +
+          (reason ? reason + ' ' : '') +
           reply.text +
           authored +
           next +
@@ -1118,7 +1129,7 @@ export function choices(s: State, helper = false) {
         remember(s, c)
         return text
       },
-      channel(s.desk, access) === 'unavailable' && 'Need power and a connection or tested model',
+      channel(s.desk, access) === 'unavailable' && deskReason(s.desk, access, s.day),
       0,
       c.laptopWh,
     )
@@ -1140,7 +1151,7 @@ export function choices(s: State, helper = false) {
   }
   if (!once('heatCheck'))
     add('heatCheck', 'Read the old heating log', 20, () => {
-      s.desk = record(s.desk, 'heat', w.heat)
+      s.desk = record(s.desk, 'heat', w.heat, s.day)
       return 'For weather like today the record says ' + w.heat + ' bundles.'
     })
   if (!once('ask'))
@@ -1152,26 +1163,36 @@ export function choices(s: State, helper = false) {
         const value = (topic: string) =>
           s.desk.notes.find(
             (n) => n.topic === topic && n.verified && s.desk.index.some((x) => x === topic),
-          )?.value
+          )
         const fuel = value('stock'),
           heat = value('heat')
+        const old: string[] = []
+        if (fuel && staleNote(fuel, s.day))
+          old.push('fuel count is ' + noteAge(fuel, s.day) + ' days old')
+        if (heat && staleNote(heat, s.day))
+          old.push('heating log is ' + noteAge(heat, s.day) + ' days old')
+        const reason = deskReason(s.desk, access, s.day)
+        const body = !fuel
+          ? 'No verified stock. Count and index the bundles.'
+          : old.length
+            ? 'Unreliable · ' + old.join('; ') + '. Check the original and record it again.'
+            : fuel.value +
+              ' bundles recorded. ' +
+              (!heat
+                ? 'Check an old heating record.'
+                : heat.value
+                  ? Math.floor(fuel.value / heat.value) +
+                    ' similar nights. Check withdrawals since the count.'
+                  : 'That mild day cannot predict winter.')
         const answer =
           (channel(s.desk, access) === 'local' ? 'Local' : 'Online') +
           ' · ' +
-          (fuel === undefined
-            ? 'No verified stock. Count and index the bundles.'
-            : fuel +
-              ' bundles recorded. ' +
-              (heat === undefined
-                ? 'Check an old heating record.'
-                : heat
-                  ? Math.floor(fuel / heat) + ' similar nights. Check withdrawals since the count.'
-                  : 'That mild day cannot predict winter.'))
+          (reason ? reason + ' ' : '') +
+          body
         s.answers.push(date(s) + ' · ' + answer)
         return answer
       },
-      channel(s.desk, access) === 'unavailable' &&
-        'Need power and a connection or tested local model',
+      channel(s.desk, access) === 'unavailable' && deskReason(s.desk, access, s.day),
       0,
       c.laptopWh,
     )
