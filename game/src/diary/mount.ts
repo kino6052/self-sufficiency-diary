@@ -1,3 +1,6 @@
+import { chart } from './chart.ts'
+import { illustrate } from './illustrate.ts'
+import { trends } from '../simulation/trends.ts'
 import { returnNote } from '../simulation/returns.ts'
 import { potable, utilityNeed, capacity } from '../simulation/reserves.ts'
 import { headings } from '../needs/generated.ts'
@@ -377,7 +380,8 @@ export function mount({
         }
         const text = add(article, 'p')
         if (entry.kind === 'private') add(text, 'em', 'My note · ')
-        text.append(entry.text)
+        text.append(practice ? entry.text : illustrate(entry))
+        if (!practice && entry.chart) chart(article, entry.chart)
         if (entry.record) {
           const detail = panel(article, 'Daily record')
           for (const line of entry.record) add(detail, 'small', line)
@@ -884,6 +888,14 @@ export function mount({
         'small',
         'Starting supplies, purchases and exchanges earn no credit. Cash costs stay visible separately.',
       )
+      if (s.day) {
+        const history = panel(
+          info,
+          'Progress · food, garden time, ' + (c.mentalLoad ? 'stress and costs' : 'and costs'),
+        )
+        history.className = 'condition'
+        chart(history, trends(s))
+      }
       const stats = panel(
         info,
         'Health ' +

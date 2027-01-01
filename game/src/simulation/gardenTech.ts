@@ -98,7 +98,7 @@ export function kitActions(s: State, add: Add) {
           return (
             'I cut ' +
             (t.cuts === 1 ? 'my first' : 'more') +
-            ' microgreens. Just a garnish, but I grew it.'
+            ' microgreens. A handful on my plate. I grew that.'
           )
         })
       else
@@ -260,12 +260,12 @@ export function closeKit(s: State, served: number) {
       t.trayNews =
         'I cut ' +
         (t.cuts === 1 ? 'my first' : 'more') +
-        ' microgreens. Just a garnish, but I grew it.'
+        ' microgreens. A handful on my plate. I grew that.'
     else if (t.tray) {
       if (s.today.includes('tech:mist')) {
         t.dryDays = 0
-        if (t.tray === 3) t.trayNews = 'Tiny green leaves on the sill. The seeds took.'
-        if (t.tray === s.cfg.trayDays) t.trayNews = 'The microgreens are ready to cut tomorrow.'
+        if (t.tray === 3) t.trayNews = 'There they are. Tiny green leaves on the sill.'
+        if (t.tray === s.cfg.trayDays) t.trayNews = 'Tomorrow I get to snip the microgreens.'
       } else if (++t.dryDays >= 2) {
         t.tray = 0
         t.trayNews = 'I missed two checks and lost the tray of microgreens.'

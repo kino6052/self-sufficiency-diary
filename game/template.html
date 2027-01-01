@@ -305,6 +305,21 @@
       font: 13px/1.6 system-ui,sans-serif;
     }
     body[data-game="on-the-land"] .entry.chapter small {display:block}
+    .trends {
+      margin:14px 0; max-width:460px; color:#536354;
+      font:12px/1.4 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+    }
+    .trends figcaption {font-size:14px;font-weight:650;margin-bottom:6px}
+    .plots {position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center}
+    .plots strong {display:block;font-size:14px}
+    .plots svg {width:100%;height:44px;transform:none}
+    .plots .periods {position:absolute;inset:0 0 0 84px;display:flex}
+    .periods button {padding:0;border:none;border-radius:5px;flex:1}
+    .periods button:hover {background:#4360440c}
+    .periods button[aria-pressed=true] {background:#43604418;outline:1px solid #43604445}
+    .trends .insight:not(:empty) {margin:6px 0;font:16px/1.3 Georgia,serif;color:#384f40}
+    .chart-key {margin:6px 0;font-weight:600}
+    body[data-writing] article:last-child .trends {visibility:hidden}
   </style>
   <body data-game="STUDY_GAME">
     <header><button id="contents">☰ Notebook</button><button id="latest">Today ↓</button></header>

@@ -1,3 +1,4 @@
+import type { Point } from './trends.ts'
 import { defaults, validate, type Config } from '../needs/config.ts'
 import { rules } from '../needs/generated.ts'
 import { homeState } from './household.ts'
@@ -344,6 +345,7 @@ export function stock(s: State) {
   return s.portions + s.food.reduce((n, x) => n + x.kg, 0)
 }
 export type Entry = {
+  chart?: Point[]
   day: number
   text: string
   kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan' | 'status' | 'chapter'

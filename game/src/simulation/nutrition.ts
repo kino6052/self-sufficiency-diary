@@ -25,9 +25,8 @@ export function nutrients(meal: Record<Crop, number>, fruit = 0) {
 }
 
 // Work backwards from yesterday. A partial week contributes only its actual days.
-export function nutrition(s: State) {
+export function nutrition(s: State, history = s.coverage.days) {
   const targets = goals(s.cfg)
-  const history = s.coverage.days
   function coverage(source: 'localNutrition' | 'totalNutrition') {
     let credit = 0
     const result = empty()

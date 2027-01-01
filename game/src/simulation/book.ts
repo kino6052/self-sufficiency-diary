@@ -1,3 +1,4 @@
+import { trends } from './trends.ts'
 import { returnNote } from './returns.ts'
 import { utilityNeed } from './reserves.ts'
 import { tendHome } from './household.ts'
@@ -146,8 +147,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
         [...(s.varied ? ['basket'] : []), 'shop:potato', 'shop:carrot', 'shop:bean', 'shop:tomato'],
         'The pantry was down to ' +
           available +
-          (available === stock(s) ? ' kg.' : ' kg outside the winter reserve.') +
-          ' I made a shopping trip.',
+          (available === stock(s) ? ' kg.' : ' kg outside the winter reserve.'),
       )
     if (stock(s) < c.people * (c.shop ? 1 : 3))
       attempt('trade', 'I couldn’t cover meals from the shop. I asked ' + n + ' about work.')
@@ -202,7 +202,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
       if (
         !doFirst(
           crops.map((x) => 'plant:' + x),
-          'I chose from the seed I already had.',
+          'I dug into my seed box.',
         )
       )
         doFirst(
@@ -212,7 +212,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     }
   } else if (!s.insulated && c.house && s.boards)
     attempt('seal', 'I could spend the board now or carry more wood in winter.')
-  else if (s.storeLeft) attempt('store:work', 'I had time for a little more hand work.')
+  else if (s.storeLeft) attempt('store:work', 'I squeezed in one last job.')
   else if (!s.shed && s.beds.some((b) => b.crop)) {
     if (s.order >= 0) doFirst(['door', 'collect'], 'I checked the road for the timber delivery.')
     else if (s.boards < c.storeBoards && s.cash > c.bill + c.load * 4)
@@ -265,8 +265,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     const view = outlook(s)
     if (view.open.length && !view.plan && s.left >= 55)
       attempt('think', 'I wrote down one thing for tomorrow.')
-    if (!view.rest)
-      doFirst(['read', 'film', 'visit'], 'I needed a little time away from the property.')
+    if (!view.rest) doFirst(['read', 'film', 'visit'], 'Enough chores for today.')
   }
   if (!unwind && (s.day % 7 === 1 || s.day === 0))
     doFirst(
@@ -331,11 +330,11 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     'There are ' + s.water + ' L in the tank. I need ' + use + ' L for the household tonight.',
     crop
       ? 'I checked the ' + crop.crop + '. ' + crop.stress + ' days of stalled growth so far.'
-      : 'I left the empty beds alone. The planting window matters more than my impatience.',
+      : 'The beds are bare. I keep checking the planting dates.',
     'I had ' + left + ' minutes left yesterday. I let them stay empty.',
-    'I checked the woodpile. ' + s.fuel + ' bundles left.',
+    'I counted the woodpile. ' + s.fuel + ' bundles left.',
     'I went back through the receipts. So far I’ve bought ' + s.totals.bought + ' kg of food.',
-    'I thought about the next bill. I have ' + s.cash + ' zł left.',
+    'I counted what’s left before the next bill. ' + s.cash + ' zł left.',
   ]
   const milestone = s.bestHomeDays > previousBest && [1, 7, 30, 90, 180, 365].includes(s.homeDays)
   const main =
@@ -358,48 +357,41 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
             receipts.find((e) => e.kind === 'action')?.text ??
             quiet[day % quiet.length]))
   const yearReview = s.day % 365 === 0 ? annualEntry(s) : ''
+  const weekHome = s.coverage.days.slice(-7).reduce((kg, d) => kg + d.food, 0)
   const outcome =
     delta('short') || delta('thirst') || delta('cold')
       ? ['Yesterday I ran short of', s.missed.join(' and ') + '.'].join(' ')
       : s.day % 365 === 0
         ? yearReview
         : (keyEvent ??
-          (!s.mind.progress && s.day % 7 === 0
-            ? 'So far · ' +
-              s.totals.home +
-              ' kg eaten from home, ' +
-              s.totals.received +
-              ' kg received, ' +
-              s.totals.bought +
-              ' kg bought.'
+          (!s.mind.progress && !w.bill && !s.tech.trayNews && s.day % 7 === 0 && weekHome
+            ? 'This week I ate ' + weekHome + ' kg of food I grew.'
             : ''))
+  const highlights = [
+    s.tech.trayNews,
+    s.mind.progress,
+    w.bill && c.bill
+      ? 'Monthly bill · ' +
+        c.bill +
+        (s.arrears || delta('paid') !== c.bill
+          ? ' zł. Paid ' + delta('paid') + ' zł · ' + s.arrears + ' zł overdue · '
+          : ' zł paid. ') +
+        s.cash +
+        ' zł left.'
+      : '',
+  ].filter(Boolean)
   note(
     s,
-    [
-      main,
-      s.tech.trayNews,
-      s.mind.progress,
-      w.bill && c.bill
-        ? 'Monthly bill · ' +
-          c.bill +
-          ' zł. Paid ' +
-          delta('paid') +
-          ' zł · ' +
-          s.arrears +
-          ' zł overdue · ' +
-          s.cash +
-          ' zł left.'
-        : '',
-      outcome,
-      s.day % 365 === 0 && outcome !== yearReview ? yearReview : '',
-    ]
+    [main, ...highlights, outcome, s.day % 365 === 0 && outcome !== yearReview ? yearReview : '']
       .filter(Boolean)
       .join('\n'),
     {
       kind: 'chapter',
+      ...(w.bill ? { chart: trends(s) } : {}),
       record: [date(s, day), ...record],
     },
   )
+  return highlights
 }
 
 function annualEntry(s: State) {
@@ -460,9 +452,11 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
   const panel = s.panel
   const store = s.shed,
     near = s.near.waiting
+  // Keep page boundaries stable for replay, even when a bill falls mid-page.
+  const highlights: string[] = []
   let pivot = false
   for (let i = 0; i < (from < 14 ? 1 : 7); i++) {
-    readDay(s, apply, maximize)
+    const updates = readDay(s, apply, maximize)
     const t = s.totals
     pivot = !!(
       s.day % 365 === 0 ||
@@ -491,6 +485,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
       (s.intent && s.intent.due <= s.day)
     )
     if (pivot) break
+    highlights.push(...updates)
   }
   if (s.day === from + 1) return
   const pages = s.log.splice(start)
@@ -551,8 +546,10 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
     summaries[4] =
       'None of my meals came from the garden this week. ' + stock(s) + ' kg left on the shelves.'
   const text = pivot ? s.last : summaries[Math.floor(from / 7) % summaries.length]
-  note(s, ['Since ' + date(s, from), text].join('\n'), {
+  const chart = pages.find((p) => p.chart)?.chart
+  note(s, ['Since ' + date(s, from), ...highlights, text].join('\n'), {
     kind: 'chapter',
+    ...(chart ? { chart } : {}),
     record: pages.flatMap((p) => p.record ?? []),
   })
 }

@@ -1,3 +1,4 @@
+import { trends } from './trends.ts'
 import { drinkNeed, potable, utilityNeed, waterShort, wellOpen } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
@@ -70,7 +71,10 @@ function apply(s: State, id: string) {
   if (id.startsWith('winter:')) return winter(s, id, apply)
   if (id.startsWith('debug:')) return debugChange(s, id)
   if (id.startsWith('status:')) {
-    note(s, statusEntry(s, id.slice(7)), { kind: 'status' })
+    note(s, statusEntry(s, id.slice(7)), {
+      kind: 'status',
+      ...(id === 'status:balance' ? { chart: trends(s) } : {}),
+    })
     return
   }
   if (id.startsWith('tomorrow:') || id === 'later' || id === 'drop') {

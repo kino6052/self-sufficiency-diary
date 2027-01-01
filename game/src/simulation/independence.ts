@@ -5,6 +5,7 @@ import type { Crop } from './crops.ts'
 import type { State } from './state.ts'
 
 type Day = {
+  stress: number
   eaten: Record<Crop, number>
   localNutrition: ReturnType<typeof nutrients>
   totalNutrition: ReturnType<typeof nutrients>
@@ -76,6 +77,7 @@ export function finishCoverage(
   const m = s.coverage
   const cash = s.totals.spent + s.totals.billed
   m.days.push({
+    stress: s.mind.stress,
     eaten,
     localNutrition: nutrients(grown, fruit),
     totalNutrition: nutrients(eaten, fruit),
