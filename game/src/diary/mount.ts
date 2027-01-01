@@ -1254,6 +1254,21 @@ export function mount({
       'p',
       'Soil and crop growth are game estimates. Compost increases moisture capacity. A cover adds 4 °C and blocks rain. Heat, cold, drought and saturated clay can each cost a day of growth.',
     )
+    add(
+      model,
+      'p',
+      'The self-sufficiency index is the mean of the last 365 completed days of homegrown food, well and rain water, gathered heat and local electricity; a new diary uses the days available. Food is four targets in seven-day blocks: energy, protein, fat and vegetables. It omits micronutrients, individual needs and preparation losses. A full score is not a complete diet.',
+    )
+    add(
+      model,
+      'p',
+      'A normal day has 300 free minutes by default. Actions reserve minutes at once; fatigue reduces tomorrow, and study and leisure do not count as recorded work. The bill is 65 zł a month by default. Food, fuel, tools, repairs and utilities are game settings, not Polish tariffs. Eastern Poland near Lublin is a provisional setting: weather, soil, prices and household costs are synthetic, and local uncertainty has not been measured.',
+    )
+    add(
+      model,
+      'p',
+      'Known unresolved evidence: electric backup heat can draw mains power without a use-based charge, so a heater repair can be postponed; a two-person open-row plan can exceed the 20 h/week target. Reproducible comparisons and limits are in SIMULATION.md, not guarantees of real harvests, income or health.',
+    )
     save()
     function jump() {
       const bottom = feed.getBoundingClientRect().bottom + scrollY

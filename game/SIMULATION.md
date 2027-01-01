@@ -416,7 +416,7 @@ Heat demand depends on cold and insulation. Equipment ages, live mains can damag
 
 These are current setup-panel defaults, not bare `begin()`. New households start with `seasonChance 40`, `microgreens: true`, `autoProjects: true` and `upkeep: true`. Compact plans use `compactGarden(n)` plus those four switches, `wellCase 0`, `soilCare: true`, `gardenHours: 20` and `smartGarden: false`, on seed `Lublin-18`. New-household runs use both `Lublin-17` and `Lublin-18`.
 
-`npm run calibrate` records the git revision, Node version, resolved settings, seed, action path and horizon; `--json` prints the full resolved configuration. This run was made at revision `da83bea` plus the 13.2 worktree, Node `v24.22.3`. The new-household path is `book:goalDay` × days. Compact paths add `status:growing` before the days and `status:balance` after them. `npm run calibrate` reruns the exact recorded scenarios. These are comparisons within the simulation, not guarantees for real land.
+`npm run calibrate` records the git revision, Node version, resolved settings, seed, action path and horizon; `--json` prints the full resolved configuration. This run was made at revision `da83bea` plus the 13.2 code changes, committed as `08b11cd`; Node `v24.22.3`. The new-household path is `book:goalDay` × days. Compact paths add `status:growing` before the days and `status:balance` after them. `npm run calibrate` reruns the exact recorded scenarios. These are comparisons within the simulation, not guarantees for real land.
 
 | Run | Seed | Days | Food home kg | Food home target | Food all target | Water | Power | Cold | Bills zł | Arrears zł | Repair zł |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -463,3 +463,31 @@ Peak garden hours is the largest seven-day sum of field minutes. Leisure is cumu
 **Adverse case.** With 150 minutes, a failed well, no bore fallback, 60% outage chance and 75% signal loss, the compact-1 household holds stress at 5 for 329 of 365 days on Lublin-17 and 363 of 365 on Lublin-18, with 44/73 no-work days, 72/75 cold nights, 18–22% all-source nutrition and 195–324 zł arrears. This is the intended punishing corner, not a single stuck action; no fix was made. The 3,650-day compact run has one no-work day and no arrears, so the all-year household is not persistently at maximum stress.
 
 Evidence: [calibration script](../scripts/calibrate.js), [calibration tests](../scripts/tests/calibration.test.js), [fieldwork tests](tests/fieldwork.test.js). Run `npm run calibrate` for the full current table. These comparisons describe modeled plans and cannot promise a real harvest, income or saving.
+
+## Evidence provenance
+
+The numbers below are the practical coefficients most likely to be read as advice. Settings and formulas stay in TypeScript; `npm run generate` writes the numeric bindings and `npm run check` tests the need map and bounds.
+
+| Group | Representative values and units | Kind | Basis and uncertainty |
+| --- | --- | --- | --- |
+| Crop yields | bed plan 2/3/18/22 kg per bed; open rows 2.2 kg potatoes, 0.25 kg beans or 0.15 kg sunflower kernels per m² per season | invented / derived | Bed plan is derived from annual targets with 12% loss. Open-row yields are game estimates. No local plot has been measured. |
+| Crop timing | beds 90 d base plus crop offsets (potato 90, bean 78, carrot 95, tomato 105, sunflower 110 d); open rows 105/100/125 d; tray 10 d; rack 35 d | invented | Season and labour bounds in settings and crops. Not calibrated to a Lublin growing season. |
+| Heat demand | `ceil((10 - T)/6)` bundles, with house/insulation adjustments; 1,500 Wh backup per bundle; heater life 240 cold nights; warning 5; repair 280 zł | derived / invented | Formula in `needs/catalog.ts`. Temperature is seeded weather and the coefficients are game assumptions. |
+| Water | 8 L/person/day; wash 12 L; pump 50 L/run; tank 120 L; bed 10 L; filter 3,000 L | invented | No measured household use, well yield or rainfall capture. |
+| Power | 100 Wh pump; 20 Wh valve; 30 Wh laptop; 1,200 Wh/kg drying; 960 Wh/day rack; 400 Wh battery; 150 Wh solar panel | invented | Device duty-cycle assumptions. No measured load or panel output. |
+| Recurring costs | 65 zł/month bill; 120 zł pump-out; 35 zł per ten fuel bundles; 2 zł jar; 90 zł cartridge; 280 zł heater repair | invented | Not tied to a Polish tariff, supplier or date. |
+| Activity thresholds | 90 min/day activity; 7 light days; 28/56-day adjustments; 0.1 stress per 15 min; 0.2 per outing; 0.8 per error; 4 responsibilities; 60 min quiet; 3 busy evenings | invented | Game thresholds, not measured fatigue or stress. |
+| Repair intervals | 25 pump runs; 240 cold nights; 40 voltage swings; 14 valve runs; 16 gravity doses; 180 drip passes; 3,000 L filter | invented | Wear counters are game rules, not manufacturer intervals. |
+| Nutrition targets | 2,000 kcal, 50 g protein, 70 g fat and 400 g vegetables per person/day | sourced | EU adult reference intakes and the WHO produce guideline; sunflower composition from USDA. Other crop composition uses game estimates. |
+| Exchange | 400 groszy per USD; 20 L drinking water for USD 10 | derived | Rounded configured rate, not a live exchange rate. |
+
+**Measured:** no local Lublin coefficient has been measured for this build. The simulation measures its own state and coverage; those observations do not validate real yields, costs, health or labour. The only sourced practical figures are the nutrition references above.
+
+## Limits and unattainable targets
+
+- **80% food goal.** Current setup-panel defaults reach 76–77% homegrown food in the compact one- and two-person plans, below the visible 80% goal. The earlier compact setup reached about 86% but uses different switches. Reproduce with [calibration](#household-calibration).
+- **20 h/week goal.** The compact two-person plan peaks at 35.1 h/week with 14 high-stress days. The model assumes one worker, so the visible weekly target is effectively a one-worker budget. The same default cannot keep two residents within 20 h/week. Reproduce with [calibration](#household-calibration).
+- **Backup heat.** A new-household Lublin-18 run has a heater break on day 959 and no repair through day 1095: 82 backup nights, about 180 kWh from the mains, and only the fixed monthly bill. There is no electricity usage price, so the model can postpone a 280 zł repair indefinitely. Adding a tariff would add an invented cost coefficient; this remains unresolved.
+- **No local validation.** Eastern Poland near Lublin is a provisional setting. Soil, weather, yields, prices, wear and stress thresholds are synthetic; no local trial, supplier quote or household measurement supports the point values. Use the reproducible comparisons as model evidence, not a guaranteed outcome.
+
+The full current table, the wilting fix and the adverse run are in [Household calibration](#household-calibration). The script records revision, Node, settings and path; the test checks the recorded UI switches and metrics.
