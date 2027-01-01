@@ -175,6 +175,25 @@ export function statusEntry(s: State, topic: string) {
         neighbour + (w.available ? ' is free today.' : ' is away today.'),
         ...commitments,
       )
+      if (c.seasonChance)
+        lines.push(
+          'Since arrival · ' +
+            s.field.frostNights +
+            (s.field.frostNights === 1 ? ' frost night · ' : ' frost nights · ') +
+            s.field.droughtDays +
+            (s.field.droughtDays === 1 ? ' drought day · ' : ' drought days · ') +
+            s.field.downpourDays +
+            (s.field.downpourDays === 1 ? ' heavy rain day' : ' heavy rain days'),
+          'Frost hit ' +
+            s.field.frostBeds +
+            (s.field.frostBeds === 1 ? ' bed · wilting spread to ' : ' beds · wilting spread to ') +
+            s.field.spread +
+            (s.field.spread === 1 ? ' more bed.' : ' more beds.'),
+          ...(s.field.rowWater ? [s.field.rowWater + ' L carried to drought-stricken rows.'] : []),
+          ...(s.field.damagedRows
+            ? ['Ripe beans in heavy rain · ' + s.field.damagedRows + ' m² summed over wet days.']
+            : []),
+        )
       break
     case 'education':
       if (c.backyard)

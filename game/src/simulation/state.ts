@@ -1,3 +1,4 @@
+import { seasonalEvent } from './severe.ts'
 import { fruitState } from './orchard.ts'
 import { plotState } from './ogorod.ts'
 import { practicalJournal } from './practicalSkills.ts'
@@ -166,6 +167,7 @@ export const defaults = {
   quietMin: 60,
   strainDays: 3,
   rest: 45,
+  seasonChance: 0,
   rainChance: 38,
   outage: 6,
   signalLoss: 8,
@@ -330,6 +332,7 @@ export const labels: Record<keyof Config, string> = {
   quietMin: 'Free time to switch off · min',
   strainDays: 'Busy evenings before stress builds',
   rest: 'Film length · min',
+  seasonChance: 'Seasonal events · annual % per type',
   rainChance: 'Rain chance · %',
   outage: 'Outage chance · %',
   signalLoss: 'Signal loss · %',
@@ -351,6 +354,7 @@ export function limits(k: keyof Config) {
     practicePercent: 50,
     practiceDays: 30,
     skipChance: 100,
+    seasonChance: 100,
     rainChance: 100,
     cropDays: 240,
   }
@@ -715,8 +719,24 @@ export function weather(s: State) {
   const rng = stream(s.world.seed, 'house/weather/' + d.toISOString())
   const roll = rng(100),
     amount = 1 + rng(4)
-  const rain = roll < s.cfg.rainChance ? amount : 0
-  const temp = [-3, -1, 4, 10, 15, 19, 21, 20, 15, 9, 4, 0][month] + rng(11) - 5
+  const event = seasonalEvent(
+    s.world.seed,
+    s.mode === 'home' ? s.cfg.seasonChance : 0,
+    year,
+    month,
+    day,
+  )
+  const spell = event?.spell ?? null
+  const rain =
+    spell === 'drought'
+      ? 0
+      : spell === 'downpour'
+        ? 4 + amount
+        : roll < s.cfg.rainChance
+          ? amount
+          : 0
+  const baseTemp = [-3, -1, 4, 10, 15, 19, 21, 20, 15, 9, 4, 0][month] + rng(11) - 5
+  const temp = spell === 'drought' ? Math.max(26, baseTemp + 6) : baseTemp
   const interrupted = (system: 'grid' | 'cell' | 'road') =>
     s.interruptions.some((x) => x.system === system && x.from <= s.day && s.day < x.until)
   const grid = rng(100) >= s.cfg.outage && s.cfg.grid && !interrupted('grid')
@@ -728,6 +748,8 @@ export function weather(s: State) {
     day,
     month,
     year,
+    spell,
+    onset: event?.first ?? false,
     rain,
     temp,
     grid,

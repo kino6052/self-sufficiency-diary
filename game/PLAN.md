@@ -27,7 +27,13 @@ Start each increment with a failing scenario. End with a playable offline build 
 13. **Playable · nutrition** — Count weekly energy, protein, fat and vegetables from homegrown meals. Compare with all food sources.
 14. **Playable · a year of food** — Estimate the beds needed for a weekly menu. Follow an equipped household through three years of planting, storage and meals.
 15. **Playable · fieldwork and assumptions** — Investigate wilting, test a guess, revisit the outcome and count time lost to wrong decisions. Track weed pressure and fatigue.
-16. **Next · adapting the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits.
+16. **Planned · adapting the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits.
+
+## Integrated simulation stages
+
+Stages 1–6 cover the continuous diary, food and nutrition, compact open rows, workload and trips, fruit and soil care. Stage 7 adds seeded severe weather and spreading crop problems. [Compare seasonal risks](SIMULATION.md#seasonal-risks) on the same property.
+
+Next is stage 8, equipment ageing and replacement. Track which tools wear out, what breaks during a busy season and what repair costs in money and time. Later stages cover shared household work, AI and learning, long-term finances and calibration.
 
 ## Offline learning
 

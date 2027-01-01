@@ -1,3 +1,4 @@
+import { warning } from './severe.ts'
 import { fruitActions } from './orchard.ts'
 import { gravityActions } from './gravity.ts'
 import { land, plotActions } from './ogorod.ts'
@@ -107,6 +108,11 @@ export function choices(s: State) {
           temp +
           ' °C, ' +
           (showers ? 'rain likely.' : 'probably dry.') +
+          (tomorrow.spell === 'frost'
+            ? ' Frost risk tomorrow night.'
+            : warning(tomorrow)
+              ? ' ' + warning(tomorrow)
+              : '') +
           (showers && (s.order >= 0 || (s.spareDue >= 0 && s.spareDue <= s.day + 1))
             ? ' The van may stop at the bridge.'
             : showers && s.beds.some((b) => b.covered)

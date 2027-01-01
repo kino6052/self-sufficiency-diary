@@ -19,6 +19,7 @@ const remedies = {
 type Remedy = keyof typeof remedies
 type Issue = {
   beds: number[]
+  outbreak?: boolean
   cause: Remedy
   probe: boolean
   look: boolean
@@ -37,6 +38,13 @@ export function fieldJournal() {
     wastedMin: 0,
     wastedWater: 0,
     weedMinutes: 0,
+    rowWater: 0,
+    frostBeds: 0,
+    frostNights: 0,
+    damagedRows: 0,
+    droughtDays: 0,
+    downpourDays: 0,
+    spread: 0,
     stalled: 0,
     dryDays: 0,
     events: 0,
@@ -216,7 +224,7 @@ export function growthBlocked(s: State, index: number) {
   return !!i && i.beds.includes(index) && i.tried !== i.cause
 }
 
-export function closeField(s: State, rain: number) {
+export function closeField(s: State, rain: number, outbreak = false) {
   const f = s.field,
     i = f.issue
   f.minutes.push(f.today)
@@ -247,6 +255,20 @@ export function closeField(s: State, rain: number) {
         i.tried = null
       }
       i.beds = i.beds.filter((k) => s.beds[k].crop && !s.beds[k].ready)
+      if (i.outbreak && i.beds.length && i.age % 2 === 0) {
+        const adjacent = s.beds.findIndex(
+          (b, k) =>
+            b.crop &&
+            !b.ready &&
+            !i.beds.includes(k) &&
+            i.beds.some((index) => Math.abs(index - k) === 1),
+        )
+        if (adjacent >= 0) {
+          i.beds.push(adjacent)
+          f.spread++
+          f.news += ' Another bed is wilting. ' + symptom(s)
+        }
+      }
       if (!i.beds.length) {
         f.news =
           'Harvest time. I never resolved the wilting. Next time I’ll check the roots and the leaves.'
@@ -261,14 +283,28 @@ export function closeField(s: State, rain: number) {
   )
   if (!active.length) return
   const roll = stream(s.world.seed, 'field/patch/' + day)
-  if (roll(100) >= s.cfg.patchChance) return
+  if (roll(100) >= s.cfg.patchChance && !outbreak) return
   const start = roll(active.length)
-  const beds = active.slice(start, start + 6).filter((k) => k < active[start] + 6)
+  const beds = active.slice(start, start + (outbreak ? 2 : 6)).filter((k) => k < active[start] + 6)
   const bed = s.beds[beds[0]]
   const risk = roll(100)
   const cause =
-    risk < 30 ? 'pests' : risk < (rain || bed.texture === 3 ? 85 : 50) ? 'drain' : 'soak'
-  f.issue = { beds, cause, minutes: 0, litres: 0, age: 0, probe: false, look: false, tried: null }
+    outbreak || risk < 30
+      ? 'pests'
+      : risk < (rain || bed.texture === 3 ? 85 : 50)
+        ? 'drain'
+        : 'soak'
+  f.issue = {
+    beds,
+    cause,
+    ...(outbreak ? { outbreak } : {}),
+    minutes: 0,
+    litres: 0,
+    age: 0,
+    probe: false,
+    look: false,
+    tried: null,
+  }
   f.events++
   f.news = symptom(s)
 }

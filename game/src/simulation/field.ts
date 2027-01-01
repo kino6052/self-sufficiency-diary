@@ -78,6 +78,11 @@ export function grow(s: State, w: ReturnType<typeof weather>, events: string[]) 
       }
       continue
     }
+    if (w.spell === 'frost' && !b.covered && s.day - b.planted >= 5 && b.crop !== 'carrot') {
+      b.growth *= 0.55
+      s.field.frostBeds++
+      events.push(name + ' · frost damaged new growth.')
+    }
     const obstacle =
       s.mode === 'home' && s.cfg.fieldRisks
         ? growthBlocked(s, i)

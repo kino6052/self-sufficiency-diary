@@ -1,3 +1,4 @@
+import { sky } from './severe.ts'
 import { serviceDue } from './maintenance.ts'
 import { stock, weather, type State } from './state.ts'
 
@@ -46,6 +47,6 @@ export function condition(s: State) {
     missed,
     tomorrow,
     lost: lostMinutes(s.fatigue, c.minutes),
-    weather: w.temp + ' °C · ' + (w.rain ? 'rain' : 'dry'),
+    weather: sky(w),
   }
 }

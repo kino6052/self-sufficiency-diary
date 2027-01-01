@@ -1,3 +1,4 @@
+import { warning } from './severe.ts'
 import { tendFruit } from './orchard.ts'
 import { outlook } from './mind.ts'
 import { applyReading, readingChoice, knows } from './backyard.ts'
@@ -331,6 +332,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
   ]
   const milestone = s.bestHomeDays > previousBest && [1, 7, 30, 90, 180, 365].includes(s.homeDays)
   const main =
+    warning(weather(s)) ||
     s.field.news ||
     s.mind.news ||
     s.practice.news ||
@@ -442,6 +444,7 @@ export function readPage(s: State, apply: (s: State, id: string) => void, maximi
       s.read.length !== reading ||
       s.seasons.length !== seasons ||
       beds !== s.beds.length ||
+      !!warning(weather(s)) ||
       s.shed !== store ||
       s.panel !== panel ||
       s.field.news ||

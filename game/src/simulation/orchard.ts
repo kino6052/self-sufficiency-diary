@@ -131,6 +131,10 @@ export function closeFruit(
       p.dry = 0
     }
     if (w.month >= 3 && w.month < a.month) {
+      if (w.spell === 'frost' && w.year >= p.planted + a.wait) {
+        p.stress += 15
+        events.push('Frost caught the blossom on ' + a.name + '.')
+      }
       p.dry = w.rain ? 0 : p.dry + 1
       if (p.dry > 5) p.stress++
     }

@@ -1,3 +1,4 @@
+import { withdraw } from './independence.ts'
 import { soilState, markRows, finishRows, maturePile, soilActions, tendSoil } from './rowSoil.ts'
 import { put, weather, type State } from './state.ts'
 
@@ -17,6 +18,7 @@ export type Strip = {
   area: number
   day: number
   year: number
+  lastWater?: number
   moisture: number
   growth: number
   tended: boolean
@@ -56,7 +58,8 @@ export function ready(s: State, b: Strip, daysAhead = 0) {
 const due = (s: State, b: Strip) => !b.tended && age(s, b) >= 21 && !ready(s, b)
 function grams(s: State, b: Strip) {
   const c = spec[b.crop]
-  if (!s.cfg.soilCycles) return 1000 * Math.floor((((b.area * c.grams) / 1000) * b.growth) / c.days)
+  if (!s.cfg.soilCycles)
+    return 1000 * Math.floor((((b.area * c.grams) / 1000) * b.growth * b.quality) / c.days)
   return Math.floor((b.area * c.grams * b.growth * b.quality) / c.days)
 }
 export function growRows(s: State, w: ReturnType<typeof weather>, events: string[]) {
@@ -64,6 +67,10 @@ export function growRows(s: State, w: ReturnType<typeof weather>, events: string
   const p = s.plot
   maturePile(s, w, events)
   p.strips = p.strips.filter((b) => {
+    if (w.spell === 'downpour' && ready(s, b) && b.crop === 'bean') {
+      b.quality *= 0.94
+      s.field.damagedRows += b.area
+    }
     if (ready(s, b)) {
       if (age(s, b) < spec[b.crop].days + 21) return true
       finishRows(s, b, false, spec[b.crop].days)
@@ -71,8 +78,13 @@ export function growRows(s: State, w: ReturnType<typeof weather>, events: string
       events.push('I missed the ' + b.crop + ' harvest in the open rows.')
       return false
     }
+    if (w.spell === 'frost' && age(s, b) >= 7) {
+      b.quality *= b.crop === 'bean' ? 0.8 : 0.9
+      events.push('Frost damage · ' + b.area + ' m² of ' + b.crop + '.')
+    }
     b.moisture = Math.min(8, b.moisture + rain * 2)
-    if (b.moisture > 0 && temp > 5 && temp < 33) b.growth += !b.tended && age(s, b) >= 35 ? 0.55 : 1
+    if (w.spell !== 'downpour' && b.moisture > 0 && temp > 5 && temp < 33)
+      b.growth += !b.tended && age(s, b) >= 35 ? 0.55 : 1
     b.moisture = Math.max(0, b.moisture - (temp > 24 ? 2 : 1))
     if (age(s, b) + 1 === spec[b.crop].days)
       events.push('Open rows · ' + b.crop + ' ready for harvest.')
@@ -87,11 +99,37 @@ export type RowAdd = (
   why?: string | false,
   cost?: number,
 ) => void
+function rescue(s: State) {
+  if (s.today.includes('plot:water')) return
+  const section = s.plot.strips
+    .filter((b) => !ready(s, b) && !b.moisture)
+    .sort((a, b) => (a.lastWater ?? -1) - (b.lastWater ?? -1))[0]
+  if (section) return { section, litres: section.area * 5, minutes: 10 + section.area }
+}
 export function plotActions(s: State, add: RowAdd) {
   const p = s.plot,
     c = s.cfg,
     w = weather(s),
     areas = land(s).areas
+  const target = w.spell === 'drought' ? rescue(s) : undefined
+  if (target) {
+    const { section, litres, minutes } = target
+    add(
+      'plot:water',
+      'Water ' + section.area + ' m² of ' + section.crop + ' · ' + litres + ' L',
+      minutes,
+      () => {
+        withdraw(s, 'water', litres)
+        s.totals.water += litres
+        s.totals.irrigated += litres
+        s.field.rowWater += litres
+        section.moisture = 4
+        section.lastWater = s.day
+        return 'I watered one section. ' + s.water + ' L left in the house tank.'
+      },
+      s.water < litres + c.people * c.use && 'Leave enough water for the house',
+    )
+  }
   if (c.soilCycles) soilActions(s, areas, add)
   for (const crop of kinds) {
     const info = spec[crop]
@@ -185,11 +223,26 @@ export function tendRows(s: State, attempt: (id: string, why?: string) => boolea
   const ripe = s.cfg.gardenHours ? waiting[0] : p.strips.find((b) => ready(s, b))
   if (
     ripe &&
-    (fits(liftMinutes(ripe)) || age(s, ripe) - spec[ripe.crop].days + waiting.length >= 20)
+    ((w.spell === 'downpour' && ripe.crop === 'bean') ||
+      fits(liftMinutes(ripe)) ||
+      age(s, ripe) - spec[ripe.crop].days + waiting.length >= 20)
   )
     attempt('plot:lift:' + ripe.crop, 'I brought in one section.')
   const weed = p.strips.find((b) => due(s, b))
   if (weed && (fits(hoeMinutes(weed)) || age(s, weed) >= 33)) attempt('plot:hoe:' + weed.crop)
+  if (w.spell === 'drought') {
+    const target = rescue(s)
+    const reserve =
+      s.cfg.people * s.cfg.use +
+      s.cfg.bedWater * s.beds.filter((b) => b.crop && !b.ready && !b.wet).length
+    if (
+      target &&
+      s.water >= reserve + target.litres &&
+      s.left >= target.minutes + 120 &&
+      fits(target.minutes)
+    )
+      attempt('plot:water', 'I had water to spare after reserving tonight’s supply.')
+  }
   if (!w.window) return
   const areas = land(s).areas
   // Spread planting over the spring window, leaving four catch-up days.

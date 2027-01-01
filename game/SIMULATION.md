@@ -322,7 +322,7 @@ Use **Garden plans → Open rows → See year ten**. Toggle **Rotate rows and co
 
 ### Lublin-18 after 3,650 days
 
-Both runs include fruit and the 20-hour weekly target. Figures cover the last 365 days except fertility, which is measured at the end.
+Both runs include fruit and the 20-hour weekly target with extra seasonal events off. Figures cover the last 365 days except fertility, which is measured at the end.
 
 | Residents | Automatic row care | Food | Row fertility | Garden hours |
 |---|---|---:|---:|---:|
@@ -332,3 +332,26 @@ Both runs include fruit and the 20-hour weekly target. Figures cover the last 36
 | 2 | Off | 41% | 63 | 325.5 |
 
 This comparison combines rotation, compost production and spreading. Beds also draw from the shared stock. The game uses a fertility score and abstract compost batches. It does not model soil tests, individual nutrients or actual compost mass. The starting stock of 192 batches can mask shortages for several years.
+
+## Seasonal risks
+
+New households started in the diary use a 40% annual chance for each of four events. These are independent game settings. They have no calibration to historical Polish weather. Use **No extra seasonal events** to reproduce the earlier garden comparisons. Older saves and practice scenarios retain their original daily weather.
+
+- **May frost.** The temperature in the diary is the daytime value. A separate overnight frost can damage established uncovered crops, open rows and orchard blossom. A frame with a cover protects a bed but also excludes rain.
+- **June outbreak.** Eligible beds can develop a patch of wilting. It can spread to an adjacent growing bed every second untreated day. Check roots and leaves to distinguish causes. The event needs field risks enabled, eligible plants and no other active case.
+- **July drought.** A hot spell lasts 12–18 days without rain. **Open rows** offers one emergency watering per day when a section dries out. A 50 m² section costs 250 L from the tank and 60 minutes. Autopilot reserves water for the household and dry beds first and checks the weekly labour target. No one does this on a trip.
+- **August downpour.** Four to seven wet days muddy roads and pause open-row growth. Ripe beans left outside lose 6% of remaining yield per wet day. Autopilot can override the weekly work target to bring them in.
+
+A reading page ends at the onset of severe weather. Pause playback to intervene. **Village & weather** records exposure since arrival. The game counts each affected bed each frost night, so the same bed can appear more than once.
+
+### Lublin-18 after 3,650 days with seasonal risks
+
+Open rows, fruit, automatic soil care and a 20-hour weekly target. Food coverage and peak gardening hours refer to the final 365 days.
+
+| Annual chance per type | Food, one resident | Peak week | Food, two residents | Peak week |
+|---|---:|---:|---:|---:|
+| 0% | 89% | 18.0 h | 87% | 30.2 h |
+| 40% | 75% | 18.0 h | 75% | 38.1 h |
+| 100% | 66% | 18.0 h | 60% | 38.8 h |
+
+The 40% runs experienced five frost nights, 85 drought days and 14 days of heavy rain across ten years. All six households could buy enough to avoid recorded food shortages. A single seed cannot establish the typical outcome across properties.

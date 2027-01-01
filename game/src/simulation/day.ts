@@ -1,4 +1,5 @@
 import { closeFruit } from './orchard.ts'
+import { warning } from './severe.ts'
 import { waterByGravity } from './gravity.ts'
 import { growRows } from './ogorod.ts'
 import { closeMind } from './mind.ts'
@@ -124,7 +125,10 @@ export function close(s: State, away = false) {
   if (c.ogorod) growRows(s, w, problems)
   grow(s, w, problems)
   if (s.mode === 'home') {
-    closeField(s, w.rain)
+    if (w.spell === 'frost') s.field.frostNights++
+    if (w.spell === 'drought') s.field.droughtDays++
+    if (w.spell === 'downpour') s.field.downpourDays++
+    closeField(s, w.rain, w.spell === 'outbreak')
   }
   const collected = w.rain * 4
   t.rain += collected
@@ -222,7 +226,8 @@ export function close(s: State, away = false) {
   }
   note(
     s,
-    (s.mind.news ? s.mind.news + '\n' : '') +
+    (warning(next) ? warning(next) + '\n' : '') +
+      (s.mind.news ? s.mind.news + '\n' : '') +
       (s.field.news ? s.field.news + '\n' : '') +
       (prompt ? prompt + '\n' : '') +
       delivery +

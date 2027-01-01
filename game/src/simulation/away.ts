@@ -102,6 +102,7 @@ export function trip(s: State, id: string) {
   const start = s.log.length,
     t = s.totals,
     before = { ...t },
+    severe = s.field.frostNights + s.field.droughtDays + s.field.downpourDays,
     dry = s.field.dryDays,
     stalled = s.field.stalled,
     fruitLoss = s.fruit.apple.lost + s.fruit.berry.lost,
@@ -118,6 +119,7 @@ export function trip(s: State, id: string) {
     .splice(start)
     .filter((e) => e.kind !== 'morning')
     .map((e) => date(s, e.day) + ' · ' + e.text)
+  const severeDays = s.field.frostNights + s.field.droughtDays + s.field.downpourDays - severe
   const loss = t.fieldLoss - before.fieldLoss + s.plot.lost - lost
   note(
     s,
@@ -145,6 +147,7 @@ export function trip(s: State, id: string) {
               ' ready',
           ]
         : []),
+      ...(severeDays ? ['Severe weather · ' + severeDays + ' days. Check Village & weather.'] : []),
       ...(cold ? ['House unheated for ' + cold + ' cold nights.'] : []),
       ...(t.missed > before.missed ? ['Missed commitments · ' + (t.missed - before.missed)] : []),
       ...(s.arrears ? ['Unpaid bills · ' + s.arrears + ' zł'] : []),

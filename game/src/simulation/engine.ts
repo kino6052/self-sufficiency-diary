@@ -1,3 +1,4 @@
+import { warning } from './severe.ts'
 import { trip } from './away.ts'
 import { outlook } from './mind.ts'
 import { applyReading } from './backyard.ts'
@@ -119,7 +120,13 @@ function apply(s: State, id: string) {
   }
   if (id === 'until') {
     for (let days = 0; days < 30; days++) {
-      if (s.field.issue || s.beds.some((b) => b.ready) || (s.intent && s.intent.due <= s.day)) break
+      if (
+        warning(weather(s)) ||
+        s.field.issue ||
+        s.beds.some((b) => b.ready) ||
+        (s.intent && s.intent.due <= s.day)
+      )
+        break
       const due = s.spareDue
       apply(s, 'routine')
       if (

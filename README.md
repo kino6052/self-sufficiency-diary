@@ -100,3 +100,7 @@ In **Garden plans**, select open rows and check **Add apple tree and currant bus
 ## Check soil after ten years
 
 In **Garden plans**, pick open rows and **See year ten**. Uncheck **Rotate rows and compost residues** to compare the same land without automatic row care. **Write a status entry → Soil and compost** shows where the field is running down. [Rules and ten-year results](game/SIMULATION.md#soil-and-compost)
+
+## Test a difficult season
+
+Choose **Garden plans → Seasonal risks** and compare the same household with no additional events, the default 40% chance per event, or every risk scheduled each year. Check **Write a status entry → Village & weather**. [Rules and ten-year comparisons](game/SIMULATION.md#seasonal-risks)

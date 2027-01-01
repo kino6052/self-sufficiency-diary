@@ -1,3 +1,4 @@
+import { gardenRisk } from '../simulation/severe.ts'
 import { fruitPlan } from '../simulation/orchard.ts'
 import { gravityLine } from '../simulation/gravity.ts'
 import { tripLengths, tripPlan, firstJob } from '../simulation/away.ts'
@@ -171,9 +172,9 @@ export function mount({
         m === 'home'
           ? 'A daily diary with no end date.'
           : scenarios[m].question + ' Review after ' + scenarios[m].days + ' days.'
-      edits = {}
+      edits = m === 'home' ? { seasonChance: gardenRisk } : {}
       form.replaceChildren()
-      const base = begin(m, seed.value.trim() || 'Lublin-17')
+      const base = begin(m, seed.value.trim() || 'Lublin-17', edits)
       const people = panel(form, 'Village names')
       for (const k of ['neighbour', 'grower', 'village', 'river'] as const) {
         const input = add(add(people, 'label', k), 'input')
@@ -189,7 +190,7 @@ export function mount({
         backyard: 'Garden tools',
         annualGarden: 'Annual plan',
         groceries: 'Pantry and time',
-        rainChance: 'Weather and outages',
+        seasonChance: 'Weather and outages',
       }
       let group = people
       for (const k of Object.keys(labels) as (keyof Config)[]) {
@@ -252,6 +253,14 @@ export function mount({
       add(pace, 'option', 'Open rows · 2 residents · 32 beds')
       add(pace, 'option', 'Protect evenings · up to 60 beds')
       add(pace, 'option', 'Full annual plan · 93 beds')
+      const risks = add(trial, 'select')
+      risks.setAttribute('aria-label', 'Seasonal risks')
+      for (const [name, value] of [
+        ['Seasonal risks · ' + gardenRisk + '% each', gardenRisk],
+        ['No extra seasonal events', 0],
+        ['Every seasonal risk each year', 100],
+      ] as const)
+        add(risks, 'option', name).value = String(value)
       const budget = add(trial, 'select')
       budget.setAttribute('aria-label', 'Starting investment')
       for (const label of [
@@ -299,6 +308,7 @@ export function mount({
               ? balancedGarden
               : largeGarden),
           ...(pace.selectedIndex < 2 && orchard.checked ? fruitPlan(pace.selectedIndex + 1) : {}),
+          seasonChance: Number(risks.value),
           soilCare: soilCare.checked,
           gardenHours: pace.selectedIndex < 2 && paced.checked ? 20 : 0,
           smartGarden,
@@ -1233,9 +1243,23 @@ export function mount({
       slots = data.slots
       index = data.index
       render()
-    } else load(fresh(practice ? names[1] : 'home', practice ? 'Lublin-17' : 'Lublin-18'), true)
+    } else
+      load(
+        fresh(
+          practice ? names[1] : 'home',
+          practice ? 'Lublin-17' : 'Lublin-18',
+          practice ? {} : { seasonChance: gardenRisk },
+        ),
+        true,
+      )
   } catch {
     readError = true
-    load(fresh(practice ? names[1] : 'home', practice ? 'Lublin-17' : 'Lublin-18'))
+    load(
+      fresh(
+        practice ? names[1] : 'home',
+        practice ? 'Lublin-17' : 'Lublin-18',
+        practice ? {} : { seasonChance: gardenRisk },
+      ),
+    )
   }
 }
