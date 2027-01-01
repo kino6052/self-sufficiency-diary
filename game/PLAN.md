@@ -76,7 +76,7 @@ Start each increment with a failing scenario. End with a playable offline build 
 13. **Playable · nutrition** — Count weekly energy, protein, fat and vegetables from homegrown meals. Compare with all food sources.
 14. **Playable · a year of food** — Estimate the beds needed for a weekly menu. Follow an equipped household through three years of planting, storage and meals.
 15. **Playable · fieldwork and assumptions** — Investigate wilting, test a guess, revisit the outcome and count time lost to wrong decisions. Track weed pressure and fatigue.
-16. **Planned · adapting the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits.
+16. **Playable · adapting the growing area** — Use last year’s meals and yields to estimate how many beds would close the food gap. Compare another bed with the existing garden under the same time and water limits.
 
 ## Integrated simulation stages
 

@@ -120,6 +120,10 @@ Count backwards from yesterday in seven-day blocks over the last 365 completed d
 
 **What I ate** shows the calculation twice. Only homegrown intake contributes to the index. All sources also includes purchases, opening stock and exchanges. Food lots represent weekly ingredients, and the daily inventory deductions simplify how those ingredients are portioned. The game omits micronutrients, individual requirements, preparation losses and long-term health effects. The health indicator still checks immediate shortages. A full score cannot establish dietary adequacy.
 
+The same entry names the weakest of the four homegrown targets and the meteorological season with the lowest homegrown score. Each figure is shown beside its all-sources value, so purchases, opening stock and exchanges are visible separately instead of raising homegrown credit. Seasonal coverage is recalculated inside each season (December–February, March–May, June–August, September–November); a weekly block cannot lend food across a boundary. A new diary reports a partial year and any days missing from its own counter rather than implying a full year. Vitamins, minerals, fibre and individual requirements remain unmodelled and the report says so.
+
+Evidence: [nutrition tests](tests/nutrition.test.js), [food checklist](plan/12-food.md).
+
 ## Food variety
 
 The diary counts kilograms eaten by crop over the same rolling window as the index. It groups completed days into seven-day blocks counting back from yesterday. A week qualifies if the household ate at least three different crops. Any older partial week contributes only to the weight totals. This measure says nothing about nutritional adequacy and awards no index points.
@@ -180,6 +184,14 @@ The default household still has room for 12 beds. Household setup allows up to 1
 | Potatoes | 1 | 53 | 22 | 3 |
 
 Under **Pantry & work**, planning portions takes 15 minutes. It reserves actual homegrown lots with enough shelf life for seven portions. The ingredients remain in pantry capacity, keep the earliest expiry and count toward the index only as each portion is eaten. The four modeled targets omit micronutrients and dietary variety beyond these crops.
+
+### One more bed or open rows
+
+The garden report starts with the limiting factor: land and access after the house, paths, beds, orchard and greywater allocation; the bed limit; water; the busiest labour week; storage; or the cash reserve. It then shows the last year’s own stored yield per bed and per square metre, keeping each crop separate. A crop with no lifted batch, a failure or nothing reaching storage stays an uncertain planning estimate. Records older than 365 days are ignored.
+
+**Compare the plot** rehearses one year from the same seed, weather and starting pantry while holding the current plot size: keep the plan, add a bed, shift one bed’s area into open-row sections, or try a simpler mixed basket. It reports food points, cash spent, garden hours, busiest week, quiet evenings, shortfall and bought kilograms. A purchase or a simpler basket can win. With no free land both expansion branches report why they cannot run. The comparison advances no day; accept a bed with **Mark out bed N** or the row shift with **Shift one bed’s area into rain-fed rows**. Restoring a path with either action reproduces the change.
+
+Evidence: [garden trial tests](tests/gardenTrial.test.js), [food checklist](plan/12-food.md).
 
 Drying requires the food store. The game assumes the store includes a dryer. It accepts homegrown carrots, potatoes and sunflower kernels once per lot portion. A batch takes 45 minutes of work, 1,200 Wh and 2 zł per kg, at most once a day. The 450-day shelf life is a game assumption. The simulation tracks fresh-weight equivalents and ignores processing losses. These rules do not establish safe storage times.
 

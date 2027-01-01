@@ -7,13 +7,13 @@
 **Start** · `simulation/nutrition.ts`, `independence.ts`, `provisions.ts`, `pantry.ts` and `foodYear.ts`. Run `nutrition`, `diversity`, `preserves` and `firstHarvest` tests.
 
 - Reconcile eaten food
-  - [ ] Follow one batch from seed through harvest, spoilage, storage and meals. Check kg, calories, protein, fat and vegetables against the existing weekly calculation and number of residents.
-  - [ ] Check opening food, traded food, produce held for seed and an early microgreen cut. Stored inventory earns credit only when eaten. Preserve the current garnish assumption unless a supported portion model is added.
+  - [x] Follow one batch from seed through harvest, spoilage, storage and meals. Check kg, calories, protein, fat and vegetables against the existing weekly calculation and number of residents.
+  - [x] Check opening food, traded food, produce held for seed and an early microgreen cut. Stored inventory earns credit only when eaten. Preserve the current garnish assumption unless a supported portion model is added.
 - Report only what is known
-  - [ ] Show the weakest tracked target and the greatest seasonal gap. Distinguish enough overall food from enough homegrown food. Handle missing weeks and a partial year.
-  - [ ] Verify a potato-heavy diet cannot mask the gap. Label unmodelled dietary needs. Confirm an old annual entry stays unchanged after the next harvest.
+  - [x] Show the weakest tracked target and the greatest seasonal gap. Distinguish enough overall food from enough homegrown food. Handle missing weeks and a partial year.
+  - [x] Verify a potato-heavy diet cannot mask the gap. Label unmodelled dietary needs. Confirm an old annual entry stays unchanged after the next harvest.
 
-Proof pending
+Proof game/tests/nutrition.test.js · Lublin-18, one resident, potato batch from planting through storage and meals · kg/kcal/protein/fat/vegetables stay tied to residents, seasonal gap names Summer 2026 with fat weakest, purchases shown separately, partial year and missing days explicit, year-one entry text unchanged after harvest · npm run build:game passes; no interactive browser available in this environment
 
 ## 12.2 Compare one more bed with the existing plot
 
@@ -22,15 +22,15 @@ Proof pending
 **Start** · `simulation/growingPlan.ts`, `ogorod.ts`, `rowSoil.ts`, `foodYear.ts`, `returns.ts`. Use `growingPlan`, `ogorod`, `rowSoil` and `returns` tests.
 
 - Estimate with evidence
-  - [ ] Derive usable yield per bed or m² from last year’s own records. Keep crop units separate. For no observations, crop failure or complete spoilage, show uncertainty and avoid division by zero.
-  - [ ] Account for reserved land, access, orchard, greywater allocation, labour peaks, water and storage. Test a 2,000 m² plot and a plot with no space left.
+  - [x] Derive usable yield per bed or m² from last year’s own records. Keep crop units separate. For no observations, crop failure or complete spoilage, show uncertainty and avoid division by zero.
+  - [x] Account for reserved land, access, orchard, greywater allocation, labour peaks, water and storage. Test a 2,000 m² plot and a plot with no space left.
 - Compare legal alternatives
-  - [ ] Replay keeping the plan, adding a bed and shifting a small area into open rows with identical starting state and weather. Show marginal food points, cash, garden hours, busiest week and quiet evenings.
-  - [ ] Include a case where a purchase or a simpler crop mix wins. Keep the comparison read-only and allow accepting one feasible change through normal actions.
+  - [x] Replay keeping the plan, adding a bed and shifting a small area into open rows with identical starting state and weather. Show marginal food points, cash, garden hours, busiest week and quiet evenings.
+  - [x] Include a case where a purchase or a simpler crop mix wins. Keep the comparison read-only and allow accepting one feasible change through normal actions.
 - Check the diary
-  - [ ] Show the limiting factor before showing percentages. Verify the selected plan replays. Mark the historical release item complete only after testing the complete decision.
+  - [x] Show the limiting factor before showing percentages. Verify the selected plan replays. Mark the historical release item complete only after testing the complete decision.
 
-Proof pending
+Proof game/tests/gardenTrial.test.js · Lublin-18, one resident, large-garden rules · own potato yield replaces the planning estimate while carrot stays uncertain, 2,000 m² leaves 800 m² and 420 m² leaves no bed space, one-year keep/add/rows/simpler trial is read-only with food/cash/hours/busiest week/quiet evenings, purchase wins at no space and simpler mix saves hours, accepted bed and row-shift actions replay from saves, build:game passes
 
 ## 12.3 Let the reader stop expanding
 

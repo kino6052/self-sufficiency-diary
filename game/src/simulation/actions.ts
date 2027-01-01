@@ -379,6 +379,20 @@ export function choices(s: State, helper = false) {
       return 'I marked out bed ' + s.beds.length + '. The soil still needs checking and clearing.'
     })
   }
+  if (s.mode === 'home' && !c.ogorod && land(s).remaining >= c.bedM2)
+    add(
+      'plot:open',
+      'Shift one bed’s area into rain-fed rows',
+      c.markMin,
+      () => {
+        s.cfg.ogorod = true
+        s.cfg.annualGarden = true
+        s.cfg.plotLimit = Math.min(s.cfg.plotLimit, s.beds.length)
+        s.cfg.rowsM2 = Math.max(1, Math.ceil(c.bedM2 / c.people))
+        return 'I shifted one bed’s area into rain-fed rows. The first potato section can go in next spring.'
+      },
+      s.cfg.plotLimit < s.beds.length && 'Fewer allowed beds than marked beds',
+    )
   if (!s.batch)
     add(
       'compost',
@@ -650,6 +664,15 @@ export function choices(s: State, helper = false) {
             t.seed++
           }
           const stored = put(s, crop, kg - Number(save), 'home', lot)
+          s.yields.push({
+            day: s.day,
+            crop,
+            kg,
+            stored,
+            area: c.bedM2,
+            source: 'bed',
+          })
+          if (s.yields.length > 730) s.yields.shift()
           t.harvest += kg
           t.spoiled += kg - Number(save) - stored
           s.confidence++

@@ -204,6 +204,14 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     food,
     portions: 0,
     portionExpiry: Number.MAX_SAFE_INTEGER,
+    yields: [] as {
+      day: number
+      crop: Crop
+      kg: number
+      stored: number
+      area: number
+      source: 'bed' | 'rows'
+    }[],
     plot: plotState(),
     fruit: fruitState(),
     beds,
