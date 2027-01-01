@@ -15,7 +15,7 @@ import { basket } from './variety.ts'
 import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
 import { retention, ground, sample, finishCrop, yieldKg } from './field.ts'
-import { advice } from './adviser.ts'
+import { advice, consult, remember } from './adviser.ts'
 import { crops, foods } from './crops.ts'
 import { course, record, study, studyChoices, channel } from '../../../shared/learning/desk.ts'
 import { stream } from '../../../shared/world/generate.ts'
@@ -1069,10 +1069,29 @@ export function choices(s: State) {
       10,
       () => {
         const reply = advice(s)
+        const c = consult(s, choices(s))
+        const changed = c.changed.length ? ' Changed: ' + c.changed.join(' ') : ''
+        const next = c.next
+          ? ' Next check: ' +
+            c.next.label +
+            ' (' +
+            c.next.min +
+            ' min' +
+            (c.next.cost ? ' · ' + c.next.cost + ' zł' : '') +
+            ').'
+          : ''
+        const authored =
+          reply.id === 'water' && s.cfg.well && c.answer !== reply.text ? ' ' + c.answer : ''
         const text =
-          (channel(s.desk, access) === 'local' ? 'Local AI' : 'Online AI') + ' · ' + reply.text
+          (channel(s.desk, access) === 'local' ? 'Local AI' : 'Online AI') +
+          ' · ' +
+          reply.text +
+          authored +
+          next +
+          changed
         s.reference = reply.id
         s.answers.push(date(s) + ' · ' + text)
+        remember(s, c)
         return text
       },
       channel(s.desk, access) === 'unavailable' && 'Need power and a connection or tested model',

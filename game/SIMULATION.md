@@ -20,6 +20,16 @@ Health starts at 5. Each night costs one point per unmet need among food, water 
 
 Choose **Write a status entry** to record the whole property, home supplies, beds and construction, village conditions or progress toward self-sufficiency. A report uses no minutes. Replay reconstructs the report from that point in the diary. Village conditions reflect the simulated road, weather, utilities, nearby shop and neighbour. Reports do not perform soil checks, reveal hidden pump faults or predict future events.
 
+## Household advice and the evidence boundary
+
+The assistant answers one decision at a time from the state the player can also see. A consultation separates dated observations, saved guide references and known equipment from unknowns and conflicts. It never reads private diary text, debug fields or the hidden well source. Two wells with the same visible record therefore produce the same question, available choices, cost, preview and advice before a lab result.
+
+The answer names one available next check from the ordinary actions: a lab sample, treatment or cartridge, a new bore, bought drinking water, an inspection, or a waiting step when no action can help. Advice never changes the lab result and never certifies water. Only a completed sample report does that. A passed report is treated as current for 180 days, after which retesting is offered; this is a game rule, not a water-safety standard.
+
+The diary keeps earlier answers. When a report or test status changes, the next consultation shows the old situation, the new one and the changed next check. Missing dates, a passed report with a pending sample and treatment with no filter capacity are flagged as conflicts. An online answer still needs connection and power; a tested local model answers without a connection but still needs a charged laptop. The assistant is authored and deterministic, with no network call.
+
+`game/tests/adviser.test.js` compares two hidden sources, varies the available lab, treatment, retest, bore and bought-water actions, replays a report and its preserved answer, and checks stale, missing, contradictory, offline and unpowered cases.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.

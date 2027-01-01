@@ -5,6 +5,8 @@ import type { Config, State, weather } from './state.ts'
 import { withdraw } from './independence.ts'
 import { cashReserve } from './variety.ts'
 
+// A passed report older than this is retested. This is a game rule, not a water-safety standard.
+export const wellReportDays = 180
 type Result =
   'untested' | 'clear' | 'metals' | 'verify' | 'treated' | 'spent' | 'failed' | 'drilling' | 'dry'
 type Sky = ReturnType<typeof weather>
@@ -29,6 +31,8 @@ export function homeState(c: Config, seed: string) {
     source: c.wellCase || (roll < 65 ? 1 : roll < 90 ? 2 : 3),
     result: 'untested' as Result,
     test: 0,
+    sampleDay: -1,
+    reportDay: -1,
     bore: 0,
     attempts: 0,
     life: 0,
@@ -125,6 +129,9 @@ const results: Record<Result, string> = {
   drilling: 'Drilling underway',
   dry: 'Dry bore · no water',
 }
+export function wellStatus(s: State) {
+  return results[s.home.result]
+}
 export function wellLine(s: State) {
   const h = s.home
   return !s.cfg.well
@@ -155,13 +162,18 @@ export function utilityActions(s: State, w: Sky, add: Add) {
     pack,
   )
   if (c.well && !h.test && !h.bore) {
-    if (h.result === 'untested' || h.result === 'verify')
+    if (
+      h.result === 'untested' ||
+      h.result === 'verify' ||
+      (h.result === 'clear' && h.reportDay >= 0 && s.day - h.reportDay > wellReportDays)
+    )
       add(
         'well:test',
         'Send a water sample to the lab',
         30,
         () => {
           h.test = c.testDays
+          h.sampleDay = s.day
           return 'I’ll use a separate drinking supply until the result arrives.'
         },
         call,
@@ -400,6 +412,7 @@ export function closeHome(s: State, w: Sky, away: boolean, draw: number, events:
     }
   }
   if (h.test && --h.test === 0) {
+    h.reportDay = s.day
     if (h.result === 'verify') {
       h.result = h.source === 2 ? 'treated' : 'failed'
       if (h.result === 'treated') h.life = c.filterLife

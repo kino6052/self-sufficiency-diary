@@ -7,13 +7,13 @@
 **Start** · `simulation/adviser.ts`, `school.ts`, `backyard.ts`, `household.ts` and `shared/learning/desk.ts`. The `shared/` path starts at repository root. Run `fieldwork`, `backyard` and `household` tests.
 
 - Keep the evidence boundary
-  - [ ] Create two wells with identical observations and different hidden sources. Assert the same question, available choices, cost, preview and advice before the lab result.
-  - [ ] Select only dated observations, saved references and known equipment. Mark unknowns. Exclude private diary text and debug-only fields.
+  - [x] Create two wells with identical observations and different hidden sources. Assert the same question, available choices, cost, preview and advice before the lab result.
+  - [x] Select only dated observations, saved references and known equipment. Mark unknowns. Exclude private diary text and debug-only fields.
 - Connect evidence to action
-  - [ ] Add a short authored answer and one available next check. Reuse existing lab, treatment, retest and purchased supply actions. A suggestion alone can never certify water.
-  - [ ] After a result arrives, preserve the old answer and expose what changed. Verify stale, missing and contradictory evidence, plus no network or power. No real API calls.
+  - [x] Add a short authored answer and one available next check. Reuse existing lab, treatment, retest and purchased supply actions. A suggestion alone can never certify water.
+  - [x] After a result arrives, preserve the old answer and expose what changed. Verify stale, missing and contradictory evidence, plus no network or power. No real API calls.
 
-Proof pending
+Proof game/tests/adviser.test.js · Lublin-18, two wells with different hidden sources · same pre-report question, choices, cost, preview and advice; lab result exposed as a changed situation with the old answer kept; stale, missing, contradictory, no-network and no-power cases marked; save replay matches
 
 ## 10.2 Turn a failed guess into a transferable skill
 
