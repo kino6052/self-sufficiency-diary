@@ -39,7 +39,7 @@ Proof game/tests/journal.test.js · fresh Lublin-18 seven-day diary and 1,095-da
 
 - Prove replay
   - [x] Keep a small synthetic pre-change save fixture with expected state. Compare uninterrupted and restored runs after a pending action, monthly bill, service failure and adaptation transition.
-  - [ ] Check invalid input, unavailable storage and an interrupted import. Preserve the active diary. Ensure debug copies cannot overwrite the source and practice saves never enter the game.
+  - [x] Check invalid input, unavailable storage and an interrupted import. Preserve the active diary. Ensure debug copies cannot overwrite the source and practice saves never enter the game.
 - Prove packaging
   - [ ] From a fresh install run `npm ci` then `npm run build:game`. Copy only `dist/index.html` to an empty directory. Disable network access, open via file URL, play, export and reload. Inspect browser errors.
   - [ ] Check the long-run save size, restore time and navigation on the test device. Record values and address any lost input, failing save or unusable delay.

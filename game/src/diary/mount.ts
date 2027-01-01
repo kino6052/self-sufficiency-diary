@@ -109,10 +109,13 @@ export function mount({
     s: State
   const slot = () => slots[index]
   const book = practice ? null : reader(() => act('book:goal'))
-  let readError = false
+  let readError = false,
+    storageUnavailable = false
   function save() {
     if (readError) {
-      status.textContent = 'Session only · unreadable saves preserved. Export to keep changes.'
+      status.textContent = storageUnavailable
+        ? 'Session only · storage unavailable. Export to keep changes.'
+        : 'Session only · unreadable saves preserved. Export to keep changes.'
       return
     }
     try {
@@ -1367,8 +1370,15 @@ export function mount({
   }
   document.querySelector<HTMLButtonElement>('#reset')!.onclick = () =>
     load(fresh(s.mode, s.world.seed, slot().config), true)
+  let raw: string | null = null
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? 'null')
+    raw = localStorage.getItem(key)
+  } catch {
+    storageUnavailable = true
+    readError = true
+  }
+  try {
+    const data = JSON.parse(raw ?? 'null')
     if (data) {
       if (data.slots.some((x: Save) => (x.mode === 'home') === practice))
         throw Error('Wrong save type')
