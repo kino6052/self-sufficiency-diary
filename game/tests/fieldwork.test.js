@@ -4,6 +4,7 @@ import { begin, weather } from '../src/simulation/state.ts'
 import { actions, step, run } from '../src/simulation/engine.ts'
 import { fresh, restore } from '../src/simulation/saves.ts'
 import { advice } from '../src/simulation/adviser.ts'
+import { fieldHint, fieldReport, symptom, tend, wiltMastered } from '../src/simulation/fieldwork.ts'
 const cfg = {
   patchChance: 100,
   minutes: 600,
@@ -107,4 +108,119 @@ test('a diary page stops for the symptom and the reader can take over before gue
   assert.match(page.last, /hang low/)
   assert.equal(page.field.issue.tried, null)
   assert.equal(step(page, 'until').day, page.day)
+})
+
+
+test('the same visible symptom has different causes, worth inspecting before acting', () => {
+  const base = planted()
+  const dry = structuredClone(base)
+  const wet = structuredClone(base)
+  dry.field.issue.cause = 'soak'
+  wet.field.issue.cause = 'drain'
+  assert.equal(symptom(dry), symptom(wet))
+  assert.equal(fieldHint(dry), fieldHint(wet))
+  assert.deepEqual(actions(dry), actions(wet))
+  assert.deepEqual(advice(dry), advice(wet))
+  const probe = step(dry, 'field:probe')
+  assert.equal(probe.left, dry.left - dry.cfg.inspectMin)
+  assert.notEqual(probe.last, step(wet, 'field:probe').last)
+  const asked = step(dry, 'advice')
+  assert.equal(asked.reference, 'wilt')
+  assert.equal(asked.field.issue.cause, 'soak')
+  const postponed = step(dry, 'end')
+  assert.ok(postponed.field.issue)
+  assert.equal(postponed.field.issue.age, dry.field.issue.age + 1)
+  assert.equal(postponed.field.mistakes, dry.field.mistakes)
+  assert.equal(postponed.field.wastedMin, dry.field.wastedMin)
+})
+
+test('the result stays hidden after a guess and costs its resources and stress once', () => {
+  const s = planted()
+  s.field.issue.cause = 'drain'
+  s.mind.stress = 1
+  const wrongGuess = step(s, 'field:soak')
+  assert.match(wrongGuess.last, /tomorrow/)
+  assert.equal(wrongGuess.field.issue.cause, 'drain')
+  assert.equal(wrongGuess.field.issue.tried, 'soak')
+  assert.equal(wrongGuess.water, s.water - s.cfg.bedWater)
+  const wrong = step(wrongGuess, 'end')
+  assert.equal(wrong.field.mistakes, s.field.mistakes + 1)
+  assert.equal(wrong.field.wastedMin, 15)
+  assert.equal(wrong.field.wastedWater, s.cfg.bedWater)
+  const control = step(s, 'end')
+  assert.ok(wrong.mind.stress > control.mind.stress)
+  assert.match(wrong.mind.news, /replaying what went wrong/)
+  const again = step(wrong, 'end')
+  assert.equal(again.field.mistakes, wrong.field.mistakes)
+  assert.equal(again.field.wastedMin, wrong.field.wastedMin)
+  assert.equal(again.mind.news, '')
+  assert.ok(again.field.issue)
+})
+
+test('a wrong repeated answer never verifies the page; a later evidenced fix does', () => {
+  const s = planted()
+  s.field.lastFix = 'drain'
+  s.field.issue.cause = 'pests'
+  const wrong = step(s, 'field:drain')
+  assert.equal(wrong.field.verified.length, 0)
+  const next = step(wrong, 'end')
+  assert.equal(next.field.mistakes, s.field.mistakes + 1)
+  assert.equal(next.field.verified.length, 0)
+  assert.equal(next.field.transfers, 0)
+  assert.equal(next.field.solved, s.field.solved)
+  assert.match(next.field.news, /repeated the last fix/)
+  assert.ok(next.field.issue)
+  assert.equal(next.field.issue.cause, 'pests')
+})
+
+function solve(s) {
+  const cause = s.field.issue.cause
+  if (!s.field.studied) s = step(s, 'field:read')
+  if (cause === 'pests') {
+    if (!s.field.issue.look) s = step(s, 'field:look')
+  } else if (!s.field.issue.probe) s = step(s, 'field:probe')
+  s = step(s, 'field:' + cause)
+  return step(s, 'end')
+}
+
+test('verified field skill transfers on fresh seeds and shows mastery', () => {
+  for (const seed of ['Lublin-18', 'Lublin-21']) {
+    let s = solve(planted(seed))
+    assert.deepEqual(s.field.verified, ['wilt'])
+    assert.equal(s.field.transfers, 0)
+    for (let i = 0; i < 2; i++) {
+      s = step(s, 'end')
+      assert.ok(s.field.issue)
+      s = solve(s)
+    }
+    assert.equal(s.field.transfers, 2)
+    assert.equal(wiltMastered(s), true)
+    s = step(s, 'end')
+    assert.ok(s.field.issue)
+    s = solve(s)
+    assert.equal(s.field.transfers, 3)
+    assert.equal(s.field.verified.length, 1)
+    assert.equal(s.field.mistakes, 0)
+    assert.match(fieldReport(s).join(' '), /mastered/)
+  }
+})
+
+test('a tired reader may postpone field reading and still take it later', () => {
+  const s = planted()
+  s.field.studied = false
+  s.field.mistakes = 1
+  s.fatigue = 2
+  const calls = []
+  tend(s, weather(s).rain, (id) => {
+    calls.push(id)
+    return false
+  })
+  assert.ok(!calls.includes('field:read'))
+  s.fatigue = 0
+  tend(s, weather(s).rain, (id) => {
+    calls.push(id)
+    return false
+  })
+  assert.ok(calls.includes('field:read'))
+  assert.ok(actions(s).some((a) => a.id === 'field:read'))
 })

@@ -20,6 +20,16 @@ Health starts at 5. Each night costs one point per unmet need among food, water 
 
 Choose **Write a status entry** to record the whole property, home supplies, beds and construction, village conditions or progress toward self-sufficiency. A report uses no minutes. Replay reconstructs the report from that point in the diary. Village conditions reflect the simulated road, weather, utilities, nearby shop and neighbour. Reports do not perform soil checks, reveal hidden pump faults or predict future events.
 
+## Household advice and the evidence boundary
+
+The assistant answers one decision at a time from the state the player can also see. A consultation separates dated observations, saved guide references and known equipment from unknowns and conflicts. It never reads private diary text, debug fields or the hidden well source. Two wells with the same visible record therefore produce the same question, available choices, cost, preview and advice before a lab result.
+
+The answer names one available next check from the ordinary actions: a lab sample, treatment or cartridge, a new bore, bought drinking water, an inspection, or a waiting step when no action can help. Advice never changes the lab result and never certifies water. Only a completed sample report does that. A passed report is treated as current for 180 days, after which retesting is offered; this is a game rule, not a water-safety standard.
+
+The diary keeps earlier answers. When a report or test status changes, the next consultation shows the old situation, the new one and the changed next check. Missing dates, a passed report with a pending sample and treatment with no filter capacity are flagged as conflicts. An online answer still needs connection and power; a tested local model answers without a connection but still needs a charged laptop. The assistant is authored and deterministic, with no network call.
+
+`game/tests/adviser.test.js` compares two hidden sources, varies the available lab, treatment, retest, bore and bought-water actions, replays a report and its preserved answer, and checks stale, missing, contradictory, offline and unpowered cases.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.
@@ -179,6 +189,7 @@ New households include field risks and exertion. Older saves replay with these e
 - The first observation looks the same. A five-minute soil or leaf check reveals evidence. The offline adviser uses only checked observations. A separate 15-minute reading teaches the inspection routine. One targeted intervention is possible per day. Routine surface irrigation does not resolve the underlying patch problem.
 - The next morning reports the outcome. A wrong intervention spends the full labour and any water. Unresolved wilting stops otherwise productive growth without delaying harvest. The growing-day loss is summed over affected beds. A day already lost to weather is counted only once.
 - An inexperienced reader may assume thirst or repeat the last successful treatment. A failed attempt prompts reading and checks. The simulation simplifies this learning process and assumes reliable checks and one underlying problem per patch.
+- A correct fix supported by the field reading marks the guide page as verified by that outcome. A later evidenced fix on an independent patch counts as a transfer; two transfers mark the skill mastered. Reading, downloading, lucky guessing or repeating a failed answer never earns that credit. The reader defers the field reading while fatigued and can take it later.
 - Six hours of direct fieldwork adds two fatigue points before normal recovery and rest. Field hours include marking, checking soil, clearing, compost, planting, irrigation, inspection, field reading, treatment, weeding and lifting. They exclude supply trips, general pumping, equipment, processing and paid work. The peak week is the busiest seven consecutive days in the last 365 completed days.
 
 ## Garden tools

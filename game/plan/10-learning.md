@@ -7,13 +7,13 @@
 **Start** · `simulation/adviser.ts`, `school.ts`, `backyard.ts`, `household.ts` and `shared/learning/desk.ts`. The `shared/` path starts at repository root. Run `fieldwork`, `backyard` and `household` tests.
 
 - Keep the evidence boundary
-  - [ ] Create two wells with identical observations and different hidden sources. Assert the same question, available choices, cost, preview and advice before the lab result.
-  - [ ] Select only dated observations, saved references and known equipment. Mark unknowns. Exclude private diary text and debug-only fields.
+  - [x] Create two wells with identical observations and different hidden sources. Assert the same question, available choices, cost, preview and advice before the lab result.
+  - [x] Select only dated observations, saved references and known equipment. Mark unknowns. Exclude private diary text and debug-only fields.
 - Connect evidence to action
-  - [ ] Add a short authored answer and one available next check. Reuse existing lab, treatment, retest and purchased supply actions. A suggestion alone can never certify water.
-  - [ ] After a result arrives, preserve the old answer and expose what changed. Verify stale, missing and contradictory evidence, plus no network or power. No real API calls.
+  - [x] Add a short authored answer and one available next check. Reuse existing lab, treatment, retest and purchased supply actions. A suggestion alone can never certify water.
+  - [x] After a result arrives, preserve the old answer and expose what changed. Verify stale, missing and contradictory evidence, plus no network or power. No real API calls.
 
-Proof pending
+Proof game/tests/adviser.test.js · Lublin-18, two wells with different hidden sources · same pre-report question, choices, cost, preview and advice; lab result exposed as a changed situation with the old answer kept; stale, missing, contradictory, no-network and no-power cases marked; save replay matches
 
 ## 10.2 Turn a failed guess into a transferable skill
 
@@ -22,13 +22,13 @@ Proof pending
 **Start** · `simulation/fieldwork.ts`, `practicalSkills.ts`, `seminars.ts`, `backyard.ts` and `diary/mount.ts`. Reuse `fieldwork`, `practicalSkills` and `seminars` tests.
 
 - Follow one hidden assumption
-  - [ ] Use wilting or a failed irrigation pass. Write a counterexample with the same visible symptom and a different cause. Give inspection a real time cost.
-  - [ ] Let the player inspect, act, postpone or ask for advice. Keep the result hidden until observation. Apply lost minutes, resources and mistake stress once.
+  - [x] Use wilting or a failed irrigation pass. Write a counterexample with the same visible symptom and a different cause. Give inspection a real time cost.
+  - [x] Let the player inspect, act, postpone or ask for advice. Keep the result hidden until observation. Apply lost minutes, resources and mistake stress once.
 - Close the loop
-  - [ ] Link the diary outcome to a verified guide page, then a later independent practice attempt. Credit successful application separately from reading, downloading or guessing.
-  - [ ] Test transfer on a fresh seed, a wrong repeated answer and a mastered skill. The reader must be able to defer study for rest and resume it later.
+  - [x] Link the diary outcome to a verified guide page, then a later independent practice attempt. Credit successful application separately from reading, downloading or guessing.
+  - [x] Test transfer on a fresh seed, a wrong repeated answer and a mastered skill. The reader must be able to defer study for rest and resume it later.
 
-Proof pending
+Proof game/tests/fieldwork.test.js · same symptom and different causes with a 5 min inspection; a guess reports next morning and costs water, 15 min and stress once; an evidenced fix with the field reading verifies guide p. 100 and later patches transfer on Lublin-18 and Lublin-21; a wrong repeated answer never verifies; the tired reader defers field:read and takes it later
 
 ## 10.3 Keep a usable offline library through an outage
 

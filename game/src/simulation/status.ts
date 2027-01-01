@@ -372,6 +372,14 @@ export function statusEntry(s: State, topic: string) {
           s.course.vented +
           ' covers lifted for heat',
       )
+      if (s.consultations.length) {
+        const last = s.consultations.at(-1)!
+        lines.push('Last assistant answer · ' + date(s, last.day) + ' · ' + last.answer)
+        if (last.changed.length) lines.push('Changed since the earlier answer · ' + last.changed.join(' '))
+        const prior = s.consultations.at(-2)
+        if (prior && prior.topic === last.topic)
+          lines.push('Earlier answer kept · ' + date(s, prior.day) + ' · ' + prior.answer)
+      }
       break
     case 'fieldwork':
       lines.push(...fieldReport(s))

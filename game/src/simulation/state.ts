@@ -261,6 +261,16 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     needsPart: false,
     promise: -1,
     desk: emptyDesk(),
+    consultations: [] as {
+      day: number
+      topic: string
+      answer: string
+      status: string
+      next: string
+      unknown: string[]
+      changed: string[]
+      known: string[]
+    }[],
     forecast: null as { temp: number; showers: boolean } | null,
     intent: null as null | {
       id: string
