@@ -8,7 +8,7 @@ Keep the practice sandboxes in a separate build with separate saves. The game is
 
 **Resume** · From the repository root run `npm run --silent plan`. The [handoff](../HANDOFF.md) explains the test and update process. Use `npm run --silent plan -- --list` for a compact progress report.
 
-**Reading the plan** · Stages 1–8 already work; stage 9 is underway. The checklist tracks outstanding work and verification from the handoff onward. An empty box means evidence is still needed. Stage 08 continues the existing roadmap. Stages 09–14 are a proposed route to a release candidate. The user can reprioritize them.
+**Reading the plan** · Stages 1–8 and 10 already work; stage 9 is underway. The checklist tracks outstanding work and verification from the handoff onward. An empty box means evidence is still needed. Stage 08 continues the existing roadmap. Stages 09–14 are a proposed route to a release candidate. The user can reprioritize them.
 
 | Stage | Player question | Exit evidence |
 |---|---|---|

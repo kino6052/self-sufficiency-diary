@@ -138,7 +138,7 @@ test('no connection, no power and a tested local model are distinct', () => {
   const dark = start({ outage: 100 })
   dark.charge = 5
   dark.desk.model = 'ready'
-  assert.match(actions(dark).find((x) => x.id === 'advice').block, /Need power/)
+  assert.match(actions(dark).find((x) => x.id === 'advice').block, /No laptop power/)
   assert.equal(view(dark).known.some((x) => /grid off/i.test(x.value)), true)
 })
 

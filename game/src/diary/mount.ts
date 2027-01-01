@@ -15,6 +15,8 @@ import { mindLines } from '../simulation/mind.ts'
 import { notes, readingChoice, bookLessons } from '../simulation/backyard.ts'
 import { practiceProgress, reviewPrompt } from '../simulation/practicalSkills.ts'
 import { deskReason, noteAge, staleNote } from '../../../shared/learning/desk.ts'
+import { audits, searchGuide, sourceLink } from '../../../shared/guide/audit.ts'
+import { sources } from '../../../shared/guide/content.ts'
 import { symptom, weeds } from '../simulation/fieldwork.ts'
 import { largeGarden, balancedGarden, compactGarden } from '../simulation/growingPlan.ts'
 import { indexLines, improvements, pauseProjects } from '../simulation/independence.ts'
@@ -555,21 +557,12 @@ export function mount({
       : scenarios[s.mode].lesson
     function show() {
       list.replaceChildren()
-      const items = (home ? bookLessons : lessons).filter((l) =>
-        [
-          l.title,
-          l.need,
-          l.system,
-          l.intro,
-          ...l.steps,
-          ...l.pages,
-          home ? notes[l.id]?.idea : '',
-          home ? notes[l.id]?.number : '',
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(search.value.toLowerCase()),
-      )
+      const extra = home
+        ? Object.fromEntries(
+            Object.entries(notes).map(([id, n]) => [id, n.idea + ' ' + n.number]),
+          )
+        : {}
+      const items = searchGuide(search.value, home ? bookLessons : lessons, extra)
       items.sort(
         (a, b) =>
           Number(b.id === guidePick) - Number(a.id === guidePick) ||
@@ -678,6 +671,25 @@ export function mount({
           'small',
           (home ? 'Related pages · ' : 'The Self-Sufficient Backyard · pp. ') + l.pages.join(', '),
         )
+        const audit = audits[l.id]
+        if (audit) {
+          add(page, 'small', 'Observed · ' + audit.observed)
+          add(page, 'small', 'Regional · ' + audit.regional)
+          add(page, 'small', 'Game assumption · ' + audit.assumption)
+          add(page, 'small', 'Next observation · ' + audit.nextObservation)
+          add(page, 'small', 'Book check · ' + audit.bookStatus)
+          add(page, 'small', 'Seminar check · ' + audit.seminarStatus)
+        }
+        for (const key of ('refs' in l ? l.refs : []) as (keyof typeof sources)[]) {
+          const source = sources[key]
+          const href = sourceLink(key)
+          if (source && href) {
+            const a = add(page, 'a', 'Source · ' + source[0])
+            a.href = href
+            a.target = '_blank'
+            a.rel = 'noreferrer'
+          } else add(page, 'small', 'Source not recorded · ' + key)
+        }
         if (!read)
           button(page, 'Study this lesson', () => act('learn:' + l.id), '20 min').disabled =
             s.left < 20

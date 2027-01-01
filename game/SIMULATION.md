@@ -38,6 +38,12 @@ Study actions charge their 45 or 20 minutes and laptop watt-hours only when the 
 
 `game/tests/learning.test.js` replays the whole chain through a monthly maintenance and restore, checks stale and due reasons, varies connection and grid independently, damages and rebuilds the index, and tests the reader's choice of book, cached lesson or leisure.
 
+## Guide provenance and limits
+
+Five sampled guide topics (soil, water, heat, storage and tools) now carry an audit beside their lesson: what was observed in the supplied material, where the advice applies, which figures are game assumptions, one practical next observation, and the status of its sources. The supplied book pages and seminar handouts remain outside the repository. The page and file numbers are references from the supplied edition, not independently checked text; the release notes must keep that limitation. The web sources recorded for those topics were not re-fetched for this pass, and local advice can change.
+
+Retrieval uses stable topic IDs and searches only what the guide presents. Correct answers and explanations are excluded, so a search cannot reveal a hidden answer. A missing source returns no link rather than a fabricated citation, and the guide checks its internal references for dead ends. Renaming a resident or crop does not alter a topic's identity. The trace from a daily advice entry to its reference, the changed water test and the next day's retrospective is covered by `game/tests/guide.test.js`.
+
 ## Winter rehearsal
 
 Both runs start at the current decision. Each uses the same seeded weather and everyday actions. Both try to honour commitments, lift one ready bed per day, take paid jobs when cash runs low and do routine chores. Neither plants new beds. The preparation run also tries to seal the house and build a food store, ordering boards and borrowing the drill as required. Limited time, access, electricity or cash can prevent completion.
