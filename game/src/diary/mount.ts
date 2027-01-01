@@ -1,3 +1,4 @@
+import { wellCases, capacity, potable, utilityNeed } from '../simulation/household.ts'
 import { gardenRisk } from '../simulation/severe.ts'
 import { fruitPlan } from '../simulation/orchard.ts'
 import { gravityLine } from '../simulation/gravity.ts'
@@ -172,7 +173,7 @@ export function mount({
         m === 'home'
           ? 'A daily diary with no end date.'
           : scenarios[m].question + ' Review after ' + scenarios[m].days + ' days.'
-      edits = m === 'home' ? { seasonChance: gardenRisk } : {}
+      edits = m === 'home' ? { seasonChance: gardenRisk, upkeep: true } : {}
       form.replaceChildren()
       const base = begin(m, seed.value.trim() || 'Lublin-17', edits)
       const people = panel(form, 'Village names')
@@ -185,6 +186,8 @@ export function mount({
       const headings: Partial<Record<keyof Config, string>> = {
         player: 'Household',
         cash: 'Income and prices',
+        upkeep: 'Household services',
+        partPrice: 'Parts and delivery',
         tank: 'Water and electricity',
         fuel: 'House and beds',
         backyard: 'Garden tools',
@@ -195,6 +198,14 @@ export function mount({
       let group = people
       for (const k of Object.keys(labels) as (keyof Config)[]) {
         if (headings[k]) group = panel(form, headings[k]!)
+        if (k === 'wellCase') {
+          const select = add(add(group, 'label', 'Well scenario'), 'select')
+          for (const name of wellCases) add(select, 'option', name)
+          select.onchange = () => {
+            edits.wellCase = select.selectedIndex
+          }
+          continue
+        }
         const v = base.cfg[k]
         const input = add(add(group, 'label', labels[k]), 'input')
         if (typeof v === 'boolean') {
@@ -253,6 +264,9 @@ export function mount({
       add(pace, 'option', 'Open rows · 2 residents · 32 beds')
       add(pace, 'option', 'Protect evenings · up to 60 beds')
       add(pace, 'option', 'Full annual plan · 93 beds')
+      const source = add(trial, 'select')
+      source.setAttribute('aria-label', 'Well scenario')
+      for (const name of [...wellCases, 'Simplified household']) add(source, 'option', name)
       const risks = add(trial, 'select')
       risks.setAttribute('aria-label', 'Seasonal risks')
       for (const [name, value] of [
@@ -308,6 +322,8 @@ export function mount({
               ? balancedGarden
               : largeGarden),
           ...(pace.selectedIndex < 2 && orchard.checked ? fruitPlan(pace.selectedIndex + 1) : {}),
+          upkeep: source.selectedIndex < wellCases.length,
+          wellCase: source.selectedIndex % wellCases.length,
           seasonChance: Number(risks.value),
           soilCare: soilCare.checked,
           gardenHours: pace.selectedIndex < 2 && paced.checked ? 20 : 0,
@@ -645,19 +661,20 @@ export function mount({
     const w = weather(s),
       c = s.cfg
     for (const line of [
+      ...(c.upkeep ? [potable(s) + ' L drinking water'] : []),
       ...(s.gravity.beds.length ? [gravityLine(s)] : []),
       s.valve < 0 ? 'No powered valve' : s.valve + ' automatic runs until service',
       s.water +
         ' / ' +
         c.tank +
         ' L · ' +
-        c.people * c.use +
+        utilityNeed(s) +
         ' L needed tonight · ' +
         s.dirt +
         ' wash units',
       s.charge +
         ' / ' +
-        c.capacity +
+        capacity(s) +
         ' Wh · ' +
         (w.grid ? 'grid on' : 'grid off') +
         ' · ' +
@@ -904,7 +921,7 @@ export function mount({
         stats,
         'small',
         s.water +
-          ' L water · ' +
+          (c.upkeep ? ' L utility · ' + potable(s) + ' L drinking · ' : ' L water · ') +
           stock(s) +
           ' kg food · ' +
           s.fuel +
@@ -1051,6 +1068,7 @@ export function mount({
       const report = panel(choices, 'Write a status entry')
       for (const [topic, title] of Object.entries(reports))
         if (
+          (topic !== 'services' || c.upkeep) &&
           (topic !== 'soil' || (c.ogorod && c.soilCycles)) &&
           (topic !== 'orchard' || c.orchard) &&
           (topic !== 'mind' || c.mentalLoad)
@@ -1248,7 +1266,7 @@ export function mount({
         fresh(
           practice ? names[1] : 'home',
           practice ? 'Lublin-17' : 'Lublin-18',
-          practice ? {} : { seasonChance: gardenRisk },
+          practice ? {} : { seasonChance: gardenRisk, upkeep: true },
         ),
         true,
       )
@@ -1258,7 +1276,7 @@ export function mount({
       fresh(
         practice ? names[1] : 'home',
         practice ? 'Lublin-17' : 'Lublin-18',
-        practice ? {} : { seasonChance: gardenRisk },
+        practice ? {} : { seasonChance: gardenRisk, upkeep: true },
       ),
     )
   }

@@ -1,3 +1,4 @@
+import { householdLines, potable, capacity } from './household.ts'
 import { soilLines } from './rowSoil.ts'
 import { fruitLines } from './orchard.ts'
 import { gravityLine } from './gravity.ts'
@@ -18,6 +19,7 @@ import { condition } from './condition.ts'
 import { date, stock, weather, type State } from './state.ts'
 
 export const reports = {
+  services: 'Household services',
   overview: 'Whole property',
   balance: 'Is the work worth it?',
   mind: 'What’s on my mind',
@@ -57,9 +59,19 @@ export function statusEntry(s: State, topic: string) {
     s.intent ? 'My plan · ' + s.intent.label + ' (' + date(s, s.intent.due) + ').' : '',
   ].filter(Boolean)
   const issues = [...now.trouble, ...(s.arrears ? [s.arrears + ' zł overdue'] : [])]
-  const balances = food + ' kg food · ' + s.water + ' L water · ' + s.fuel + ' fuel bundles'
+  const balances =
+    food +
+    ' kg food · ' +
+    s.water +
+    (c.upkeep ? ' L utility · ' + potable(s) + ' L drinking · ' : ' L water · ') +
+    s.fuel +
+    ' fuel bundles'
   const lines: string[] = []
   switch (topic) {
+    case 'services':
+      if (!c.upkeep) throw Error('Household services disabled')
+      lines.push(...householdLines(s))
+      break
     case 'soil':
       lines.push(...soilLines(s))
       break
@@ -103,7 +115,7 @@ export function statusEntry(s: State, topic: string) {
           ' · ' +
           s.charge +
           '/' +
-          c.capacity +
+          capacity(s) +
           ' Wh stored',
         'Health ' + s.health + '/5 · fatigue ' + s.fatigue + '/5 · ' + s.left + ' min left',
         ...issues,

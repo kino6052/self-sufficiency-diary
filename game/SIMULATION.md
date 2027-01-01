@@ -355,3 +355,13 @@ Open rows, fruit, automatic soil care and a 20-hour weekly target. Food coverage
 | 100% | 66% | 18.0 h | 60% | 38.8 h |
 
 The 40% runs experienced five frost nights, 85 drought days and 14 days of heavy rain across ten years. All six households could buy enough to avoid recorded food shortages. A single seed cannot establish the typical outcome across properties.
+
+### Household services
+
+New household diaries enable upkeep. Older saves, practice scenarios and the simplified plan keep the previous resource model. In the notebook, write a Household services entry to review costs and remaining capacity.
+
+The well scenario is seeded or selected. A test can reveal metals. Treatment needs verification, cartridges run out and a new bore can fail. A 20 L drinking-water purchase costs USD 10 converted at the configured rate. Rain and utility supplies cannot fill a drinking deficit.
+
+The model assumes an existing greywater area within the house allocation. Washing and cleaning use it. The sealed toilet tank needs a pump-out truck, normally every 30 days. A composting toilet redirects the daily utility allowance to cleaning and requires separate container service. Old tank contents remain until collected.
+
+Heat demand depends on cold and insulation. Equipment ages, live mains can damage connected equipment and outages interrupt grid use. Pantry pests and yard intrusions can cost food and materials. These are scenario assumptions for play, not engineering or water safety specifications.

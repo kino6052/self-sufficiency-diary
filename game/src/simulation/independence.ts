@@ -1,3 +1,4 @@
+import { capacity } from './household.ts'
 import { nutrition, nutrients, percent, nutritionSummary } from './nutrition.ts'
 import { variety, cashReserve } from './variety.ts'
 import type { Crop } from './crops.ts'
@@ -53,7 +54,7 @@ export function power(s: State, amount: number, w: { grid: boolean; rain: number
   m.used += amount
 }
 export function recharge(s: State, w: { grid: boolean; rain: number }) {
-  const room = s.cfg.capacity - s.charge
+  const room = capacity(s) - s.charge
   const solar = Math.min(
     room,
     Math.max(0, sunlight(s, w.rain) - (w.grid ? s.coverage.solarUsed : 0)),

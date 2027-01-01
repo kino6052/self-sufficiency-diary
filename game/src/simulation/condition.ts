@@ -1,3 +1,4 @@
+import { waterShort, potable, drinkNeed } from './household.ts'
 import { sky } from './severe.ts'
 import { serviceDue } from './maintenance.ts'
 import { stock, weather, type State } from './state.ts'
@@ -18,8 +19,14 @@ export function condition(s: State) {
     trouble.push('Need ' + short + ' ' + unit + ' ' + name)
   }
   need('food', c.people - stock(s), 'kg')
-  need('water', c.use * c.people - s.water, 'L')
-  need('fuel', w.heat - s.fuel, 'bundles of')
+  need('water', waterShort(s), 'L')
+  if (potable(s) < drinkNeed(s)) trouble.push('Drinking water low')
+  if (!s.home.backup) {
+    if (c.upkeep && !s.home.heatLeft && w.heat) {
+      missed.push('heat')
+      trouble.push('Heater offline')
+    } else need('fuel', w.heat - s.fuel, 'bundles of')
+  }
   if (s.mode === 'home' && c.well && !s.pump)
     trouble.push(s.diagnosed ? 'Pump needs service' : 'Pump stopped')
   if (serviceDue(s)) trouble.push('Pump · ' + s.pump + ' runs left')

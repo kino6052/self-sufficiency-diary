@@ -1,3 +1,4 @@
+import { capacity } from './household.ts'
 import { note, type State } from './state.ts'
 
 export function debugFields(s: State) {
@@ -5,7 +6,7 @@ export function debugFields(s: State) {
     left: ['Minutes left', s.cfg.minutes],
     cash: ['Cash · zł', 100000],
     water: ['Water · L', s.cfg.tank],
-    charge: ['Battery · Wh', s.cfg.capacity],
+    charge: ['Battery · Wh', capacity(s)],
     boards: ['Boards', 1000],
     parts: ['Spares', 1000],
     fuel: ['Fuel', 1000],

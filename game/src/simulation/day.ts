@@ -1,3 +1,4 @@
+import { closeHome, drinkToday, utilityNeed, waterShort } from './household.ts'
 import { closeFruit } from './orchard.ts'
 import { warning } from './severe.ts'
 import { waterByGravity } from './gravity.ts'
@@ -81,17 +82,21 @@ export function close(s: State, away = false) {
   t.short += c.people - served
   if (served < c.people) problems.push('Food short by ' + (c.people - served) + ' kg.')
   const use = away ? 0 : c.people * c.use
-  const draw = Math.min(use, s.water)
-  const localWater = withdraw(s, 'water', draw)
+  const drinking = away ? { local: 0, draw: 0 } : drinkToday(s)
+  const utility = away ? 0 : Math.min(utilityNeed(s), s.water)
+  const draw = utility + drinking.draw
+  const localWater = withdraw(s, 'water', utility) + drinking.local
   t.water += draw
   t.thirst += use - draw
   if (draw < use) problems.push('I ran ' + (use - draw) + ' L short.')
-  const fire = away ? 0 : Math.min(w.heat, s.fuel)
+  const fire =
+    away || s.home.backup || (c.upkeep && !s.home.heatLeft) ? 0 : Math.min(w.heat, s.fuel)
   const localFire = withdraw(s, 'fuel', fire)
-  t.heat += fire
-  if (!away && fire < w.heat) {
+  if (c.upkeep && fire) s.home.heatLeft--
+  t.heat += s.home.backup ? w.heat : fire
+  if (!away && !s.home.backup && fire < w.heat) {
     t.cold++
-    problems.push('Not enough fuel tonight.')
+    problems.push(c.upkeep && !s.home.heatLeft ? 'The heater stopped.' : 'Not enough fuel tonight.')
   }
   if (!away) s.dirt += c.people
   if (!away && s.dirt > 4) {
@@ -135,6 +140,7 @@ export function close(s: State, away = false) {
   t.overflow += Math.max(0, s.water + collected - c.tank)
   s.coverage.local.water += Math.min(c.tank - s.water, collected)
   s.water = Math.min(c.tank, s.water + collected)
+  if (c.upkeep) closeHome(s, w, away, utility, problems)
   recharge(s, w)
   finishCoverage(
     s,
@@ -189,32 +195,35 @@ export function close(s: State, away = false) {
   const next = weather(s)
   const dry = s.beds.find((b) => b.crop && !b.ready && !b.wet)
   const message =
-    s.promise === s.day
-      ? 'I promised ' + s.world.settings.neighbour + ' some time today.'
-      : s.due === s.day
-        ? 'I still have the drill. It’s due back today.'
-        : s.water < c.people * c.use
-          ? 'Just ' + s.water + ' L left. I need ' + c.people * c.use + ' L tonight.'
-          : stock(s) < c.people
-            ? 'There isn’t enough in the pantry for today.'
-            : s.beds.some((b) => b.ready)
-              ? 'I have a crop waiting. Is there room in the pantry?'
-              : dry
-                ? 'The ' +
-                  dry.crop +
-                  ' bed has dried out.' +
-                  (dry.covered ? ' Rain can’t get through the cover.' : '')
-                : s.fatigue >= 3
-                  ? 'I’m moving slowly. Can I leave this afternoon free?'
-                  : s.lonely >= 5
-                    ? 'It’s been ' + s.lonely + ' days since I spent time with someone.'
-                    : next.bill
-                      ? 'The ' + c.bill + ' zł bill is due tonight.'
-                      : next.rain
-                        ? 'Rain on the roof. I’ll check what the tank can hold.'
-                        : next.heat
-                          ? 'I’ll need ' + next.heat + ' bundles tonight. I have ' + s.fuel + '.'
-                          : 'A quiet morning. ' + stock(s) + ' kg in the pantry.'
+    s.home.news ||
+    (c.upkeep && waterShort(s)
+      ? 'Check drinking and utility reserves separately.'
+      : s.promise === s.day
+        ? 'I promised ' + s.world.settings.neighbour + ' some time today.'
+        : s.due === s.day
+          ? 'I still have the drill. It’s due back today.'
+          : s.water < c.people * c.use
+            ? 'Just ' + s.water + ' L left. I need ' + c.people * c.use + ' L tonight.'
+            : stock(s) < c.people
+              ? 'There isn’t enough in the pantry for today.'
+              : s.beds.some((b) => b.ready)
+                ? 'I have a crop waiting. Is there room in the pantry?'
+                : dry
+                  ? 'The ' +
+                    dry.crop +
+                    ' bed has dried out.' +
+                    (dry.covered ? ' Rain can’t get through the cover.' : '')
+                  : s.fatigue >= 3
+                    ? 'I’m moving slowly. Can I leave this afternoon free?'
+                    : s.lonely >= 5
+                      ? 'It’s been ' + s.lonely + ' days since I spent time with someone.'
+                      : next.bill
+                        ? 'The ' + c.bill + ' zł bill is due tonight.'
+                        : next.rain
+                          ? 'Rain on the roof. I’ll check what the tank can hold.'
+                          : next.heat
+                            ? 'I’ll need ' + next.heat + ' bundles tonight. I have ' + s.fuel + '.'
+                            : 'A quiet morning. ' + stock(s) + ' kg in the pantry.')
   let correction = ''
   if (forecast) {
     const diff = next.temp - forecast.temp

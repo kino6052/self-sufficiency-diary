@@ -1,3 +1,4 @@
+import { waterShort } from './household.ts'
 import { ready } from './ogorod.ts'
 import { stock, weather, type State } from './state.ts'
 
@@ -23,8 +24,11 @@ export function outlook(s: State) {
   const urgent: string[] = [],
     open: string[] = []
   if (stock(s) < c.people) urgent.push('food for tonight')
-  if (s.water < c.use * c.people) urgent.push('water for tonight')
-  if (s.fuel < w.heat) urgent.push('heat tonight')
+  if (waterShort(s)) urgent.push('water for tonight')
+  if (!s.home.backup && w.heat && (s.fuel < w.heat || (c.upkeep && !s.home.heatLeft)))
+    urgent.push('heat tonight')
+  if (c.upkeep && (s.home.pest || s.home.grime >= 7)) open.push('the kitchen')
+  if (c.upkeep && s.home.waste >= c.wasteCapacity * 0.75) urgent.push('the sealed tank')
   if (c.well && !s.pump) urgent.push('the stopped pump')
   else if (c.well && s.pump < c.wear && s.pump <= c.serviceWarning) open.push('pump service')
   if (s.arrears || (w.bill && s.cash < c.bill)) urgent.push('unpaid bills')

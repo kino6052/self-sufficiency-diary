@@ -1,3 +1,4 @@
+import { homeState } from './household.ts'
 import { seasonalEvent } from './severe.ts'
 import { fruitState } from './orchard.ts'
 import { plotState } from './ogorod.ts'
@@ -28,6 +29,41 @@ export const defaults = {
   bill: 65,
   foodPrice: 3,
   waterPrice: 6,
+  upkeep: false,
+  wellCase: 0,
+  drinking: 20,
+  drinkUse: 3,
+  drinkTank: 60,
+  usdGrosz: 400,
+  labCost: 80,
+  testDays: 3,
+  filterCost: 420,
+  filterLife: 3000,
+  cartridgeCost: 90,
+  boreCost: 8000,
+  boreDays: 21,
+  boreChance: 65,
+  greyArea: 15,
+  wasteCapacity: 400,
+  truckDays: 2,
+  truckCost: 120,
+  toiletCost: 850,
+  toiletLimit: 60,
+  toiletService: 40,
+  pestRisk: 8,
+  pestCost: 60,
+  screenCost: 110,
+  intrusionRisk: 5,
+  fenceCost: 950,
+  heatLife: 240,
+  heatService: 100,
+  heatRepair: 280,
+  heatWh: 1500,
+  voltageChance: 4,
+  guardCost: 150,
+  guardLife: 40,
+  batteryPrice: 480,
+
   partPrice: 25,
   spareDays: 2,
   shipping: 6,
@@ -194,6 +230,41 @@ export const labels: Record<keyof Config, string> = {
   bill: 'Monthly bill · zł',
   foodPrice: 'Potatoes · zł/kg',
   waterPrice: 'Water delivery · zł',
+  upkeep: 'Household infrastructure and sanitation',
+  wellCase: 'Well scenario',
+  drinking: 'Opening drinking supply · L',
+  drinkUse: 'Drinking share of daily allowance · L',
+  drinkTank: 'Separate drinking tank · L',
+  usdGrosz: 'Exchange assumption · groszy per USD',
+  labCost: 'Lab test · zł',
+  testDays: 'Lab turnaround · days',
+  filterCost: 'Treatment · zł',
+  filterLife: 'Cartridge capacity · L',
+  cartridgeCost: 'Replacement cartridge · zł',
+  boreCost: 'New bore · zł',
+  boreDays: 'Drilling · days',
+  boreChance: 'New bore passes · %',
+  greyArea: 'Greywater area · m² within house allocation',
+  wasteCapacity: 'Sealed toilet tank · L',
+  truckDays: 'Pump-out lead time · days',
+  truckCost: 'Pump-out truck · zł',
+  toiletCost: 'Composting toilet · zł',
+  toiletLimit: 'Toilet service interval · person-days',
+  toiletService: 'Container service · zł',
+  pestRisk: 'Kitchen pests · base per 1,000 days',
+  pestCost: 'Rodent control · zł',
+  screenCost: 'Screens and sealing · zł',
+  intrusionRisk: 'Yard entries per 1,000 days',
+  fenceCost: 'Garden fence and gate · zł',
+  heatLife: 'Heater service interval · cold nights',
+  heatService: 'Heater service · zł',
+  heatRepair: 'Heater repair · zł',
+  heatWh: 'Backup heat · Wh per bundle',
+  voltageChance: 'Voltage swing on live mains · %',
+  guardCost: 'Voltage protection · zł',
+  guardLife: 'Swings per protector',
+  batteryPrice: 'Battery replacement · zł/kWh',
+
   partPrice: 'Spare · zł',
   spareDays: 'Spare delivery · days',
   shipping: 'Postage per spare · zł',
@@ -339,6 +410,11 @@ export const labels: Record<keyof Config, string> = {
 }
 export function limits(k: keyof Config) {
   const max: Partial<Record<keyof Config, number>> = {
+    wellCase: 3,
+    boreChance: 100,
+    voltageChance: 100,
+    pestRisk: 1000,
+    intrusionRisk: 1000,
     people: 10,
     gardenHours: 168,
     minutes: 900,
@@ -360,6 +436,18 @@ export function limits(k: keyof Config) {
   }
   return [
     [
+      'drinkUse',
+      'drinkTank',
+      'testDays',
+      'boreDays',
+      'truckDays',
+      'toiletLimit',
+      'heatLife',
+      'guardLife',
+      'wasteCapacity',
+      'filterLife',
+      'usdGrosz',
+      'heatWh',
       'people',
       'quietMin',
       'strainDays',
@@ -560,6 +648,9 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     )
       throw Error('Check ' + key)
   }
+  if (mode !== 'home') cfg.upkeep = false
+  if (cfg.upkeep && cfg.greyArea > cfg.homeM2)
+    throw Error('Greywater area exceeds the house allocation.')
   if (cfg.water > cfg.tank || cfg.charge > cfg.capacity || cfg.groceries > cfg.storage)
     throw Error('Starting supplies exceed capacity.')
   const space = Math.floor((cfg.propertyM2 - cfg.homeM2) / cfg.bedM2)
@@ -586,6 +677,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     start,
     day: 0,
     left: cfg.minutes,
+    home: homeState(cfg, world.seed),
     water: cfg.water,
     charge: cfg.charge,
     varied: mode === 'home' && cfg.weeklyMeals,
@@ -739,7 +831,7 @@ export function weather(s: State) {
   const temp = spell === 'drought' ? Math.max(26, baseTemp + 6) : baseTemp
   const interrupted = (system: 'grid' | 'cell' | 'road') =>
     s.interruptions.some((x) => x.system === system && x.from <= s.day && s.day < x.until)
-  const grid = rng(100) >= s.cfg.outage && s.cfg.grid && !interrupted('grid')
+  const grid = rng(100) >= s.cfg.outage && s.cfg.grid && !interrupted('grid') && !s.home.island
   const signal = rng(100) >= s.cfg.signalLoss && s.cfg.cell && !interrupted('cell')
   const muddy = interrupted('road') || rain >= 3 || (rain > 0 && s.world.rough > 2)
   const available =
@@ -753,6 +845,8 @@ export function weather(s: State) {
     rain,
     temp,
     grid,
+    surge:
+      s.cfg.upkeep && grid && stream(s.world.seed, 'voltage/' + s.day)(100) < s.cfg.voltageChance,
     signal,
     muddy,
     available,

@@ -1,3 +1,4 @@
+import { tendHome, potable, drinkNeed, wellOpen } from './household.ts'
 import { warning } from './severe.ts'
 import { trip } from './away.ts'
 import { outlook } from './mind.ts'
@@ -35,6 +36,7 @@ function perform(s: State, a: Action) {
   s.left -= a.min
   s.cash -= a.cost
   t.spent += a.cost
+  if (a.group === 'Household services') s.home.spent += a.cost
   power(s, a.wh, weather(s))
   if (a.group === 'Study & AI') t.study += a.min
   else if (!['film', 'read', 'visit'].includes(a.id)) t.work += a.min
@@ -90,6 +92,13 @@ function apply(s: State, id: string) {
     return
   }
   if (id === 'routine') {
+    if (s.cfg.upkeep)
+      tendHome(s, weather(s), (key) => {
+        const a = choices(s).find((a) => a.id === key && !a.block)
+        if (!a) return false
+        perform(s, a)
+        return true
+      })
     for (const key of [
       'help',
       'repayPart',
@@ -251,6 +260,11 @@ export function priority(s: State) {
   const attention = s.mode === 'home' && c.mentalLoad && s.mind.stress >= 3 ? outlook(s) : null
   const keys = [
     s.priority,
+    potable(s) < drinkNeed(s) && wellOpen(s) ? 'pump' : '',
+    potable(s) < drinkNeed(s) ? 'well:buy' : '',
+    c.upkeep && w.heat && !s.home.heatLeft ? 'heat:repair' : '',
+    c.upkeep && w.heat && !s.home.heatLeft ? 'heat:backup' : '',
+    c.upkeep && !wellOpen(s) ? 'well:test' : '',
     s.near.due >= 0 && s.near.due <= s.day ? 'repayPart' : '',
     s.promise === s.day ? 'help' : '',
     s.due >= 0 && s.due <= s.day ? 'return' : '',

@@ -1,3 +1,4 @@
+import { wellOpen, wellLine, utilityNeed, drinkNeed, potable } from './household.ts'
 import { notes } from './backyard.ts'
 import { fieldHint } from './fieldwork.ts'
 import { surplus } from './pantry.ts'
@@ -11,7 +12,16 @@ export function advice(s: State) {
     c = s.cfg
   let id = 'priority',
     text = 'Leave part of the day open. Choose one small check.'
-  if (!s.pump && c.well) {
+  if (c.upkeep && (potable(s) < drinkNeed(s) || (c.well && !wellOpen(s)))) {
+    id = 'water'
+    text =
+      wellLine(s) +
+      ' · ' +
+      potable(s) +
+      ' L drinking water left. Reserve ' +
+      drinkNeed(s) +
+      ' L for tonight.'
+  } else if (!s.pump && c.well) {
     id = 'water'
     text =
       s.diagnosed && s.needsPart && !s.parts
@@ -22,9 +32,9 @@ export function advice(s: State) {
         : s.diagnosed
           ? 'Use your pump service record before buying parts.'
           : 'The pump stopped. Check its record before spending a spare.'
-  } else if (s.water < c.use * c.people) {
+  } else if (s.water < utilityNeed(s)) {
     id = 'water'
-    text = 'I count a ' + (c.use * c.people - s.water) + ' L gap tonight, before irrigation.'
+    text = 'I count a ' + (utilityNeed(s) - s.water) + ' L gap tonight, before irrigation.'
   } else if (s.promise === s.day || s.due === s.day) {
     id = 'promises'
     text = 'You have a commitment due today. Reserve time before starting a new task.'

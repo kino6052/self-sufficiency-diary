@@ -1,3 +1,4 @@
+import { utilityActions, pumpPlan, drawWell, wellOpen, wellLine } from './household.ts'
 import { warning } from './severe.ts'
 import { fruitActions } from './orchard.ts'
 import { gravityActions } from './gravity.ts'
@@ -125,17 +126,19 @@ export function choices(s: State) {
       c.laptopWh,
     )
   const shop = !c.shop && 'No shop nearby'
-  const fill = Math.min(c.pumpL, c.tank - s.water)
+  if (c.upkeep) {
+    group = 'Household services'
+    utilityActions(s, w, add)
+    group = 'Water & power'
+  }
+  const { drink, utility } = pumpPlan(s)
+  const fill = drink + utility
   add(
     'pump',
     'Pump ' + fill + ' L',
     10,
     () => {
-      s.coverage.local.water += fill
-      s.water += fill
-      t.drawn += fill
-      s.pump--
-      if (!s.pump) t.breakdowns++
+      drawWell(s, drink, utility)
       return (
         fill +
         ' L from the well. ' +
@@ -144,7 +147,15 @@ export function choices(s: State) {
           : s.pump + ' runs left.' + (serviceDue(s) ? ' I can service it now.' : ''))
       )
     },
-    !c.well ? 'No well' : !s.pump ? 'Check the pump' : !fill ? 'Tank full' : '',
+    !c.well
+      ? 'No well'
+      : !wellOpen(s)
+        ? wellLine(s)
+        : !s.pump
+          ? 'Check the pump'
+          : !fill
+            ? 'Tank full'
+            : '',
     0,
     c.pumpWh,
   )
@@ -162,7 +173,7 @@ export function choices(s: State) {
   )
   add(
     'water',
-    'Order water',
+    c.upkeep ? 'Order utility water' : 'Order water',
     15,
     () => {
       t.delivered += c.tank - s.water
@@ -180,6 +191,7 @@ export function choices(s: State) {
       withdraw(s, 'water', c.wash)
       t.water += c.wash
       t.cleaned++
+      if (c.upkeep) s.home.grey += c.wash
       s.dirt = Math.max(0, s.dirt - 5)
       return 'I used ' + c.wash + ' L for washing.'
     },
