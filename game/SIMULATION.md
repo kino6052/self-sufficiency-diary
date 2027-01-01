@@ -12,6 +12,14 @@ Keep one decision visible at a time. Behind it, model one property over many sea
 
 **One year.** The diary summarizes each calendar season, starting with a partial spring. The review shows independent balances. Meals count kilograms rather than nutritional adequacy. Cash received from work does not reduce recorded purchases. Material and weather inputs are fictional. The AI uses authored rules and recorded evidence. No remote language model or live climate data is used.
 
+## World differences and checks
+
+`Lublin-17` and `Lublin-18` have different checked soil samples, dry trip times and weather. Repeating the same 366-day plan replayed exactly; the two properties diverged in rain, cold nights and state, and their weather differed on more than 300 days. Renaming the player or neighbour left 20-day outcomes and every weather draw unchanged. Opening the world report and using the forecast stream also left daily weather unchanged.
+
+A dry bed of sand needed 70 L of irrigation while clay needed 50 L for the same potato crop; heavy rain left clay at 2.19 growth and no harvest against 4 kg from sand. A rough property's 96 min trip made a local purchase slower, and light rain held its prepaid spare one day; the 48 min property received the spare. The world status entry states how many beds are checked and lists sampled texture, fertility and moisture capacity only after a check. Reports, offered actions and advice do not name sand, loam or clay or reveal fertility first.
+
+Evidence: [home tests](tests/home.test.js), [severe tests](tests/severe.test.js), [fieldwork tests](tests/fieldwork.test.js), [world entry](src/simulation/status.ts), [soil model](src/simulation/field.ts).
+
 ## Daily condition
 
 Health starts at 5. Each night costs one point per unmet need among food, water and heat. Meeting all three restores one point. The range is 0–5. This indicator describes recent shortages and has no separate penalty. Fatigue already reduces the next day's time by 15 minutes per point. The diary projects fatigue if the player stops now, using the same calculation as closing the day. The projection includes the washing that accumulates overnight.
@@ -19,6 +27,49 @@ Health starts at 5. Each night costs one point per unmet need among food, water 
 ## Status entries
 
 Choose **Write a status entry** to record the whole property, home supplies, beds and construction, village conditions or progress toward self-sufficiency. A report uses no minutes. Replay reconstructs the report from that point in the diary. Village conditions reflect the simulated road, weather, utilities, nearby shop and neighbour. Reports do not perform soil checks, reveal hidden pump faults or predict future events.
+
+## Household advice and the evidence boundary
+
+The assistant answers one decision at a time from the state the player can also see. A consultation separates dated observations, saved guide references and known equipment from unknowns and conflicts. It never reads private diary text, debug fields or the hidden well source. Two wells with the same visible record therefore produce the same question, available choices, cost, preview and advice before a lab result.
+
+The answer names one available next check from the ordinary actions: a lab sample, treatment or cartridge, a new bore, bought drinking water, an inspection, or a waiting step when no action can help. Advice never changes the lab result and never certifies water. Only a completed sample report does that. A passed report is treated as current for 180 days, after which retesting is offered; this is a game rule, not a water-safety standard.
+
+The diary keeps earlier answers. When a report or test status changes, the next consultation shows the old situation, the new one and the changed next check. Missing dates, a passed report with a pending sample and treatment with no filter capacity are flagged as conflicts. An online answer still needs connection and power; a tested local model answers without a connection but still needs a charged laptop. The assistant is authored and deterministic, with no network call.
+
+`game/tests/adviser.test.js` compares two hidden sources, varies the available lab, treatment, retest, bore and bought-water actions, replays a report and its preserved answer, and checks stale, missing, contradictory, offline and unpowered cases.
+## Monthly cash flow
+
+Every month closes into a statement before the next month opens. The statement starts from cash and arrears at the beginning of the month and shows cash earned, purchases, the bill charged, bills paid and the amounts left at the end. Cash always reconciles as opening cash + earned − purchases − bills paid = closing cash; arrears always reconcile as opening arrears + new bill − bills paid = closing arrears. A partial first month starts on the arrival date, and February closes at 28 days when the calendar says so. A bill that cannot be paid stays in arrears and is settled from cash on a later day, including cash earned in a later month.
+
+Orders, postage and travel meals are ordinary purchases in the same ledger, wherever the player added them. The month splits those outflows into unavoidable, optional and capital costs, and the three together equal purchases + bills paid. A planned project subtotal is shown as a memo *inside* those costs; project savings remain cash and are never added a second time. Help, exchange, gifts received and gifts given appear with their physical units and no cash value.
+
+The month-end entry in the diary names the largest change from the previous month, its size and one concrete reason (for example paid jobs or the monthly bill). Its expandable daily record carries the two reconciliations, the cost split, the project memo and the help and exchange figures. The statement is stored with the month, not rebuilt from current prices, so it survives later months, a reloaded diary and a bill read in the middle of a reader page; closing a day manually produces the same entry.
+
+## Offline study library
+
+The study desk follows one chain: save the syllabus, cache and watch lessons, record a household check, verify it, index it, then download, test and back up a local model. A working backup can be restored after the monthly check fails. The first missing link was evidence age: an old count could still be presented as current. Records now carry the day they were made. A note older than 30 days is marked stale and the assistant states how old it is instead of quietly treating it as current. The monthly model check and unavailable connection or power each produce a short reason; the underlying dated record remains visible in the diary.
+
+Study actions charge their 45 or 20 minutes and laptop watt-hours only when the work completes. With no connection, a cached lesson still plays on stored power. With no power, the same action is blocked and the state is unchanged. The search index is derived from verified notes: clearing it leaves notes, reading, solved cases and practical skill intact, and rebuilding it includes only verified records. A missing source never appears merely because the index was rebuilt. The field guide opens offline and keeps the chosen entry through actions and a restored diary.
+
+`game/tests/learning.test.js` replays the whole chain through a monthly maintenance and restore, checks stale and due reasons, varies connection and grid independently, damages and rebuilds the index, and tests the reader's choice of book, cached lesson or leisure.
+
+## Household reserve and purchase choices
+
+The reserve keeps cash for the next bill, a week of food, a winter fuel top-up and service intervals already observed: pump or valve spare, heater service, filter cartridge and retest, truck or container service. Overlapping parts are one obligation. The planned project subtotal is cash, not a reserve part, so the report does not count it twice. Unknown lives and the unmodelled roof, tools, health, accidents and fire risks are named rather than given a made-up date. The report shows each unavoidable amount and how many paid jobs it takes at the configured wage; zero wage, no cell coverage, no signal and no shop produce a finite explanation, not a promise to earn.
+
+A purchase comparison uses the same seed, household and prices. It compares buying now, saving, repairing and doing without. A composting toilet is compared with keeping the sealed tank: regular pump-outs and container service may save so little that the toilet does not pay back in the configured months, in which case the reader keeps the tank and postpones. The comparison entry uses no time and changes no cash; it reports which choice the household would make and why.
+
+## Guide provenance and limits
+
+Five sampled guide topics (soil, water, heat, storage and tools) now carry an audit beside their lesson: what was observed in the supplied material, where the advice applies, which figures are game assumptions, one practical next observation, and the status of its sources. The supplied book pages and seminar handouts remain outside the repository. The page and file numbers are references from the supplied edition, not independently checked text; the release notes must keep that limitation. The web sources recorded for those topics were not re-fetched for this pass, and local advice can change.
+
+Retrieval uses stable topic IDs and searches only what the guide presents. Correct answers and explanations are excluded, so a search cannot reveal a hidden answer. A missing source returns no link rather than a fabricated citation, and the guide checks its internal references for dead ends. Renaming a resident or crop does not alter a topic's identity. The trace from a daily advice entry to its reference, the changed water test and the next day's retrospective is covered by `game/tests/guide.test.js`.
+
+## Bad-year rehearsal
+
+The comparison starts from the current diary and runs the same household, seed and weather for the next 365 days. Uninterrupted supplies are the reference. Each stress run adds one existing interruption: a blocked road (deliveries and collections), no cell signal (paid work) or a stopped pump. The runs are clones; reviewing or repeating the comparison adds only a status entry and uses no simulated time, cash or history.
+
+Each run reports its first current unmet need (food, water, heat or an unpaid bill), the first need beyond the uninterrupted baseline, the first reserve shortfall and whether the reserve recovers, and paid jobs gained or lost. A run that is still short at the horizon says so and gives no recovery date. The report names one preventive decision: keep or buy a spare where it is affordable, or hold the known reserve. The annual report and release notes disclose the costs the model does not price: dental care, seasonal illness, mental health, coping, accidents and fires. These scenarios stay visible in the report panel for later work.
 
 ## Winter rehearsal
 
@@ -39,6 +90,28 @@ The comparison runs ordinary chores for 30 days with the same seed. Early servic
 One prepaid spare may be in transit at a time. A phone order needs signal, minutes and cash for the part and postage. The supplier is independent of the village shop. By default the spare reaches the bridge after two days. A clear road brings automatic delivery that morning. Mud holds it for collection at the current round-trip time. The supplier retries each morning without charging again.
 
 The 30-day comparison checks the shelf before daily chores. One plan orders when empty. The other waits until a diagnosis shows a spare is needed. Both rely on home delivery and skip orders when time, cash or signal is missing. The comparison reports new order costs, muddy mornings, water shortfalls and stock remaining. No delivery fee is counted twice.
+
+## Repair priorities and maintenance records
+
+The overview, household services and equipment entries start with the most urgent repair. The line names the next feasible action and the cost of waiting. The equipment entry then keeps the detailed pump, valve and spare history. It separates spares used on the property, spares bought, spares borrowed and spares returned or shared. Pump and valve service minutes are kept beside their repair counts. The annual review sums the same records with drip spending and actual drip minutes.
+
+A stopped pump, a due drip line and a cold night were compared with one spare and 300 zł. Choosing the pump and hose took 35 zł, left the spare used and caused one cold night because the remaining 265 zł was short of the 280 zł heater repair. Choosing the pump and heater left the hose due with 20 zł, short of the 35 zł repair. The reader fixed the pump and heater and still left the hose due. Seven days away left the pump stopped, the hose due and the spare unused; the entry reported seven unheated nights without counting away nights as household cold shortages. The residual maintenance shortage stays visible rather than being repaired for free. When a repair costs more time than it saves, autopilot retires the drip lines and pays no repair cost. A save replay of purchase, borrowing and repayment matched direct play exactly.
+
+Evidence: [maintenance tests](tests/maintenance.test.js), [drip-wear tests](tests/dripWear.test.js), [equipment checklist](plan/08-equipment.md).
+
+## Residents and helper availability
+
+With the same house and weather, two residents use twice the food and water of one: after one day the test household ate 1 vs 2 kg, drew 8 vs 16 L including drinking, and added 1 vs 2 units of dirt and toilet use. Heated nights cost the same 3 bundles for both, and both diarists had the same 300 free minutes. The second resident changes needs; only a matching helper availability can offer time.
+
+One helper is configured with a stable id `helper-1`, a display name and help on the first configured number of days in each seven-day block. Availability is also limited by `people`: a one-person household shows no helper. The house entry names the diarist and helper and shows the helper’s remaining daily minutes. The helper’s minutes reset once at day close. The helper currently has no skill, energy, inventory or wages and no action uses their time yet. A two-resident day with the helper offered therefore produced the same food, water, heat, cash and dirt as the same day with zero helper days. Family and status entries can distinguish residents who are present from work that still has to be done. Old saves without these settings restore with zero helper availability.
+
+Evidence: [helper tests](tests/helper.test.js), [helper settings](src/needs/settings.ts).
+
+## Helper washing
+
+A named helper can take one washing load when the diarist is tired or cannot fit the job. The handoff uses the same 12 L, greywater and dirt reduction as washing alone, once. The helper spends 30 minutes of their own daily budget; the diarist spends 5 minutes handing the load over and keeps the other 25 minutes. The entry records the helper’s work, the coordination time and the retained time separately. The diarist’s work and effort records count only those 5 minutes, and the helper earns no skill credit for the diarist. The helper cannot work with a minute too little, and a second handoff for the same load is blocked when the dirt is gone. The reader offers the handoff only for a real time or energy constraint; an unconstrained diarist washes alone so the helper can rest. Rain does not make washing free, a water shortage blocks both forms, and a rested one-person household washes for themselves. The saved diary replays the handoff exactly.
+
+Evidence: [helper tests](tests/helper.test.js), [helper settings](src/needs/settings.ts), [washing action](src/simulation/actions.ts).
 
 ## Autopilot and household progress
 
@@ -81,6 +154,10 @@ Count backwards from yesterday in seven-day blocks over the last 365 completed d
 
 **What I ate** shows the calculation twice. Only homegrown intake contributes to the index. All sources also includes purchases, opening stock and exchanges. Food lots represent weekly ingredients, and the daily inventory deductions simplify how those ingredients are portioned. The game omits micronutrients, individual requirements, preparation losses and long-term health effects. The health indicator still checks immediate shortages. A full score cannot establish dietary adequacy.
 
+The same entry names the weakest of the four homegrown targets and the meteorological season with the lowest homegrown score. Each figure is shown beside its all-sources value, so purchases, opening stock and exchanges are visible separately instead of raising homegrown credit. Seasonal coverage is recalculated inside each season (December–February, March–May, June–August, September–November); a weekly block cannot lend food across a boundary. A new diary reports a partial year and any days missing from its own counter rather than implying a full year. Vitamins, minerals, fibre and individual requirements remain unmodelled and the report says so.
+
+Evidence: [nutrition tests](tests/nutrition.test.js), [food checklist](plan/12-food.md).
+
 ## Food variety
 
 The diary counts kilograms eaten by crop over the same rolling window as the index. It groups completed days into seven-day blocks counting back from yesterday. A week qualifies if the household ate at least three different crops. Any older partial week contributes only to the weight totals. This measure says nothing about nutritional adequacy and awards no index points.
@@ -105,7 +182,7 @@ In **Notebook → New household → Garden plans · 2,000 m²**, choose 1 or 2 r
 
 **Aim for 20 h/week** starts checked for open rows. Autopilot buys movable drip lines for 280 zł when cash reserves allow. They water beds only and need filter flushing. The optional spinach rack remains a separate choice. Bed planting follows the fraction of spring elapsed. Before each open-row job, the worker checks the last six days plus today and leaves 15% of the weekly target for bed care. Imminent deadlines override that budget. Custom households can change the target or enter zero to disable pacing. Existing diaries keep their previous schedule.
 
-The following year-three comparisons predate the open-row soil cycle. Older saves retain those rules.
+The following year-three comparisons predate the open-row soil cycle. Older saves retain those rules. They use the earlier compact setup without all current setup-panel switches; current runs are in [Household calibration](#household-calibration).
 
 | Lublin-18, year three | Food | Garden hours | Peak week | Days without gardening |
 |---|---:|---:|---:|---:|
@@ -142,6 +219,24 @@ The default household still has room for 12 beds. Household setup allows up to 1
 
 Under **Pantry & work**, planning portions takes 15 minutes. It reserves actual homegrown lots with enough shelf life for seven portions. The ingredients remain in pantry capacity, keep the earliest expiry and count toward the index only as each portion is eaten. The four modeled targets omit micronutrients and dietary variety beyond these crops.
 
+### One more bed or open rows
+
+The garden report starts with the limiting factor: land and access after the house, paths, beds, orchard and greywater allocation; the bed limit; water; the busiest labour week; storage; or the cash reserve. It then shows the last year’s own stored yield per bed and per square metre, keeping each crop separate. A crop with no lifted batch, a failure or nothing reaching storage stays an uncertain planning estimate. Records older than 365 days are ignored.
+
+**Compare the plot** rehearses one year from the same seed, weather and starting pantry while holding the current plot size: keep the plan, add a bed, shift one bed’s area into open-row sections, or try a simpler mixed basket. It reports food points, cash spent, garden hours, busiest week, quiet evenings, shortfall and bought kilograms. A purchase or a simpler basket can win. With no free land both expansion branches report why they cannot run. The comparison advances no day; accept a bed with **Mark out bed N** or the row shift with **Shift one bed’s area into rain-fed rows**. Restoring a path with either action reproduces the change.
+
+Evidence: [garden trial tests](tests/gardenTrial.test.js), [food checklist](plan/12-food.md).
+
+### A manageable garden
+
+**Write a status entry → Garden & fields** now reports the garden scale before the marginal comparison. The design aims are 80% homegrown food and 20 beds per person. The report shows the current beds and food coverage, whether the 20-bed aim fits the land or is capped by the configured bed limit, the next limiting factor, one suggested reason to hold, shrink or expand, and the next season’s review date. Land, bed, water, labour, storage and cash limits remain configurable; an aim that cannot fit is named instead of being rounded away.
+
+**Hold the garden** records an explicit plan for the current plot, and **Retire empty bed N** removes one empty bed and lowers the configured bed limit. While a hold or shrink plan is active the reader does not expand; the plan expires at the stated next-season date so the decision is rechecked. Choosing the next action remains with the player. **Compare under short days or stress** runs the same one-bed comparison under abundant time, short days, stress 3 and a long break, with no day advanced. Conditioning changes the perceived load, never hunger, mistakes or overdue bills; a single weekly burst does not train as much as steady activity.
+
+Microgreen trays now count as a daily obligation even when little time remains. Continuous greens wait during food or water shortage, arrears, fatigue or high stress and resume after recovery. The rack report adds cumulative tendings, electricity, feed cost and water alongside its daily use and remaining seed and feed. Shared washing is compared in the two-person run; it adds helper loads without changing the garden aim.
+
+Evidence: [garden decision tests](tests/gardenDecision.test.js), [food checklist](plan/12-food.md).
+
 Drying requires the food store. The game assumes the store includes a dryer. It accepts homegrown carrots, potatoes and sunflower kernels once per lot portion. A batch takes 45 minutes of work, 1,200 Wh and 2 zł per kg, at most once a day. The 450-day shelf life is a game assumption. The simulation tracks fresh-weight equivalents and ignores processing losses. These rules do not establish safe storage times.
 
 The **Full annual plan** in **Garden plans · 2,000 m²** uses village seed Lublin-18. It starts with space for 96 beds, loam, 192 compost batches, a 600 kg pantry, a 600 L tank, a 400 L pump using 800 Wh per run, an empty 24 kWh battery and 12 kWh of solar generation per dry day. The grid is disconnected. The time budget is 600 minutes per day and the dryer takes up to 8 kg per batch. Starting infrastructure has no acquisition cost in this on-land scenario.
@@ -157,6 +252,7 @@ New households include field risks and exertion. Older saves replay with these e
 - The first observation looks the same. A five-minute soil or leaf check reveals evidence. The offline adviser uses only checked observations. A separate 15-minute reading teaches the inspection routine. One targeted intervention is possible per day. Routine surface irrigation does not resolve the underlying patch problem.
 - The next morning reports the outcome. A wrong intervention spends the full labour and any water. Unresolved wilting stops otherwise productive growth without delaying harvest. The growing-day loss is summed over affected beds. A day already lost to weather is counted only once.
 - An inexperienced reader may assume thirst or repeat the last successful treatment. A failed attempt prompts reading and checks. The simulation simplifies this learning process and assumes reliable checks and one underlying problem per patch.
+- A correct fix supported by the field reading marks the guide page as verified by that outcome. A later evidenced fix on an independent patch counts as a transfer; two transfers mark the skill mastered. Reading, downloading, lucky guessing or repeating a failed answer never earns that credit. The reader defers the field reading while fatigued and can take it later.
 - Six hours of direct fieldwork adds two fatigue points before normal recovery and rest. Field hours include marking, checking soil, clearing, compost, planting, irrigation, inspection, field reading, treatment, weeding and lifting. They exclude supply trips, general pumping, equipment, processing and paid work. The peak week is the busiest seven consecutive days in the last 365 completed days.
 
 ## Garden tools
@@ -297,13 +393,15 @@ Both the plot limit and the reading policy change in this comparison. Recorded l
 
 ## Leaving the property
 
-Pause playback and open **Plan a break or repeat chores**. Check a seven- or fourteen-day trip. The check uses current planting dates, commitments and pantry expiries. It costs no time and cannot predict the weather. Use **Prepare before leaving** to do ordinary tasks at their normal cost, then check again. Choose **Leave** to advance the diary.
+Pause playback and open **Plan a break or repeat chores**. Check a three-, seven- or fourteen-day trip. The check uses current planting dates, commitments and pantry expiries. It costs no time and cannot predict the weather. Use **Prepare before leaving** to do ordinary tasks at their normal cost, then check again. Choose **Leave** to advance the diary.
 
-Everyone travels together. The household pays for a mixed food basket per person per week before departure. Meals and water are external and earn no home coverage. Travel, lodging and off-site utilities have no separate price. Each night away counts as a quiet evening and relieves one point each of stress and fatigue. The model assumes a restful trip.
+Everyone travels together by default. The household pays for a mixed food basket per person per week before departure. Meals and water are external and earn no home coverage. Travel, lodging and off-site utilities have no separate price. Each night away counts as a quiet evening and relieves one point each of stress and fatigue. The model assumes a restful trip. That legacy choice remains unchanged, including the helper being absent for the whole trip.
 
-Nobody pumps, washes, waters by hand, heats the house or picks crops. Rain, solar charging, the automatic valve, food expiry, bills and missed promises still count. The valve needs power and water above the household reserve. Movable drip lines require a person. Cold nights reduce heating coverage but do not harm absent residents. The model omits freezing damage to the building and pipes.
+When there are two residents, **Check a trip alone** sends only the diarist. The diarist pays for a one-person travel basket; the helper stays home. At-home meals, water and heat are charged to the stores separately from travel meals and travel cash. The helper is still a resident: they eat, drink, use the toilet and need the house heated while the diarist is away. Each night away still counts as a quiet evening for the diarist.
 
-The return entry shows losses, ready crops and a suggested job. **Daily record** keeps events from the trip. Growth loss adds up across beds. For instance, four beds stalled for two days each lose eight growing days. This measures delayed growth separately from kilograms left unpicked.
+While everyone is away, nobody pumps, washes, waters by hand, heats the house or picks crops. Rain, solar charging, the automatic valve, food expiry, bills and missed promises still count. The valve needs power and water above the household reserve. Movable drip lines require a person. Cold nights reduce heating coverage but do not harm absent residents. The model omits freezing damage to the building and pipes. A helper who is at home takes one unblocked harvest action and one unblocked hand-water check on each available day, up to their daily minutes. These are existing actions, so tools, water reserve and knowledge prerequisites apply. A completion has one owner. The helper cannot work while absent, cannot spend the same minutes twice, and cover changes neither a neighbour's debt nor a promise. A missed harvest remains possible.
+
+The return entry shows losses, ready crops and a suggested job. **Daily record** keeps events from the trip, helper work included. Growth loss adds up across beds. For instance, four beds stalled for two days each lose eight growing days. This measures delayed growth separately from kilograms left unpicked. After an alone trip the entry also reports the helper's at-home consumption and a seven-day check: peak work for each worker and combined, rest, food per person, total cash and whether cooperation actually freed time.
 
 ### Watering during a break
 
@@ -338,7 +436,7 @@ Use **Garden plans → Open rows → See year ten**. Toggle **Rotate rows and co
 
 ### Lublin-18 after 3,650 days
 
-Both runs include fruit and the 20-hour weekly target with extra seasonal events off. Figures cover the last 365 days except fertility, which is measured at the end.
+Earlier open-row configuration: both runs include fruit and the 20-hour weekly target with extra seasonal events off, with the older compact setup rather than current setup-panel defaults. Current runs are in [Household calibration](#household-calibration). Figures cover the last 365 days except fertility, which is measured at the end.
 
 | Residents | Automatic row care | Food | Row fertility | Garden hours |
 |---|---|---:|---:|---:|
@@ -362,7 +460,7 @@ A reading page ends at the onset of severe weather. Pause playback to intervene.
 
 ### Lublin-18 after 3,650 days with seasonal risks
 
-Open rows, fruit, automatic soil care and a 20-hour weekly target. Food coverage and peak gardening hours refer to the final 365 days.
+Earlier open-row configuration: open rows, fruit, automatic soil care and a 20-hour weekly target, with the older compact setup rather than current setup-panel defaults. Current runs are in [Household calibration](#household-calibration). Food coverage and peak gardening hours refer to the final 365 days.
 
 | Annual chance per type | Food, one resident | Peak week | Food, two residents | Peak week |
 |---|---:|---:|---:|---:|
@@ -381,3 +479,89 @@ The well scenario is seeded or selected. A test can reveal metals. Treatment nee
 The model assumes an existing greywater area within the house allocation. Washing and cleaning use it. The sealed toilet tank needs a pump-out truck, normally every 30 days. A composting toilet redirects the daily utility allowance to cleaning and requires separate container service. Old tank contents remain until collected.
 
 Heat demand depends on cold and insulation. Equipment ages, live mains can damage connected equipment and outages interrupt grid use. Pantry pests and yard intrusions can cost food and materials. These are scenario assumptions for play, not engineering or water safety specifications.
+
+## Household calibration
+
+**Current results** · See the [stages 15–18 review](REVIEW.md) for arrival settings, measured mass versus nutritional coverage, optional rows, backup billing, matched runs and sensitivity tests.
+
+### Historical setup before stage 15
+
+The following tables predate the beginner row trial and metered backup heating. The historical home food column used the nutrition score even where labelled kg.
+
+`npm run calibrate` records the git revision, Node version, resolved settings, seed, action path and horizon; `--json` prints the full resolved configuration. This run was made at revision `e8f1cf3`; Node `v24.22.3`. The new-household path is `book:goalDay` × days. Compact paths add `status:growing` before the days and `status:balance` after them. `npm run calibrate` reruns the exact recorded scenarios. These are comparisons within the simulation, not guarantees for real land.
+
+The earlier table was recorded at revision `08b11cd` before the household, money and food stages merged. The merged candidate moved year 1 Lublin-18 water 83→76%, power 71→65%, year 3 Lublin-18 repair spend 325→605 zł, compact 2 high-stress days 14→11, and the decade compact run's high-stress days 9→34. Compact 1's home food (76%) and peak garden (18.6 h) are unchanged. The current table below is authoritative.
+
+| Run | Seed | Days | Food home kg | Food home target | Food all target | Water | Power | Cold | Bills zł | Arrears zł | Repair zł |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arrival 14 d | Lublin-17 | 14 | 0% | 0% | 24% | 58% | 0% | 0 | 65 | 0 | 150 |
+| Arrival 14 d | Lublin-18 | 14 | 0% | 0% | 24% | 23% | 0% | 0 | 65 | 0 | 150 |
+| Year 1 | Lublin-17 | 365 | 3% | 3% | 91% | 98% | 73% | 0 | 780 | 0 | 175 |
+| Year 1 | Lublin-18 | 365 | 3% | 3% | 93% | 76% | 65% | 0 | 780 | 0 | 150 |
+| Year 3 | Lublin-17 | 1095 | 6% | 6% | 90% | 100% | 10% | 6 | 2340 | 0 | 350 |
+| Year 3 | Lublin-18 | 1095 | 5% | 5% | 92% | 34% | 6% | 7 | 2340 | 0 | 605 |
+| Compact 1 | Lublin-18 | 1095 | 76% | 76% | 91% | 81% | 100% | 0 | 2340 | 0 | 125 |
+| Compact 1, soil care off | Lublin-18 | 1095 | 75% | 75% | 93% | 81% | 100% | 0 | 2340 | 0 | 125 |
+| Compact 2 | Lublin-18 | 1095 | 77% | 77% | 92% | 92% | 100% | 0 | 2340 | 0 | 200 |
+| Adverse, compact 1 | Lublin-17 | 365 | 0% | 0% | 18% | 27% | 100% | 72 | 780 | 324 | 0 |
+| Adverse, compact 1 | Lublin-18 | 365 | 0% | 0% | 22% | 30% | 100% | 75 | 780 | 195 | 0 |
+| Year 10 | Lublin-18 | 3650 | 75% | 75% | 88% | 99% | 100% | 0 | 7800 | 0 | 550 |
+
+Food home kg is the homegrown share eaten; targets are the four-nutrient coverage from home and from all sources over the available window (the last 365 days for longer runs). Bills and repair spend are cumulative. Repair spend combines heater service and breakdowns, battery replacements, voltage guards and spare purchases. Arrears are at the end of the run.
+
+| Run | Seed | Peak garden h | Leisure h | Quiet nights | Stress | High-stress days | Max stress | Tolerance | No-work days |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arrival 14 d | Lublin-17 | 8.9 | 5 | 13 | 0.7 | 0 | 2.3 | 20 | 0 |
+| Arrival 14 d | Lublin-18 | 8.6 | 5 | 12 | 0.9 | 0 | 2.2 | 23 | 0 |
+| Year 1 | Lublin-17 | 8.9 | 95 | 346 | 0.4 | 0 | 2.7 | 69 | 0 |
+| Year 1 | Lublin-18 | 8.6 | 104 | 329 | 0.2 | 7 | 5 | 75 | 1 |
+| Year 3 | Lublin-17 | 10.0 | 285 | 1036 | 0.3 | 4 | 3.6 | 83 | 3 |
+| Year 3 | Lublin-18 | 10.1 | 323 | 1000 | 0.2 | 18 | 5 | 84 | 3 |
+| Compact 1 | Lublin-18 | 18.6 | 274 | 1058 | 0.1 | 7 | 5 | 93 | 0 |
+| Compact 1, soil care off | Lublin-18 | 17.8 | 273 | 1058 | 0.1 | 5 | 3.5 | 94 | 3 |
+| Compact 2 | Lublin-18 | 35.1 | 341 | 1062 | 0.3 | 11 | 4.9 | 99 | 0 |
+| Adverse, compact 1 | Lublin-17 | 9.3 | 157 | 27 | 5 | 329 | 5 | 18 | 44 |
+| Adverse, compact 1 | Lublin-18 | 9.9 | 168 | 0 | 5 | 363 | 5 | 23 | 73 |
+| Year 10 | Lublin-18 | 18.4 | 1007 | 3505 | 0.1 | 34 | 5 | 98 | 1 |
+
+Peak garden hours is the largest seven-day sum of field minutes. Leisure is cumulative; quiet nights and high-stress days are since arrival. No-work days are days on which recorded work minutes did not rise; this separates them from days with gardening, and it excludes study and leisure actions, but not the 15-minute planning action.
+
+**Wilting fix.** The earlier reader only hauled water when the tank was below the day's immediate use. With a wilt caused by a dry crust, a failed pump and a small tank, the soak action needed more water than that threshold, so the reader repeated the problem for weeks. The fix hauls water until the soak dose is covered, then treats. On the branch where it was made, same-settings compact 1 on Lublin-18, 3-year run moved no-work days 2→0, days at maximum stress 40→0, maximum stress 5→3.7, high-stress days 52→6, food home 72→76%, peak garden 17.3→18.6 h. After the later household, money and food stages merged, the candidate at e8f1cf3 has 0 no-work days, one day at stress 5, maximum stress 5, 7 high-stress days, 76% home food and 18.6 h/week peak. The causal regression is in [fieldwork tests](tests/fieldwork.test.js); it still charges the water, trip and treatment time and leaves a failed pump unresolved.
+
+**Unpriced backup heat.** In the new-household Lublin-18 run the heater first stopped on day 959. The reader used 76 nights of electric backup, drawing about 171 kWh from the mains, and repaired it on day 1056 for 280 zł; the run ends with 7 cold nights. Backup has no use-based charge beyond the fixed bill, so the 280 zł repair can still be postponed while backup is available. That is a misleading incentive, not a solved bug. Pricing power would be an invented tariff; it remains a disclosed limitation for [stage 13.3](plan/13-world.md#133-publish-the-limits-of-the-model) and later calibration. The 3,650-day compact run kept its solar supply and had no cold nights.
+
+**Sensitivity.** One changed assumption, automatic soil care off, moved compact 1 home food 76→75%, all-source food 91→93%, no-work days 0→3 and peak gardening 18.6→17.8 h. The small food effect is why the 80% miss is recorded rather than corrected by a single setting.
+
+**Targets that are missed in the current defaults.** Compact 1 and 2 reach 76–77% home food, below the 80% food goal; compact 2 peaks at 35.1 h/week against the visible 20 h/week target, with 11 high-stress days; compact 1 has 7 high-stress days and reaches maximum stress 5. The earlier runs without all current switches reached higher food shares and are not the current panel configuration. The 20 h label is effectively a one-worker budget; the model's note already says one person does all the work.
+
+**Adverse case.** With 150 minutes, a failed well, no bore fallback, 60% outage chance and 75% signal loss, the compact-1 household holds stress at 5 for 329 of 365 days on Lublin-17 and 363 of 365 on Lublin-18, with 44/73 no-work days, 72/75 cold nights, 18–22% all-source nutrition and 195–324 zł arrears. This is the intended punishing corner, not a single stuck action; no fix was made. The 3,650-day compact run has one no-work day and no arrears, so the all-year household is not persistently at maximum stress.
+
+Evidence: [calibration script](../scripts/calibrate.js), [calibration tests](../scripts/tests/calibration.test.js), [fieldwork tests](tests/fieldwork.test.js). Run `npm run calibrate` for the full current table. These comparisons describe modeled plans and cannot promise a real harvest, income or saving.
+
+## Evidence provenance
+
+The numbers below are the practical coefficients most likely to be read as advice. Settings and formulas stay in TypeScript; `npm run generate` writes the numeric bindings and `npm run check` tests the need map and bounds.
+
+| Group | Representative values and units | Kind | Basis and uncertainty |
+| --- | --- | --- | --- |
+| Crop yields | bed plan 2/3/18/22 kg per bed; open rows 2.2 kg potatoes, 0.25 kg beans or 0.15 kg sunflower kernels per m² per season | invented / derived | Bed plan is derived from annual targets with 12% loss. Open-row yields are game estimates. No local plot has been measured. |
+| Crop timing | beds 90 d base plus crop offsets (potato 90, bean 78, carrot 95, tomato 105, sunflower 110 d); open rows 105/100/125 d; tray 10 d; rack 35 d | invented | Season and labour bounds in settings and crops. Not calibrated to a Lublin growing season. |
+| Heat demand | `ceil((10 - T)/6)` bundles, with house/insulation adjustments; 1,500 Wh backup per bundle; heater life 240 cold nights; warning 5; repair 280 zł | derived / invented | Formula in `needs/catalog.ts`. Temperature is seeded weather and the coefficients are game assumptions. |
+| Water | 8 L/person/day; wash 12 L; pump 50 L/run; tank 120 L; bed 10 L; filter 3,000 L | invented | No measured household use, well yield or rainfall capture. |
+| Power | 100 Wh pump; 20 Wh valve; 30 Wh laptop; 1,200 Wh/kg drying; 960 Wh/day rack; 400 Wh battery; 150 Wh solar panel | invented | Device duty-cycle assumptions. No measured load or panel output. |
+| Recurring costs | 65 zł/month bill; 120 zł pump-out; 35 zł per ten fuel bundles; 2 zł jar; 90 zł cartridge; 280 zł heater repair | invented | Not tied to a Polish tariff, supplier or date. |
+| Activity thresholds | 90 min/day activity; 7 light days; 28/56-day adjustments; 0.1 stress per 15 min; 0.2 per outing; 0.8 per error; 4 responsibilities; 60 min quiet; 3 busy evenings | invented | Game thresholds, not measured fatigue or stress. |
+| Repair intervals | 25 pump runs; 240 cold nights; 40 voltage swings; 14 valve runs; 16 gravity doses; 180 drip passes; 3,000 L filter | invented | Wear counters are game rules, not manufacturer intervals. |
+| Nutrition targets | 2,000 kcal, 50 g protein, 70 g fat and 400 g vegetables per person/day | sourced | EU adult reference intakes and the WHO produce guideline; sunflower composition from USDA. Other crop composition uses game estimates. |
+| Exchange | 400 groszy per USD; 20 L drinking water for USD 10 | derived | Rounded configured rate, not a live exchange rate. |
+
+**Measured:** no local Lublin coefficient has been measured for this build. The simulation measures its own state and coverage; those observations do not validate real yields, costs, health or labour. The only sourced practical figures are the nutrition references above.
+
+## Limits and unattainable targets
+
+- **80% food goal.** Current setup-panel defaults reach 76–77% homegrown food in the compact one- and two-person plans, below the visible 80% goal. The earlier compact setup reached about 86% but uses different switches. Reproduce with [calibration](#household-calibration).
+- **20 h/week goal.** The compact two-person plan peaks at 35.1 h/week with 11 high-stress days. The model assumes one worker, so the visible weekly target is effectively a one-worker budget. The same default cannot keep two residents within 20 h/week. Reproduce with [calibration](#household-calibration).
+- **Backup heat.** New arrivals pay an assumed extra 100 gr/kWh for direct mains backup. The default Lublin-18 replay services the heater on day 939. [See the bill calculation](REVIEW.md#cost-and-workload-boundaries).
+- **No local validation.** Eastern Poland near Lublin is a provisional setting. Soil, weather, yields, prices, wear and stress thresholds are synthetic; no local trial, supplier quote or household measurement supports the point values. Use the reproducible comparisons as model evidence, not a guaranteed outcome.
+
+Current measurements are in the [review](REVIEW.md). The [historical calibration](#household-calibration) provides the earlier comparison.

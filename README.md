@@ -4,9 +4,15 @@ Use modern tools and knowledge to make a homestead manageable.
 
 **Play** — Open `dist/index.html` after running `npm ci` and `npm run build` with Node.js 24. The file itself is the offline game. No server required.
 
+**Offline playtest** — Game revision `2c27d1f` passed a clean build and offline Chromium checks. [Review the results](game/REVIEW.md) for three-year comparisons, recovery paths and limits. Publication remains with the owner.
+
 **Develop** — Start at [game/src/main.ts](game/src/main.ts). It mounts the [diary](game/src/diary/mount.ts). The [simulation](game/src/simulation/engine.ts) applies actions without a browser. See the [rollout](game/PLAN.md) and [simulation rules](game/SIMULATION.md).
 
-**Planned** — [Healthcare costs, mental health, stress-related drinking and smoking, accidents and fires](game/PLAN.md#planned-healthcare-costs-and-household-emergencies) are still missing from household budgets and risk estimates.
+**Continue development** — Read the [handoff](HANDOFF.md) and [living checklist](game/PLAN.md). Stages 15–18 are complete. Run `node scripts/transition.js` to compare the beginner diary and prepared gardens.
+
+**Known limits** — Compact plans reach 76–77% home food against the 80% goal; the two-person compact plan peaks at 35.1 h/week against 20 h; backup heat lacks a usage price; no local Lublin measurement validates the coefficients; a decade-long save takes about 13.5 s to restore here. See [limits and unattainable targets](game/SIMULATION.md#limits-and-unattainable-targets) and the [release notes](game/RELEASE-NOTES.md).
+
+**Deferred** — [Healthcare costs, mental health, stress-related drinking and smoking, accidents and fires](game/PLAN.md#planned-healthcare-costs-and-household-emergencies) remain outside household budgets and risk estimates. The sensor and solar-drying experiments remain optional, and city life and land acquisition are a separate first-stage simulation.
 
 ## Find a simulation rule
 
@@ -58,7 +64,7 @@ New diaries open in **autopilot**. Pick a reading speed or use **Next page**. Th
 
 ## Manual play
 
-Read the latest diary entries and choose what happens next. **Write a note** adds your own words in sequence. **Choose another task** opens all actions and their costs. Try a soil check, clear one bed, plant and see what happens after rain. **Plan a break or repeat chores** advances time. **Notebook** holds the household balances, field guide, map, reviews, saves and starting settings. Use **Review & export** to take a playable save to another device.
+Read the latest diary entries and choose what happens next. **Write a note** adds your own words in sequence. **Choose another task** opens all actions and their costs. Try a soil check, clear one bed, plant and see what happens after rain. **Plan a break or repeat chores** advances time. **Notebook** holds the household balances, field guide, map, reviews, saves and starting settings. Use **Review & export** to export a readable Markdown diary (with a separate choice about private notes) or a playable save for another device. The readable diary is for keeping and printing; the playable save is the file to reload.
 
 **Plan one thing** lets you check the forecast and leave a specific job for tomorrow. The next entry compares the weather with the prediction. Your job stays on the page until you do it, move it or cross it off. Planning never spends the task’s materials. **Work ahead** pauses for the reminder.
 

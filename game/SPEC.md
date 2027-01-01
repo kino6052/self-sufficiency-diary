@@ -58,6 +58,8 @@ The player estimates consumption from purchases minus remaining stock. A neighbo
 
 Use detailed causal rules when the player can learn a transferable decision. Approximate weather, plant growth, finances and fatigue at the coarsest useful resolution. Compress travel, meals and routine work when they introduce no meaningful choice. Use deterministic seasonal inputs. Record units, region, date, source and uncertainty for practical figures. Never silently promote a fictional fixture to real guidance.
 
+The current coefficients, units, provenance labels and reproducible household comparisons are in [SIMULATION.md](SIMULATION.md#evidence-provenance). No local Lublin measurement is available yet: treat practical figures as game estimates except the cited nutrition references. The region is provisional and local uncertainty remains open.
+
 The primary practical reference is the supplied 2019 edition of *The Self-Sufficient Backyard* by Ron and Johanna Melchiore. The field guide points to related pages in the 266-page PDF. Its original exercises and simulated quantities are separate from the authors’ examples. Verify local applicability before publishing advice. Use original prose and drawings. Keep reference books outside version control.
 
 - [Aeroaquaponic](https://github.com/kino6052/aeroaquaponic-book/blob/master/book.md) informs the goal and role of technology.

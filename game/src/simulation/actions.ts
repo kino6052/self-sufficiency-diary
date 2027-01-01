@@ -1,23 +1,35 @@
+import { limits } from '../needs/config.ts'
 import { utilityNeed, wellOpen, waterDays } from './reserves.ts'
 import { utilityActions, pumpPlan, drawWell, wellLine } from './household.ts'
 import { warning } from './severe.ts'
 import { fruitActions } from './orchard.ts'
 import { gravityActions } from './gravity.ts'
-import { land, plotActions } from './ogorod.ts'
+import { land, plotActions, rowTrial, nextRows } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { practicalActions, skillFor, practiceSaving, recordJob } from './practicalSkills.ts'
 import { courseActions } from './seminars.ts'
 import { kitActions } from './gardenTech.ts'
 import { fieldActions } from './fieldwork.ts'
-import { mealStock, portion, drying } from './provisions.ts'
+import { mealStock, portion, drying, ration } from './provisions.ts'
 import { preserve, surplus } from './pantry.ts'
 import { basket } from './variety.ts'
 import { withdraw } from './independence.ts'
 import { serviceDue } from './maintenance.ts'
 import { retention, ground, sample, finishCrop, yieldKg } from './field.ts'
-import { advice } from './adviser.ts'
+import { advice, consult, remember } from './adviser.ts'
+import { gardenDecision } from './gardenDecision.ts'
+import { gardenLock, nextSeason } from './returns.ts'
 import { crops, foods } from './crops.ts'
-import { course, record, study, studyChoices, channel } from '../../../shared/learning/desk.ts'
+import {
+  course,
+  record,
+  study,
+  studyChoices,
+  channel,
+  deskReason,
+  noteAge,
+  staleNote,
+} from '../../../shared/learning/desk.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import { blank, date, note, put, remove, stock, weather, type State } from './state.ts'
 
@@ -32,13 +44,20 @@ export type Action = {
   block: string
   work: () => string
 }
-export function choices(s: State) {
+export function choices(s: State, helper = false) {
   const c = s.cfg,
     w = weather(s),
     n = s.world.settings.neighbour,
     t = s.totals
   const list: Action[] = []
   let group = 'Water & power'
+  const washLoad = () => {
+    withdraw(s, 'water', c.wash)
+    t.water += c.wash
+    t.cleaned++
+    if (c.upkeep) s.home.grey += c.wash
+    s.dirt = Math.max(0, s.dirt - 5)
+  }
   function add(
     id: string,
     label: string,
@@ -49,7 +68,12 @@ export function choices(s: State) {
     wh = 0,
     bed?: number,
   ) {
-    if (c.practicalSkills && s.mode === 'home' && (s.course.skills.length || s.read.length)) {
+    if (
+      !helper &&
+      c.practicalSkills &&
+      s.mode === 'home' &&
+      (s.course.skills.length || s.read.length)
+    ) {
       const skill = skillFor(s, id)
       if (skill && knows(s, skill)) {
         const saved = practiceSaving(s, skill, min)
@@ -64,7 +88,7 @@ export function choices(s: State) {
     }
     const block =
       why ||
-      (min > s.left
+      (!helper && min > s.left
         ? min - s.left + ' min short'
         : cost > s.cash
           ? cost - s.cash + ' zł short'
@@ -187,17 +211,50 @@ export function choices(s: State) {
   add(
     'wash',
     'Catch up on washing',
-    30,
+    c.washMin,
     () => {
-      withdraw(s, 'water', c.wash)
-      t.water += c.wash
-      t.cleaned++
-      if (c.upkeep) s.home.grey += c.wash
-      s.dirt = Math.max(0, s.dirt - 5)
+      washLoad()
       return 'I used ' + c.wash + ' L for washing.'
     },
     !s.dirt ? 'Nothing waiting' : s.water < c.wash ? 'Need ' + c.wash + ' L' : '',
   )
+  if (c.people > 1)
+    add(
+      'helper:wash',
+      'Let ' + s.helper.name + ' wash one load',
+      c.helperHandoff,
+      () => {
+        s.helper.minutesLeft -= c.washMin
+        t.helperLoads++
+        t.helperMinutes += c.washMin
+        t.helperHandoff += c.helperHandoff
+        s.workToday.helper += c.washMin
+        washLoad()
+        return (
+          s.helper.name +
+          ' washed one load with ' +
+          c.wash +
+          ' L in ' +
+          c.washMin +
+          ' min. I spent ' +
+          c.helperHandoff +
+          ' min handing it over and kept ' +
+          Math.max(0, c.washMin - c.helperHandoff) +
+          ' min for the rest of the day.'
+        )
+      },
+      !s.dirt
+        ? 'Nothing waiting'
+        : s.water < c.wash
+          ? 'Need ' + c.wash + ' L'
+          : !s.helper.available
+            ? s.helper.name + ' is unavailable today'
+            : s.helper.minutesLeft < c.washMin
+              ? s.helper.name + ' needs ' + (c.washMin - s.helper.minutesLeft) + ' min more'
+              : s.fatigue < 2 && s.left >= c.washMin
+                ? 'I have time and energy to wash'
+                : '',
+    )
   if (s.mode === 'home' && c.well && s.pump > 0 && s.pump < c.wear)
     add(
       'maintain',
@@ -339,6 +396,109 @@ export function choices(s: State) {
       return 'I marked out bed ' + s.beds.length + '. The soil still needs checking and clearing.'
     })
   }
+  if (s.mode === 'home' && !c.ogorod && !c.annualGarden && c.rowsM2 && !gardenLock(s)) {
+    const { free, area } = rowTrial(s)
+    if (!s.plot.surveyed)
+      add('rows:survey', 'Check space for rain-fed staples', c.markMin, () => {
+        s.plot.surveyed = true
+        return (
+          '📏 After reserving paths and bed space, I have ' +
+          Math.max(0, free) +
+          ' m² left. ' +
+          (area >= 15 ? 'I can try potatoes and beans in sections.' : 'I’ll keep the beds.')
+        )
+      })
+    else if (area >= 15)
+      add(
+        'rows:start',
+        'Try ' + area * c.people + ' m² of open rows',
+        c.markMin,
+        () => {
+          s.plot.menuDay = s.day
+          s.plot.trial = area
+          c.ogorod = true
+          c.annualGarden = true
+          return (
+            '🥔 I marked ' +
+            area * c.people +
+            ' m². Planting stock and harvest work still come out of my budget.'
+          )
+        },
+        !c.shop && 'Need planting stock',
+      )
+  }
+  if (s.plot.trial && c.exploreRows) {
+    if (c.growTrial)
+      add('rows:pause', 'Keep the current row area', 0, () => {
+        c.growTrial = false
+        return 'I’ll keep working the same rows. I can revisit expansion after harvest.'
+      })
+    else
+      add('rows:resume', 'Review bigger rows after harvest', 0, () => {
+        c.growTrial = true
+        return 'I’ll check storage, time and grocery money before expanding the rows.'
+      })
+  }
+  if (s.plot.trial && !s.plot.strips.length && !gardenLock(s)) {
+    const next = nextRows(s)
+    if (next && c.storage < next.space && s.shed && c.storage + c.binKg <= limits('storage')[1]) {
+      add(
+        'rows:bins',
+        'Fit another ' + c.binKg + ' kg of dry storage',
+        c.binMin,
+        () => {
+          c.storage += c.binKg
+          return (
+            '🧰 I fitted shelves and sealed bins. Room for ' +
+            c.storage +
+            ' kg now. The old lots still have their original dates.'
+          )
+        },
+        shop,
+        c.binPrice,
+      )
+    }
+    if (next && c.storage >= next.space)
+      add(
+        'rows:extend',
+        'Mark ' + (next.area - s.plot.trial) * c.people + ' m² for next spring',
+        c.markMin,
+        () => {
+          s.plot.trial = next.area
+          s.plot.extendedYear = s.plot.harvestedYear
+          if (!c.gardenHours) c.gardenHours = c.trialHours
+          return (
+            '🌱 I marked ' +
+            next.area * c.people +
+            ' m² in total. More sunflower in the rows leaves room for carrots in the beds.' +
+            (c.gardenHours ? ' I’ll aim for ' + c.gardenHours + ' garden hours a week.' : '')
+          )
+        },
+        shop,
+      )
+    add('rows:stop', 'Return to beds after harvest', c.markMin, () => {
+      c.ogorod = false
+      c.annualGarden = false
+      c.exploreRows = false
+      s.plot.trial = 0
+      s.plot.harvestedYear = 0
+      return 'I’ll keep the beds and buy the staples for now.'
+    })
+  }
+  if (s.mode === 'home' && !c.ogorod && land(s).remaining >= c.bedM2)
+    add(
+      'plot:open',
+      'Shift one bed’s area into rain-fed rows',
+      c.markMin,
+      () => {
+        s.cfg.ogorod = true
+        s.cfg.annualGarden = true
+        s.cfg.plotLimit = Math.min(s.cfg.plotLimit, s.beds.length)
+        s.cfg.rowsM2 = Math.max(1, Math.ceil(c.bedM2 / c.people))
+        return 'I shifted one bed’s area into rain-fed rows. The first potato section can go in next spring.'
+      },
+      s.cfg.plotLimit < s.beds.length && 'Fewer allowed beds than marked beds',
+    )
   if (!s.batch)
     add(
       'compost',
@@ -409,7 +569,7 @@ export function choices(s: State) {
         () => {
           s.boards -= c.frameBoards
           b.framed = true
-          return 'The frame stands. A sheet would warm the bed but keep rain out.'
+          return 'The pantry frame stands. A sheet would warm the bed but keep rain out.'
         },
         !s.drill
           ? 'Borrow a drill'
@@ -462,6 +622,63 @@ export function choices(s: State) {
   if (c.ogorod && s.mode === 'home') {
     group = 'Open rows'
     plotActions(s, add)
+  }
+  if (s.mode === 'home') {
+    group = 'Garden plan'
+    const decision = gardenDecision(s)
+    const review = nextSeason(s)
+    if (!gardenLock(s))
+      add(
+        'plan:hold',
+        'Hold the garden at ' + s.beds.length + ' beds until ' + date(s, review),
+        0,
+        () => {
+          s.garden = { plan: 'hold', day: s.day, review, reason: decision.reason }
+          return (
+            'I’ll hold the garden at ' +
+            s.beds.length +
+            ' beds until ' +
+            date(s, review) +
+            '. ' +
+            decision.reason
+          )
+        },
+      )
+    if (!gardenLock(s) && decision.emptyBed >= 0)
+      add('plan:shrink', 'Retire empty bed ' + (decision.emptyBed + 1), 0, () => {
+        s.beds.splice(decision.emptyBed, 1)
+        s.selected = Math.min(s.selected, s.beds.length - 1)
+        if (s.replayRules < 3)
+          s.cfg.plotLimit = Math.max(1, Math.min(s.cfg.plotLimit, s.beds.length))
+        s.gravity.beds = s.gravity.beds.filter((i) => i !== decision.emptyBed)
+        if (s.intent?.bed === decision.emptyBed) s.intent = null
+        s.garden = { plan: 'shrink', day: s.day, review, reason: decision.reason }
+        return (
+          'I retired bed ' +
+          (decision.emptyBed + 1) +
+          ' and will keep ' +
+          s.beds.length +
+          ' beds until ' +
+          date(s, review) +
+          '. ' +
+          decision.reason
+        )
+      })
+    if (s.garden.plan && s.day >= s.garden.review)
+      add('plan:review', 'Recheck the garden plan', 0, () => {
+        s.garden.plan = ''
+        s.garden.day = s.day
+        const fresh = gardenDecision(s)
+        return (
+          'Garden recheck · ' +
+          fresh.action +
+          ' · ' +
+          fresh.reason +
+          '. Reconsider ' +
+          fresh.reviewDate +
+          '.'
+        )
+      })
   }
   group = 'Beds & harvest'
   const plots = [s.beds[s.selected], ...s.beds.filter((_, i) => i !== s.selected)]
@@ -587,7 +804,11 @@ export function choices(s: State) {
       },
       s.water < c.bedWater
         ? 'Need ' + c.bedWater + ' L'
-        : c.upkeep && s.water < utilityNeed(s) + c.bedWater && 'Keep water for the house',
+        : c.upkeep &&
+            s.water <
+              utilityNeed(s, helper ? (s.replayRules < 3 ? 1 : s.cfg.people - 1) : s.cfg.people) +
+                c.bedWater &&
+            'Keep water for the house',
       0,
       0,
       s.beds.indexOf(dry),
@@ -610,6 +831,15 @@ export function choices(s: State) {
             t.seed++
           }
           const stored = put(s, crop, kg - Number(save), 'home', lot)
+          s.yields.push({
+            day: s.day,
+            crop,
+            kg,
+            stored,
+            area: c.bedM2,
+            source: 'bed',
+          })
+          if (s.yields.length > 730) s.yields.shift()
           t.harvest += kg
           t.spoiled += kg - Number(save) - stored
           s.confidence++
@@ -644,7 +874,7 @@ export function choices(s: State) {
           'Dry and pack ' + batch.kg + ' kg',
           c.dryMin,
           batch.work,
-          !s.shed ? 'Build the food store' : once('dry') ? 'Dryer busy today' : false,
+          !s.shed ? 'Fit the pantry rack' : once('dry') ? 'Dryer busy today' : false,
           batch.kg * c.dryCost,
           batch.kg * c.dryWh,
         )
@@ -705,6 +935,43 @@ export function choices(s: State) {
   const room = c.storage - stock(s)
   if (s.mode === 'home') {
     const mix = basket(c, s.useWeeklyBasket)
+    if (s.plot.trial && !s.portions) {
+      const missing = crops
+        .map((crop) => ({
+          crop,
+          kg: Math.max(
+            0,
+            ration[crop] * c.people -
+              s.food.reduce(
+                (sum, f) => sum + (f.crop === crop && f.release === undefined ? f.kg : 0),
+                0,
+              ),
+          ),
+        }))
+        .filter((x) => x.kg)
+      const kg = missing.reduce((sum, x) => sum + x.kg, 0)
+      if (kg)
+        add(
+          'shop:missing',
+          'Fill gaps in the weekly menu · ' + kg + ' kg',
+          w.trip,
+          () => {
+            for (const item of missing)
+              t.bought += put(s, item.crop, item.kg, 'shop', 'receipt-' + s.day)
+            s.plot.menuDay = s.day
+            return (
+              '🛒 I only bought what was missing · ' +
+              missing.map((x) => x.kg + ' kg ' + x.crop).join(', ') +
+              '.'
+            )
+          },
+          shop || (room < kg && 'Need room for ' + kg + ' kg'),
+          missing.reduce(
+            (n, x) => n + x.kg * (x.crop === 'potato' ? c.foodPrice : foods[x.crop].price),
+            0,
+          ),
+        )
+    }
     add(
       'basket',
       'Buy a mixed basket · ' + mix.kg + ' kg',
@@ -780,7 +1047,7 @@ export function choices(s: State) {
     )
   if (!once('count'))
     add('count', 'Count the fuel bundles', 20, () => {
-      s.desk = record(s.desk, 'stock', s.fuel)
+      s.desk = record(s.desk, 'stock', s.fuel, s.day)
       return s.fuel + ' bundles counted. My search index needs updating.'
     })
   group = 'House & tools'
@@ -802,7 +1069,7 @@ export function choices(s: State) {
     w.trip,
     () => {
       s.fuel += 10
-      return 'Ten bundles delivered to the shed.'
+      return 'Ten bundles delivered.'
     },
     shop,
     c.fuelPrice,
@@ -859,7 +1126,7 @@ export function choices(s: State) {
   function finishStore() {
     s.shed = true
     if (s.intent?.id === 'build' || s.intent?.id === 'store:frame') s.intent = null
-    return 'The store is finished. New root and bean lots keep longer. Existing lots keep their dates.'
+    return 'I finished the pantry rack. New roots and beans will keep longer. Older lots keep their dates.'
   }
   if (!s.shed && !s.storeLeft) {
     const need = !s.drill
@@ -869,7 +1136,7 @@ export function choices(s: State) {
         : ''
     add(
       'build',
-      'Build a store · ' + c.storeBoards + ' boards',
+      'Fit a pantry rack · ' + c.storeBoards + ' boards',
       c.storeFrameMin + c.storeHandMin,
       () => {
         s.boards -= c.storeBoards
@@ -882,7 +1149,7 @@ export function choices(s: State) {
     if (s.mode === 'home')
       add(
         'store:frame',
-        'Frame the store · ' + c.storeBoards + ' boards',
+        'Frame the pantry rack · ' + c.storeBoards + ' boards',
         c.storeFrameMin,
         () => {
           s.boards -= c.storeBoards
@@ -892,13 +1159,13 @@ export function choices(s: State) {
             s.intent = {
               ...s.intent,
               id: 'store:work',
-              label: min === s.storeLeft ? 'Finish the food store' : 'Work on the store by hand',
+              label: min === s.storeLeft ? 'Finish the pantry rack' : 'Work on the pantry rack',
               min,
               wh: 0,
             }
           }
           return (
-            'The frame stands. I can return the drill now. Still ' +
+            'The pantry frame stands. I can return the drill now. Still ' +
             s.storeLeft +
             ' min by hand before food keeps longer.'
           )
@@ -911,12 +1178,12 @@ export function choices(s: State) {
     const chunk = Math.min(c.storeSession, s.storeLeft)
     add(
       'store:work',
-      chunk === s.storeLeft ? 'Finish the food store' : 'Work on the store by hand',
+      chunk === s.storeLeft ? 'Finish the pantry rack' : 'Work on the pantry rack',
       chunk,
       () => {
         s.storeLeft -= chunk
         return s.storeLeft
-          ? 'I worked on the store. ' + s.storeLeft + ' min left. Food still keeps as before.'
+          ? 'I fitted more shelving. ' + s.storeLeft + ' min left. Food still keeps as before.'
           : finishStore()
       },
     )
@@ -1030,13 +1297,34 @@ export function choices(s: State) {
       10,
       () => {
         const reply = advice(s)
+        const c = consult(s, choices(s))
+        const changed = c.changed.length ? ' Changed: ' + c.changed.join(' ') : ''
+        const next = c.next
+          ? ' Next check: ' +
+            c.next.label +
+            ' (' +
+            c.next.min +
+            ' min' +
+            (c.next.cost ? ' · ' + c.next.cost + ' zł' : '') +
+            ').'
+          : ''
+        const authored =
+          reply.id === 'water' && s.cfg.well && c.answer !== reply.text ? ' ' + c.answer : ''
+        const reason = deskReason(s.desk, access, s.day)
         const text =
-          (channel(s.desk, access) === 'local' ? 'Local AI' : 'Online AI') + ' · ' + reply.text
+          (channel(s.desk, access) === 'local' ? 'Local AI' : 'Online AI') +
+          ' · ' +
+          (reason ? reason + ' ' : '') +
+          reply.text +
+          authored +
+          next +
+          changed
         s.reference = reply.id
         s.answers.push(date(s) + ' · ' + text)
+        remember(s, c)
         return text
       },
-      channel(s.desk, access) === 'unavailable' && 'Need power and a connection or tested model',
+      channel(s.desk, access) === 'unavailable' && deskReason(s.desk, access, s.day),
       0,
       c.laptopWh,
     )
@@ -1058,7 +1346,7 @@ export function choices(s: State) {
   }
   if (!once('heatCheck'))
     add('heatCheck', 'Read the old heating log', 20, () => {
-      s.desk = record(s.desk, 'heat', w.heat)
+      s.desk = record(s.desk, 'heat', w.heat, s.day)
       return 'For weather like today the record says ' + w.heat + ' bundles.'
     })
   if (!once('ask'))
@@ -1070,26 +1358,36 @@ export function choices(s: State) {
         const value = (topic: string) =>
           s.desk.notes.find(
             (n) => n.topic === topic && n.verified && s.desk.index.some((x) => x === topic),
-          )?.value
+          )
         const fuel = value('stock'),
           heat = value('heat')
+        const old: string[] = []
+        if (fuel && staleNote(fuel, s.day))
+          old.push('fuel count is ' + noteAge(fuel, s.day) + ' days old')
+        if (heat && staleNote(heat, s.day))
+          old.push('heating log is ' + noteAge(heat, s.day) + ' days old')
+        const reason = deskReason(s.desk, access, s.day)
+        const body = !fuel
+          ? 'No verified stock. Count and index the bundles.'
+          : old.length
+            ? 'Unreliable · ' + old.join('; ') + '. Check the original and record it again.'
+            : fuel.value +
+              ' bundles recorded. ' +
+              (!heat
+                ? 'Check an old heating record.'
+                : heat.value
+                  ? Math.floor(fuel.value / heat.value) +
+                    ' similar nights. Check withdrawals since the count.'
+                  : 'That mild day cannot predict winter.')
         const answer =
           (channel(s.desk, access) === 'local' ? 'Local' : 'Online') +
           ' · ' +
-          (fuel === undefined
-            ? 'No verified stock. Count and index the bundles.'
-            : fuel +
-              ' bundles recorded. ' +
-              (heat === undefined
-                ? 'Check an old heating record.'
-                : heat
-                  ? Math.floor(fuel / heat) + ' similar nights. Check withdrawals since the count.'
-                  : 'That mild day cannot predict winter.'))
+          (reason ? reason + ' ' : '') +
+          body
         s.answers.push(date(s) + ' · ' + answer)
         return answer
       },
-      channel(s.desk, access) === 'unavailable' &&
-        'Need power and a connection or tested local model',
+      channel(s.desk, access) === 'unavailable' && deskReason(s.desk, access, s.day),
       0,
       c.laptopWh,
     )

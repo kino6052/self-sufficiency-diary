@@ -8,6 +8,7 @@ export function learn(s: State, id: string) {
   s.left -= 20
   s.totals.study += 20
   s.read.push(item.id)
+  s.guide.entry = item.id
   if (s.cfg.backyard && s.mode === 'home') {
     if (item.id === 'wilt') s.field.studied = true
     note(s, bookLine(item.id), { kind: 'action', minutes: 20 })

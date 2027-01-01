@@ -1,9 +1,13 @@
-import { drinkNeed, potable, utilityNeed, capacity, wellOpen } from './reserves.ts'
+import { pendingHeat } from './money.ts'
+import { drinkNeed, potable, utilityNeed, capacity, waterShort, wellOpen } from './reserves.ts'
 import { rules } from '../needs/generated.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import type { Config, State, weather } from './state.ts'
 import { withdraw } from './independence.ts'
+import { cashReserve } from './variety.ts'
 
+// A passed report older than this is retested. This is a game rule, not a water-safety standard.
+export const wellReportDays = 180
 type Result =
   'untested' | 'clear' | 'metals' | 'verify' | 'treated' | 'spent' | 'failed' | 'drilling' | 'dry'
 type Sky = ReturnType<typeof weather>
@@ -28,6 +32,8 @@ export function homeState(c: Config, seed: string) {
     source: c.wellCase || (roll < 65 ? 1 : roll < 90 ? 2 : 3),
     result: 'untested' as Result,
     test: 0,
+    sampleDay: -1,
+    reportDay: -1,
     bore: 0,
     attempts: 0,
     life: 0,
@@ -53,11 +59,35 @@ export function homeState(c: Config, seed: string) {
     heatLeft: c.heatLife,
     backup: false,
     repairs: 0,
+    heatPreventive: 0,
+    heatBreakdowns: 0,
+    heatPreventiveMin: 0,
+    heatBreakdownMin: 0,
+    heatPreventiveSpent: 0,
+    heatBreakdownSpent: 0,
+    heatNotice: '',
+    heatNoticeDay: -1,
     health: 100,
     island: false,
     guard: 0,
     surges: 0,
     outages: 0,
+    guardFits: [] as { day: number; min: number; cost: number }[],
+    replacements: [] as {
+      day: number
+      min: number
+      cost: number
+      healthBefore: number
+      whBefore: number
+      chargeBefore: number
+      localBefore: number
+      whAfter: number
+      chargeAfter: number
+      localAfter: number
+    }[],
+    protectedSurges: 0,
+    surgeLoss: 0,
+    ageLoss: 0,
     spent: 0,
   }
 }
@@ -81,8 +111,8 @@ export function drawWell(s: State, drink: number, utility: number) {
   s.pump--
   if (!s.pump) s.totals.breakdowns++
 }
-export function drinkToday(s: State) {
-  const amount = drinkNeed(s),
+export function drinkToday(s: State, people = s.cfg.people) {
+  const amount = drinkNeed(s, people),
     local = Math.min(s.home.local, amount),
     bought = Math.min(s.home.bought, amount - local)
   s.home.local -= local
@@ -99,6 +129,9 @@ const results: Record<Result, string> = {
   failed: 'Metals remain after treatment · well isolated',
   drilling: 'Drilling underway',
   dry: 'Dry bore · no water',
+}
+export function wellStatus(s: State) {
+  return results[s.home.result]
 }
 export function wellLine(s: State) {
   const h = s.home
@@ -130,13 +163,18 @@ export function utilityActions(s: State, w: Sky, add: Add) {
     pack,
   )
   if (c.well && !h.test && !h.bore) {
-    if (h.result === 'untested' || h.result === 'verify')
+    if (
+      h.result === 'untested' ||
+      h.result === 'verify' ||
+      (h.result === 'clear' && h.reportDay >= 0 && s.day - h.reportDay > wellReportDays)
+    )
       add(
         'well:test',
         'Send a water sample to the lab',
         30,
         () => {
           h.test = c.testDays
+          h.sampleDay = s.day
           return 'I’ll use a separate drinking supply until the result arrives.'
         },
         call,
@@ -331,6 +369,8 @@ export function utilityActions(s: State, w: Sky, add: Add) {
       90,
       () => {
         h.health = 100
+        h.surgeLoss = 0
+        h.ageLoss = 0
         s.charge = 0
         s.coverage.local.charge = 0
         return 'New battery installed empty. It needs charging.'
@@ -340,15 +380,22 @@ export function utilityActions(s: State, w: Sky, add: Add) {
     )
 }
 
-export function closeHome(s: State, w: Sky, away: boolean, draw: number, events: string[]) {
+export function closeHome(
+  s: State,
+  w: Sky,
+  away: boolean,
+  draw: number,
+  events: string[],
+  homePeople = away ? 0 : s.cfg.people,
+) {
   const h = s.home,
     c = s.cfg
   const news: string[] = []
-  if (!away) {
-    h.grime += c.people
+  if (homePeople) {
+    h.grime += homePeople
     if (h.toilet) {
       h.grey += draw // The daily utility allowance goes to cleaning instead of flushing.
-      h.toiletUse += c.people
+      h.toiletUse += homePeople
       if (h.toiletUse > c.toiletLimit) {
         h.overflow++
         news.push('The toilet container needs service.')
@@ -373,6 +420,7 @@ export function closeHome(s: State, w: Sky, away: boolean, draw: number, events:
     }
   }
   if (h.test && --h.test === 0) {
+    h.reportDay = s.day
     if (h.result === 'verify') {
       h.result = h.source === 2 ? 'treated' : 'failed'
       if (h.result === 'treated') h.life = c.filterLife
@@ -394,14 +442,21 @@ export function closeHome(s: State, w: Sky, away: boolean, draw: number, events:
     h.surges++
     if (h.guard) {
       h.guard--
+      h.protectedSurges++
       if (!h.guard) news.push('The voltage protector needs replacing.')
     } else {
-      h.health = Math.max(0, h.health - 5)
+      const lost = Math.min(5, h.health)
+      h.health -= lost
+      h.surgeLoss += lost
       if (c.well && s.pump && !--s.pump) s.totals.breakdowns++
       news.push('Voltage swing · battery capacity fell to ' + h.health + '%.')
     }
   }
-  if ((s.day + 1) % 365 === 0) h.health = Math.max(0, h.health - 2)
+  if ((s.day + 1) % 365 === 0) {
+    const lost = Math.min(2, h.health)
+    h.health -= lost
+    h.ageLoss += lost
+  }
   if (s.charge > capacity(s)) withdraw(s, 'charge', s.charge - capacity(s))
   const rng = stream(s.world.seed, 'home/pests/' + s.day)
   if (!h.pest && rng(1000) < rules.pestChance(c.pestRisk, h.grime, h.screen)) {
@@ -437,7 +492,7 @@ export function closeHome(s: State, w: Sky, away: boolean, draw: number, events:
   h.news = news.join(' ')
   if (h.news) events.push(h.news)
 }
-export function householdLines(s: State) {
+export function householdLines(s: State, when: (day: number) => string = (day) => 'day ' + day) {
   const h = s.home,
     c = s.cfg
   return [
@@ -476,7 +531,40 @@ export function householdLines(s: State) {
     h.toilet
       ? 'Composting toilet · ' + h.toiletUse + '/' + c.toiletLimit + ' uses'
       : 'Flush toilet',
+    '⚡ Backup · ' +
+      s.totals.backupGridWh / 1000 +
+      ' kWh direct mains · ' +
+      c.backupGrosz +
+      ' gr/kWh extra · ' +
+      s.totals.backupBilled +
+      ' zł billed · ' +
+      pendingHeat(s) +
+      ' zł on the next bill (scenario).',
+    'Fixed bill · ' +
+      c.bill +
+      ' zł/month including ordinary loads. Heater service ' +
+      c.heatService +
+      ' zł · breakdown ' +
+      c.heatRepair +
+      ' zł.',
     'Heater · ' + h.heatLeft + ' nights left · ' + (s.insulated ? 'insulated' : 'draughty'),
+    ...(h.heatPreventive + h.heatBreakdowns
+      ? [
+          'Heater care · ' +
+            h.heatPreventive +
+            (h.heatPreventive === 1 ? ' preventive visit · ' : ' preventive visits · ') +
+            h.heatPreventiveMin +
+            ' min · ' +
+            h.heatPreventiveSpent +
+            ' zł · ' +
+            h.heatBreakdowns +
+            (h.heatBreakdowns === 1 ? ' breakdown · ' : ' breakdowns · ') +
+            h.heatBreakdownMin +
+            ' min · ' +
+            h.heatBreakdownSpent +
+            ' zł',
+        ]
+      : []),
     (h.island || !c.grid ? 'Off grid' : 'Grid connected') +
       ' · ' +
       h.outages +
@@ -486,6 +574,70 @@ export function householdLines(s: State) {
       h.guard +
       ' protected events left',
     'Battery · ' + capacity(s) + ' Wh usable · ' + h.health + '% health',
+    ...(h.health < 100 || h.surgeLoss || h.ageLoss
+      ? [
+          'Battery wear · ' +
+            h.surgeLoss +
+            '% from voltage swings · ' +
+            h.ageLoss +
+            '% from age · ' +
+            h.replacements.length +
+            (h.replacements.length === 1 ? ' replacement' : ' replacements'),
+        ]
+      : []),
+    ...(h.replacements.length
+      ? [
+          (() => {
+            const last = h.replacements[h.replacements.length - 1]
+            const minutes = h.replacements.reduce((sum, r) => sum + r.min, 0)
+            const spent = h.replacements.reduce((sum, r) => sum + r.cost, 0)
+            return (
+              'Battery replacements · ' +
+              h.replacements.length +
+              ' · ' +
+              minutes +
+              ' min · ' +
+              spent +
+              ' zł · last ' +
+              when(last.day) +
+              ' · installed empty (was ' +
+              last.whBefore +
+              ' Wh capacity, ' +
+              last.chargeBefore +
+              ' Wh charge, ' +
+              last.localBefore +
+              ' Wh local; now ' +
+              last.whAfter +
+              ' Wh usable)'
+            )
+          })(),
+        ]
+      : []),
+    h.guardFits.length || h.guard
+      ? (() => {
+          const last = h.guardFits[h.guardFits.length - 1]
+          const minutes = h.guardFits.reduce((sum, r) => sum + r.min, 0)
+          const spent = h.guardFits.reduce((sum, r) => sum + r.cost, 0)
+          return (
+            'Voltage protection · ' +
+            h.guardFits.length +
+            ' fitted · ' +
+            minutes +
+            ' min · ' +
+            spent +
+            ' zł' +
+            (last ? ' · last ' + when(last.day) : '') +
+            ' · ' +
+            h.protectedSurges +
+            ' surges blocked · ' +
+            h.guard +
+            ' uses left'
+          )
+        })()
+      : c.grid
+        ? 'Voltage protection · not fitted · ' + h.surges + ' swings seen'
+        : 'Voltage protection · unavailable off grid · ' + h.surges + ' swings seen',
+    ...(batteryDecision(s) ? ['Battery choice · ' + batteryDecision(s)!.why] : []),
     (h.pest || 'No pests') +
       ' · ' +
       h.ruined +
@@ -496,10 +648,136 @@ export function householdLines(s: State) {
     'Upkeep and drinking water · ' + h.spent + ' zł since arrival',
   ]
 }
+export function batteryDecision(s: State) {
+  const h = s.home,
+    c = s.cfg
+  if (s.mode !== 'home' || !c.upkeep) return null
+  const cost = Math.ceil((c.capacity * c.batteryPrice) / 1000)
+  const usable = capacity(s)
+  const task = c.well
+    ? ' A pump run needs ' +
+      c.pumpWh +
+      ' Wh; this bank holds ' +
+      usable +
+      ' Wh' +
+      (usable < c.pumpWh ? ' and cannot cover it.' : '.')
+    : ''
+  if (h.health > 50)
+    return {
+      kind: 'healthy' as const,
+      action: 'wait' as const,
+      why: 'Battery health is ' + h.health + '%; I can wait until it falls below 50%.' + task,
+    }
+  if (!c.shop)
+    return {
+      kind: 'unavailable' as const,
+      action: 'wait' as const,
+      why:
+        'Battery replacement is unavailable: no shop nearby. I have ' +
+        h.health +
+        '% health.' +
+        task,
+    }
+  if (waterShort(s))
+    return {
+      kind: 'delay' as const,
+      action: 'wait' as const,
+      why: 'The battery needs replacing, but water, food and the next bill come first.' + task,
+    }
+  const reserve = cashReserve(s)
+  if (s.cash < reserve + cost)
+    return {
+      kind: 'saving' as const,
+      action: 'wait' as const,
+      why:
+        'Replacement costs ' +
+        cost +
+        ' zł; after the next bill and groceries I have ' +
+        Math.max(0, s.cash - reserve) +
+        ' zł and am short ' +
+        (reserve + cost - s.cash) +
+        ' zł.' +
+        task,
+    }
+  return {
+    kind: 'replace' as const,
+    action: 'power:replace' as const,
+    why:
+      'Battery health is ' +
+      h.health +
+      '%. I can replace it for ' +
+      cost +
+      ' zł after the next bill and groceries; it installs empty and must recharge. A pump run needs ' +
+      c.pumpWh +
+      ' Wh; the new bank will hold ' +
+      c.capacity +
+      ' Wh.',
+  }
+}
+
+export function heaterDecision(s: State, w: Sky) {
+  const h = s.home,
+    c = s.cfg
+  if (s.mode !== 'home' || !c.upkeep || !c.house) return null
+  const aside = cashReserve(s) + c.heatBuffer
+  if (!h.heatLeft) {
+    if (w.heat)
+      return {
+        kind: 'breakdown' as const,
+        action: 'heat:repair' as const,
+        why: 'The heater stopped on a cold night. I called for a repair.',
+        fallback: 'I couldn’t book a heater repair. I need the backup tonight.',
+      }
+    if (s.cash >= aside + c.heatRepair && !waterShort(s))
+      return {
+        kind: 'breakdown' as const,
+        action: 'heat:repair' as const,
+        why: 'The heater is off. I booked a repair before the cold returns.',
+        fallback: 'I couldn’t book the heater repair today.',
+      }
+    return {
+      kind: 'delay' as const,
+      action: 'wait' as const,
+      why: 'The heater is off, but food, water and the next bill come before a repair.',
+      fallback: '',
+    }
+  }
+  if (h.heatLeft < c.heatLife && h.heatLeft <= c.heatWarning) {
+    if (s.cash >= aside + c.heatService && !waterShort(s))
+      return {
+        kind: 'preventive' as const,
+        action: 'heat:repair' as const,
+        why:
+          'The heater has ' + h.heatLeft + ' cold nights left. I can service it before it fails.',
+        fallback:
+          'I couldn’t book the heater service today. It still has ' + h.heatLeft + ' nights left.',
+      }
+    return {
+      kind: 'delay' as const,
+      action: 'wait' as const,
+      why: 'The heater is close to service, but food, water and the next bill come first.',
+      fallback: '',
+    }
+  }
+  return null
+}
+
 export function tendHome(s: State, w: Sky, attempt: (id: string, why?: string) => boolean) {
   const h = s.home,
     c = s.cfg
-  const tryJob = (id: string) => attempt(id, 'I checked the house.')
+  const notes: string[] = []
+  if (h.heatLeft === c.heatLife) {
+    h.heatNotice = ''
+    h.heatNoticeDay = -1
+  }
+  const say = (text: string) => {
+    if (text && h.heatNotice !== text) {
+      h.heatNotice = text
+      h.heatNoticeDay = s.day
+      notes.push(text)
+    }
+  }
+  const tryJob = (id: string, why = 'I checked the house.') => attempt(id, why)
   if (c.well && !h.test) {
     if (h.result === 'untested' || h.result === 'verify') tryJob('well:test')
     if (!c.autoProjects && h.result === 'metals' && s.cash >= c.filterCost + c.labCost + 100)
@@ -511,9 +789,19 @@ export function tendHome(s: State, w: Sky, attempt: (id: string, why?: string) =
     if (s.cash < Math.round(c.usdGrosz / 10)) tryJob('work')
     for (let i = 0; i < c.people && potable(s) < drinkNeed(s); i++) if (!tryJob('well:buy')) break
   }
-  if ((h.heatLeft <= 5 && s.cash > c.heatService + 50) || (!h.heatLeft && w.heat))
-    tryJob('heat:repair')
-  if (w.heat && !h.heatLeft) tryJob('heat:backup')
+  const heat = heaterDecision(s, w)
+  if (heat?.action === 'heat:repair') {
+    if (tryJob('heat:repair', '')) {
+      say(heat.why + ' ' + s.last)
+    } else if (heat.kind === 'breakdown' && w.heat && !h.backup) {
+      const backup = tryJob('heat:backup', '')
+      if (backup)
+        say(heat.why + ' The service call failed, so I switched to the electric backup tonight.')
+      else say('No heat tonight. The repair call failed and the backup needs power I don’t have.')
+    } else {
+      say((w.signal ? '' : 'No signal. ') + heat.fallback)
+    }
+  } else if (heat?.action === 'wait') say(heat.why)
   if (
     !h.truck &&
     rules.truckDue(h.monthly, s.day + c.truckDays, h.next, h.waste, c.wasteCapacity, h.toilet)
@@ -524,6 +812,7 @@ export function tendHome(s: State, w: Sky, attempt: (id: string, why?: string) =
   if (h.grime >= 7 || h.pest === 'flies') tryJob('home:clean')
   if (!c.autoProjects && !h.guard && c.grid && !h.island && h.surges && s.cash > c.guardCost + 100)
     tryJob('power:guard')
-  if (h.health <= 50 && s.cash > Math.ceil((c.capacity * c.batteryPrice) / 1000) + 100)
-    tryJob('power:replace')
+  const battery = batteryDecision(s)
+  if (battery?.action === 'power:replace') tryJob('power:replace', battery.why)
+  return notes
 }

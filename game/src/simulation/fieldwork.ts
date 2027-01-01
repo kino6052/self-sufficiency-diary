@@ -1,4 +1,5 @@
 import { utilityNeed } from './reserves.ts'
+import { notes } from './backyard.ts'
 import { stream } from '../../../shared/world/generate.ts'
 import { withdraw } from './independence.ts'
 import type { State } from './state.ts'
@@ -34,6 +35,10 @@ export function fieldJournal() {
     issue: null as Issue | null,
     lastFix: null as Remedy | null,
     studied: false,
+    verified: [] as string[],
+    verifiedDay: -1,
+    transfers: 0,
+    transferDays: [] as number[],
     solved: 0,
     mistakes: 0,
     wastedMin: 0,
@@ -192,16 +197,17 @@ export function tend(s: State, rain: number, attempt: (id: string, reason?: stri
         f.lastFix ? 'It worked last time. I skipped the check.' : 'They looked thirsty. I guessed.',
       )
     else {
-      if (f.mistakes && !f.studied) attempt('field:read', 'I looked up what I had missed.')
+      if (f.mistakes && !f.studied && s.fatigue < 2)
+        attempt('field:read', 'I looked up what I had missed.')
       if (!evidence(i) && !i.probe) attempt('field:probe', 'I checked the roots.')
       if (!evidence(i) && !i.look) attempt('field:look', 'I checked the leaves.')
       const remedy = evidence(i)
-      if (remedy === 'soak' && !canWater)
-        attempt('pump', 'I saved enough water for the house first.')
-      if (
-        remedy &&
-        (remedy !== 'soak' || s.water >= utilityNeed(s) + i.beds.length * s.cfg.bedWater)
-      )
+      const soakWater = utilityNeed(s) + i.beds.length * s.cfg.bedWater
+      if (remedy === 'soak' && s.water < soakWater) {
+        if (!attempt('pump', 'I saved enough water for the house first.'))
+          while (s.water < soakWater && attempt('carry', 'I carried water for the wilting bed.')) {}
+      }
+      if (remedy && (remedy !== 'soak' || s.water >= soakWater))
         attempt('field:' + remedy, 'I followed the evidence.')
     }
   }
@@ -238,6 +244,20 @@ export function closeField(s: State, rain: number, outbreak = false) {
       f.news = remedies[i.cause][1] + ' The leaves lifted.'
       f.lastFix = i.cause
       f.solved++
+      // Application is credited separately from reading, downloading or a lucky guess.
+      const observed = evidence(i) === i.cause
+      const read = f.studied || s.read.includes('wilt')
+      if (observed && read) {
+        if (!f.verified.includes('wilt')) {
+          f.verified.push('wilt')
+          f.verifiedDay = s.day
+          f.news += ' The guide page is now checked by this outcome.'
+        } else if (s.day > f.verifiedDay) {
+          f.transfers++
+          f.transferDays.push(s.day)
+          f.news += ' I applied the lesson to a later patch.'
+        }
+      }
       f.issue = null
     } else {
       if (i.tried) {
@@ -310,6 +330,10 @@ export function closeField(s: State, rain: number, outbreak = false) {
   f.news = symptom(s)
 }
 
+export function wiltMastered(s: State) {
+  return s.field.verified.includes('wilt') && s.field.transfers >= 2
+}
+
 export function fieldReport(s: State) {
   const f = s.field
   let rolling = 0,
@@ -345,6 +369,15 @@ export function fieldReport(s: State) {
       ' mistake' +
       (f.mistakes === 1 ? '' : 's'),
     f.mistakes ? 'Failed attempts · ' + f.wastedMin + ' min · ' + f.wastedWater + ' L' : '',
+    f.verified.length
+      ? 'Guide checked by my own outcome · p. ' +
+        notes.wilt.number +
+        ' · ' +
+        f.transfers +
+        ' later application' +
+        (f.transfers === 1 ? '' : 's') +
+        (wiltMastered(s) ? ' · mastered' : '')
+      : '',
     f.stalled + ' growing days lost across beds to weeds or wilting.',
     symptom(s),
     fieldHint(s),

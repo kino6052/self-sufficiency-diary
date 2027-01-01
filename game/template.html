@@ -166,7 +166,9 @@
     }
     li,
     small,
-    button {
+    button,
+    p,
+    summary {
       overflow-wrap: anywhere;
     }
     #time {
@@ -320,6 +322,27 @@
     .trends .insight:not(:empty) {margin:6px 0;font:16px/1.3 Georgia,serif;color:#384f40}
     .chart-key {margin:6px 0;font-weight:600}
     body[data-writing] article:last-child .trends {visibility:hidden}
+    .instant {
+      position: relative;
+      width: min(222px, 86%);
+      margin: 14px auto 18px;
+      padding: 9px 9px 4px;
+      background: #fffdf5;
+      box-shadow: 0 2px 5px #44382938, 0 0 1px #6543;
+    }
+    .instant::before {
+      content: '';
+      position: absolute;
+      width: 68px;
+      height: 18px;
+      background: #dfcd9077;
+      left: 34%;
+      top: -7px;
+      transform: rotate(-4deg);
+    }
+    .instant canvas { display:block; height:auto; filter:sepia(.12) contrast(.96) }
+    .instant figcaption { font: 17px/32px Caveat, cursive; color:#43434a }
+    .entry .instant button { position:absolute; width:auto; left:auto; right:6px; bottom:4px; border:0; padding:0 6px; min-height:30px; font: 16px/28px Caveat,cursive }
   </style>
   <body data-game="STUDY_GAME">
     <header><button id="contents">☰ Notebook</button><button id="latest">Today ↓</button></header>

@@ -1,3 +1,5 @@
+import { rowTrial, nextRows } from './ogorod.ts'
+import { foodGoal, gardenLock } from './returns.ts'
 import { growingPlan } from './growingPlan.ts'
 import { rules } from '../needs/generated.ts'
 import { choices } from './actions.ts'
@@ -16,7 +18,7 @@ export function nextProject(s: State) {
     t = s.tech
   if (!c.autoProjects) return
   const options = choices(s)
-  const quiet = c.restFirst ? c.quietMin : 0
+  const quiet = c.restFirst || c.exploreRows ? c.quietMin : 0
   const queue: {
     id: string
     label: string
@@ -31,6 +33,13 @@ export function nextProject(s: State) {
     const { label, min, cost } = action
     queue.push({ id, label, why, min, cost, reserve: cashReserve(s) + extra })
   }
+  if (c.backupGrosz && c.upkeep && h.heatLeft <= c.heatWarning && c.cell && c.signalLoss < 100)
+    offer(
+      'heat:repair',
+      h.heatLeft
+        ? 'A service now could spare me a winter breakdown.'
+        : 'I need a working heater before the next cold night.',
+    )
   if (c.upkeep) {
     if (c.shop && c.cell && c.signalLoss < 100 && h.result === 'metals')
       offer('well:filter', 'The lab found metals. I set aside money for the retest too.', c.labCost)
@@ -57,6 +66,48 @@ export function nextProject(s: State) {
         'After servicing, I could save about ' + Math.round(monthly) + ' zł a month on pump-outs.',
         c.toiletService + (h.waste && !h.truck ? c.truckCost : 0),
       )
+  }
+  if (
+    c.exploreRows &&
+    !c.annualGarden &&
+    weather(s).window &&
+    c.shop &&
+    s.read.length &&
+    !s.intent &&
+    !gardenLock(s) &&
+    s.totals.plans &&
+    !s.plot.strips.length &&
+    rowTrial(s).area >= 15 &&
+    c.minutes >= quiet + rowTrial(s).minutes &&
+    s.mind.stress < 3 &&
+    (!c.upkeep || h.heatLeft > c.heatWarning)
+  )
+    offer(
+      s.plot.surveyed ? 'rows:start' : 'rows:survey',
+      s.plot.surveyed
+        ? 'Greens add variety. I need filling meals too, so I’ll try one patch.'
+        : 'Before I buy seed, how much ground can I spare?',
+      rowTrial(s).seed,
+    )
+  const expansion = c.growTrial && nextRows(s)
+  if (
+    expansion &&
+    c.exploreRows &&
+    c.shop &&
+    !s.intent &&
+    !gardenLock(s) &&
+    !weather(s).window &&
+    c.minutes >= quiet + expansion.minutes &&
+    s.mind.stress < 2 &&
+    (!c.upkeep || h.heatLeft > c.heatWarning) &&
+    (independence(s).shares.food ?? 0) * 100 < foodGoal(s)
+  ) {
+    offer('rows:bins', 'Before I sow more, I need room to keep what I grow.')
+    offer(
+      'rows:extend',
+      'I’m still buying staples. This harvest is in and I have room for more.',
+      expansion.seed,
+    )
   }
   const active = s.beds.filter((b) => b.crop && !b.ready).length
   const beds = c.annualGarden ? c.plotLimit : active
@@ -164,7 +215,7 @@ export function advanceProject(s: State, attempt: (id: string, why: string) => b
     p.fund = 0
     return false
   }
-  const quiet = c.restFirst ? c.quietMin : 0
+  const quiet = c.restFirst || c.exploreRows ? c.quietMin : 0
   const target = next.reserve + next.cost
   p.fund = Math.min(p.fund, target - cashReserve(s))
   if (s.cash >= target) {

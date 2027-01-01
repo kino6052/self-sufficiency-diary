@@ -24,13 +24,9 @@ export function markRows(s: State, crop: RowCrop, area: number, areas: Areas, ye
   const p = s.plot,
     q = p.soil
   if (!s.cfg.soilCycles) return { start: 0, quality: 1 }
-  if (!q.cells.length)
-    q.cells = Array.from({ length: areas.potato + areas.bean + areas.sunflower }, () => ({
-      year: 0,
-      crop: null,
-      fertility: 100,
-      busy: false,
-    }))
+  const extra = areas.potato + areas.bean + areas.sunflower - q.cells.length
+  // A larger map keeps the soil history of every previously worked square metre.
+  for (let i = 0; i < extra; i++) q.cells.push({ year: 0, crop: null, fertility: 100, busy: false })
   const base = crop === 'potato' ? 0 : crop === 'bean' ? areas.potato : areas.potato + areas.bean
   const start = (base + p.sown[crop] + q.offset) % q.cells.length
   let quality = 0

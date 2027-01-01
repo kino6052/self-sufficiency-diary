@@ -116,7 +116,7 @@ export function chart(parent: Element, points: Point[]) {
   hint.textContent =
     short(points[0].from) +
     '  →  ' +
-    short(points.at(-1)!.to) +
+    points.at(-1)!.to +
     '  ·  Select a ' +
     (weekly ? 'week' : 'day')
   const legend = document.createElement('div')

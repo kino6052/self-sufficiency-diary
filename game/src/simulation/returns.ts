@@ -76,3 +76,22 @@ export function returnNote(years: readonly GardenYear[]) {
   }
   return [facts.join(' · '), lesson].filter(Boolean).join('\n')
 }
+
+// The modest-garden design aims. A configured limit can be stricter.
+export const gardenAim = { food: 80, bedsPerPerson: 20 }
+export function foodGoal(s: State) {
+  return s.cfg.growTrial && s.plot.trial
+    ? Math.min(s.cfg.foodAim, s.cfg.enoughPercent)
+    : gardenAim.food
+}
+export function nextSeason(s: State) {
+  const d = new Date(s.start + s.day * 86400000),
+    month = d.getUTCMonth(),
+    starts = [2, 5, 8, 11]
+  const next = starts.find((m) => m > month)
+  const target = Date.UTC(d.getUTCFullYear() + (next === undefined ? 1 : 0), next ?? starts[0], 1)
+  return Math.round((target - d.getTime()) / 86400000) + s.day
+}
+export function gardenLock(s: State) {
+  return s.garden.plan && s.day < s.garden.review ? s.garden.plan : ''
+}

@@ -1,10 +1,11 @@
-import { utilityNeed } from './reserves.ts'
-import { plotLines, tendRows } from './ogorod.ts'
+import { utilityNeed, waterShort } from './reserves.ts'
+import { land, plotLines, tendRows } from './ogorod.ts'
 import { knows } from './backyard.ts'
 import { kitReport } from './gardenTech.ts'
 import { mealStock, drying, portions, ration } from './provisions.ts'
-import { weather, type State, type Settings } from './state.ts'
+import { stock, weather, type State, type Settings } from './state.ts'
 import { cashReserve } from './variety.ts'
+import { foodGoal, gardenLock } from './returns.ts'
 
 export const largeGarden: Settings = {
   restFirst: false,
@@ -34,10 +35,14 @@ type Staple = keyof typeof harvest
 const staples = Object.keys(harvest) as Staple[]
 export function growingPlan(s: State) {
   const weeks = Math.ceil((365 * s.cfg.people) / portions)
+  const bedPlan =
+    s.plot.trial > s.cfg.trialArea
+      ? { carrot: 9, sunflower: 3, bean: 0, potato: 0 }
+      : { carrot: 8, sunflower: 12, bean: 0, potato: 0 }
   const rows = staples.map((crop) => {
     const kg = weeks * ration[crop]
     const beds = s.cfg.ogorod
-      ? (crop === 'carrot' ? 8 : crop === 'sunflower' ? 12 : 0) * s.cfg.people
+      ? bedPlan[crop] * s.cfg.people
       : Math.ceil((kg * 1.12) / harvest[crop])
     return { crop, kg, beds, planted: s.beds.filter((b) => b.crop === crop).length }
   })
@@ -48,15 +53,16 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
   const c = s.cfg,
     w = weather(s),
     { rows, total } = growingPlan(s)
-  const limit = Math.min(total, c.plotLimit)
+  const pace = s.plot.trial ? Math.max(s.beds.length, c.bedCount + 2 * s.years.length) : total
+  const limit = Math.min(total, c.plotLimit, gardenLock(s) ? s.beds.length : pace)
   if (c.ogorod) tendRows(s, attempt)
   const growing = s.beds.some((b) => b.crop)
   if (!s.shed) {
     if (s.order >= 0) attempt('door') || attempt('collect')
-    else if (s.boards < c.storeBoards) attempt('order', 'I’ll need a store before harvest.')
+    else if (s.boards < c.storeBoards) attempt('order', 'I sketched a pantry rack for the harvest.')
     else if (s.left >= c.storeFrameMin + c.storeHandMin + 50) {
       if (!s.drill) attempt('borrow')
-      if (s.drill && attempt('build', 'I put up the food store.')) attempt('return')
+      if (s.drill && attempt('build', 'I used the borrowed drill.')) attempt('return')
     }
   }
   // While the beds are empty, put money aside for the next sowing window.
@@ -149,9 +155,13 @@ export function workGarden(s: State, attempt: (id: string, reason?: string) => b
 export function gardenReport(s: State) {
   const { rows, total } = growingPlan(s)
   const { weeks, missing } = mealStock(s)
+  const limit = limitingFactor(s)
+  const evidence = yieldLines(s)
   if (s.cfg.ogorod)
     return [
+      limit.line,
       ...plotLines(s),
+      ...evidence,
       ...(s.cfg.gardenHours
         ? [
             'Aim for ' +
@@ -162,11 +172,13 @@ export function gardenReport(s: State) {
           ]
         : []),
       s.beds.length + ' of ' + s.cfg.plotLimit + ' beds marked for carrots and sunflower kernels.',
-      'Aim · 80% food coverage. Buy the shortfall.',
+      'Aim · ' + foodGoal(s) + '% food coverage. Buy the shortfall.',
       'Rain-fed rows · plant in spring, hoe after three weeks, harvest each section once.',
     ]
   return [
+    limit.line,
     ...kitReport(s),
+    ...evidence,
     ...(s.cfg.restFirst && s.cfg.plotLimit < total
       ? [
           'I’ll limit the garden to ' +
@@ -188,6 +200,157 @@ export function gardenReport(s: State) {
     'On hand · ' + (s.portions + weeks * portions) + ' portions before further spoilage',
     'Per batch · 3 kg carrots, 2 kg beans, 1 kg potatoes and 1 kg kernels.',
     ...(missing.length ? ['Still needed · ' + missing.join(', ')] : []),
-    'Drying needs a store, power, time and cash.',
+    'Drying needs a pantry rack, power, time and cash.',
   ]
+}
+
+const round = (n: number) => Math.round(n * 10) / 10
+export type YieldEvidence = {
+  crop: Staple
+  observations: number
+  beds: number
+  kg: number
+  stored: number
+  area: number
+  kgPerBed: number | null
+  kgPerM2: number | null
+  uncertain: boolean
+  reason: string
+}
+// Use only last year's own lifted batches. A crop with no record, or with
+// nothing reaching the pantry, stays an uncertain planning estimate.
+export function yieldEvidence(s: State): YieldEvidence[] {
+  const since = s.day - 365
+  const records = s.yields.filter((r) => r.day > since)
+  return staples.map((crop) => {
+    const own = records.filter((r) => r.crop === crop)
+    const beds = own.filter((r) => r.source === 'bed')
+    const kg = own.reduce((n, r) => n + r.kg, 0)
+    const stored = own.reduce((n, r) => n + r.stored, 0)
+    const area = own.reduce((n, r) => n + r.area, 0)
+    const bedStored = beds.reduce((n, r) => n + r.stored, 0)
+    const known = stored > 0 && area > 0
+    return {
+      crop,
+      observations: own.length,
+      beds: beds.length,
+      kg,
+      stored,
+      area,
+      kgPerBed: known && beds.length && bedStored ? round(bedStored / beds.length) : null,
+      kgPerM2: known ? round(stored / area) : null,
+      uncertain: !known,
+      reason: !own.length
+        ? 'No harvest in the last year'
+        : !stored
+          ? kg > 0
+            ? 'All ' + kg + ' kg stayed in the field or exceeded storage'
+            : 'No usable kilograms'
+          : '',
+    }
+  })
+}
+export function yieldLines(s: State) {
+  const evidence = yieldEvidence(s)
+  return [
+    'Last year’s own yield · ' +
+      evidence
+        .map(
+          (e) =>
+            e.crop +
+            ' ' +
+            (e.uncertain
+              ? (e.observations ? e.kg + ' kg harvested, nothing usable · ' : '') +
+                'about ' +
+                harvest[e.crop] +
+                ' kg/bed (planning estimate)'
+              : (e.kgPerBed === null ? 'open rows' : e.kgPerBed + ' kg/bed') +
+                (e.kgPerM2 === null ? '' : ' · ' + e.kgPerM2 + ' kg/m²')),
+        )
+        .join(' · '),
+    'Crop units stay separate · ' +
+      evidence.reduce((n, e) => n + e.observations, 0) +
+      ' lifted batches in the last 365 days.',
+  ]
+}
+// Name the constraint that binds next before any percentage is shown.
+export function limitingFactor(s: State) {
+  const c = s.cfg,
+    l = land(s)
+  const peak = s.field.minutes.reduce(
+    (high, _, i) =>
+      Math.max(
+        high,
+        s.field.minutes.slice(i, i + 7).reduce((n, m) => n + m, 0),
+      ),
+    0,
+  )
+  if (l.remaining < c.bedM2)
+    return {
+      factor: 'land' as const,
+      line:
+        'Land and access · ' +
+        l.remaining +
+        ' m² free after the house, paths, beds, orchard (' +
+        l.orchard +
+        ' m²) and greywater allocation inside the house area. Another bed needs ' +
+        c.bedM2 +
+        ' m².',
+    }
+  if (s.beds.length >= c.plotLimit)
+    return {
+      factor: 'limit' as const,
+      line:
+        'Bed limit · ' +
+        s.beds.length +
+        ' of ' +
+        c.plotLimit +
+        ' allowed; the land is not the limit.',
+    }
+  if (s.water < utilityNeed(s) + c.bedWater || waterShort(s))
+    return {
+      factor: 'water' as const,
+      line:
+        'Water · ' +
+        s.water +
+        ' L stored and ' +
+        c.bedWater +
+        ' L needed for another watering pass.',
+    }
+  if (c.gardenHours && peak > c.gardenHours * 60)
+    return {
+      factor: 'labour' as const,
+      line:
+        'Labour · busiest week ' +
+        round(peak / 60) +
+        ' h against the ' +
+        c.gardenHours +
+        ' h weekly target.',
+    }
+  if (c.storage - stock(s) < c.bedM2)
+    return {
+      factor: 'storage' as const,
+      line:
+        'Storage · ' +
+        Math.max(0, c.storage - stock(s)) +
+        ' kg free; a bed’s harvest needs more room.',
+    }
+  if (s.cash < cashReserve(s))
+    return {
+      factor: 'cash' as const,
+      line: 'Cash · ' + s.cash + ' zł is below the ' + cashReserve(s) + ' zł reserve.',
+    }
+  return {
+    factor: 'none' as const,
+    line:
+      'No next limit yet · ' +
+      l.remaining +
+      ' m² free after the house, paths, beds, orchard (' +
+      l.orchard +
+      ' m²) and greywater allocation; ' +
+      (c.storage - stock(s)) +
+      ' kg storage free' +
+      (c.gardenHours ? ', busiest week ' + round(peak / 60) + ' h' : '') +
+      '.',
+  }
 }

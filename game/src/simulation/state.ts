@@ -3,6 +3,7 @@ import type { Point } from './trends.ts'
 import { defaults, validate, type Config } from '../needs/config.ts'
 import { rules } from '../needs/generated.ts'
 import { homeState } from './household.ts'
+import { helperState } from './helper.ts'
 import { seasonalEvent } from './severe.ts'
 import { fruitState } from './orchard.ts'
 import { plotState } from './ogorod.ts'
@@ -10,8 +11,9 @@ import { practicalJournal } from './practicalSkills.ts'
 import { courseState } from './seminars.ts'
 import { gardenKit } from './gardenTech.ts'
 import { fieldJournal } from './fieldwork.ts'
-import { ration, portions } from './provisions.ts'
+import { menu, ration, portions } from './provisions.ts'
 import { ledger } from './independence.ts'
+import { cashBook } from './money.ts'
 import { ground } from './field.ts'
 import { generate, configure, stream } from '../../../shared/world/generate.ts'
 import { emptyDesk } from '../../../shared/learning/desk.ts'
@@ -65,6 +67,16 @@ export function totals() {
     planted: 0,
     irrigated: 0,
     cleaned: 0,
+    helperLoads: 0,
+    helperMinutes: 0,
+    helperHandoff: 0,
+    helperHarvests: 0,
+    helperWaterChecks: 0,
+    atHomeMeals: 0,
+    atHomeWater: 0,
+    atHomeHeat: 0,
+    travelMeals: 0,
+    travelSpent: 0,
     plans: 0,
     meals: 0,
     home: 0,
@@ -90,6 +102,10 @@ export function totals() {
     delivered: 0,
     heat: 0,
     cold: 0,
+    backupNights: 0,
+    backupWh: 0,
+    backupGridWh: 0,
+    backupBilled: 0,
     dirty: 0,
     grid: 0,
     battery: 0,
@@ -112,6 +128,12 @@ export function totals() {
     preventive: 0,
     breakdowns: 0,
     pumpMinutes: 0,
+    partsUsed: 0,
+    partsBought: 0,
+    partsBorrowed: 0,
+    partsGiven: 0,
+    spareSpent: 0,
+    valveMinutes: 0,
   }
 }
 export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings = {}) {
@@ -155,6 +177,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     interruptions: [] as { from: number; until: number; system: 'grid' | 'cell' | 'road' }[],
     world,
     cfg,
+    replayRules: 3,
     start,
     day: 0,
     left: cfg.minutes,
@@ -173,6 +196,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     coverage: ledger(),
     panel: false,
     cash: cfg.cash,
+    money: cashBook(cfg.cash, start),
     arrears: 0,
     fuel: cfg.fuel,
     boards: cfg.boards,
@@ -183,6 +207,20 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     food,
     portions: 0,
     portionExpiry: Number.MAX_SAFE_INTEGER,
+    yields: [] as {
+      day: number
+      crop: Crop
+      kg: number
+      stored: number
+      area: number
+      source: 'bed' | 'rows'
+    }[],
+    garden: {
+      plan: '' as '' | 'hold' | 'shrink',
+      day: -1,
+      review: -1,
+      reason: '',
+    },
     plot: plotState(),
     fruit: fruitState(),
     beds,
@@ -220,6 +258,9 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     },
     fatigue: 0,
     health: 5,
+    helper: helperState(cfg, 0),
+    workToday: { diarist: 0, helper: 0 },
+    workDays: { diarist: [] as number[], helper: [] as number[] },
     homeDays: 0,
     bestHomeDays: 0,
     missed: [] as string[],
@@ -239,6 +280,17 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     needsPart: false,
     promise: -1,
     desk: emptyDesk(),
+    guide: { entry: '' },
+    consultations: [] as {
+      day: number
+      topic: string
+      answer: string
+      status: string
+      next: string
+      unknown: string[]
+      changed: string[]
+      known: string[]
+    }[],
     forecast: null as { temp: number; showers: boolean } | null,
     intent: null as null | {
       id: string
@@ -353,10 +405,13 @@ export function stock(s: State) {
   return s.portions + s.food.reduce((n, x) => n + x.kg, 0)
 }
 export type Entry = {
+  photos?: import('./snapshot.ts').Snapshot[]
   chart?: Point[]
   day: number
   text: string
   kind: 'morning' | 'event' | 'action' | 'ai' | 'private' | 'season' | 'plan' | 'status' | 'chapter'
+  owner?: 'helper'
+  work?: boolean
   record?: string[]
   minutes?: number
   cash?: number
@@ -383,7 +438,7 @@ export function put(s: State, crop: Crop, kg: number, source: Food['source'], lo
   s.food.sort((a, b) => a.expires - b.expires)
   return amount
 }
-export function remove(s: State, kg: number) {
+export function remove(s: State, kg: number, meal = false) {
   const removed = {
     opened: 0,
     eaten: emptyMeal(),
@@ -408,7 +463,15 @@ export function remove(s: State, kg: number) {
     f.release === undefined ? (f.expires <= s.day + 5 ? 0 : 2) : f.release > s.day ? 3 : 1
   const order = s.food.some((f) => f.release !== undefined)
     ? [...s.food].sort((a, b) => rank(a) - rank(b))
-    : s.food
+    : [...s.food]
+  if (meal && s.plot.trial && kg) {
+    const crop = menu[(s.day - s.plot.menuDay) % menu.length]
+    order.sort(
+      (a, b) =>
+        Number(b.crop === crop && b.release === undefined) -
+        Number(a.crop === crop && a.release === undefined),
+    )
+  }
   for (const f of order) {
     const n = Math.min(kg, f.kg)
     if (f.release !== undefined) removed.opened += n

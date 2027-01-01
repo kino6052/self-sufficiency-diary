@@ -7,7 +7,7 @@ import { stock, weather, type State } from './state.ts'
 export const lostMinutes = rules.lostMinutes
 
 // The valve always reserves the household water allowance before irrigation.
-export function condition(s: State) {
+export function condition(s: State, homePeople = s.cfg.people) {
   const w = weather(s),
     c = s.cfg
   const missed: string[] = [],
@@ -17,9 +17,9 @@ export function condition(s: State) {
     missed.push(name)
     trouble.push('Need ' + short + ' ' + unit + ' ' + name)
   }
-  need('food', c.people - stock(s), 'kg')
-  need('water', waterShort(s), 'L')
-  if (potable(s) < drinkNeed(s)) trouble.push('Drinking water low')
+  need('food', homePeople - stock(s), 'kg')
+  need('water', waterShort(s, homePeople), 'L')
+  if (potable(s) < drinkNeed(s, homePeople)) trouble.push('Drinking water low')
   if (!s.home.backup) {
     if (c.upkeep && !s.home.heatLeft && w.heat) {
       missed.push('heat')
@@ -43,7 +43,7 @@ export function condition(s: State) {
       s.fatigue +
         (heavy ? 2 : 0) +
         (s.left < 30 ? 1 : -1) +
-        (s.dirt + c.people > 4 ? 1 : 0) +
+        (s.dirt + homePeople > 4 ? 1 : 0) +
         (missed.length ? 1 : 0) -
         (s.today.includes('film') ? 2 : 0),
     ),
