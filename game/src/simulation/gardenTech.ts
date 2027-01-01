@@ -282,6 +282,30 @@ export function closeKit(s: State, served: number) {
   t.tended = false
 }
 
+export function dripNext(s: State) {
+  const c = s.cfg,
+    t = s.tech
+  if (!dripDue(s) || !s.beds.some((b) => b.crop && !b.ready)) return null
+  const useful = rules.dripSavesTime(
+    c.annualGarden ? c.plotLimit : s.beds.length,
+    c.dripBeds,
+    c.handWaterMin,
+    c.dripMin,
+  )
+  if (!useful) return { id: 'tech:retire', why: 'Hand watering takes no longer here.' }
+  if (t.mended && t.dripMinutes >= t.handEstimate)
+    return { id: 'tech:retire', why: 'After a full hose life, upkeep took all the time I saved.' }
+  if (
+    s.cash >= cashReserve(s) + (t.mended ? c.dripPrice : c.dripRepairCost) &&
+    s.left >= 60 + (t.mended ? c.dripFitMin : repairMinutes(s))
+  )
+    return {
+      id: t.mended ? 'tech:replace' : 'tech:mend',
+      why: t.life ? 'I spotted wear before the next pass.' : 'The lines stopped working.',
+    }
+  return null
+}
+
 export function tendKit(s: State, attempt: (id: string, reason?: string) => boolean) {
   const c = s.cfg,
     t = s.tech
@@ -307,19 +331,8 @@ export function tendKit(s: State, attempt: (id: string, reason?: string) => bool
     c.handWaterMin,
     c.dripMin,
   )
-  if (dripDue(s) && s.beds.some((b) => b.crop && !b.ready)) {
-    if (!useful) attempt('tech:retire', 'Hand watering takes no longer here.')
-    else if (t.mended && t.dripMinutes >= t.handEstimate)
-      attempt('tech:retire', 'After a full hose life, upkeep took all the time I saved.')
-    else if (
-      s.cash >= cashReserve(s) + (t.mended ? c.dripPrice : c.dripRepairCost) &&
-      s.left >= 60 + (t.mended ? c.dripFitMin : repairMinutes(s))
-    )
-      attempt(
-        t.mended ? 'tech:replace' : 'tech:mend',
-        t.life ? 'I spotted wear before the next pass.' : 'The lines stopped working.',
-      )
-  }
+  const drip = dripNext(s)
+  if (drip) attempt(drip.id, drip.why)
   if (!c.autoProjects && (c.smartGarden || (c.ogorod && c.gardenHours > 0))) {
     const buyLines = t.runs < 0 && !t.retired && (!ages(s) || useful)
     const price = buyLines ? c.dripPrice : c.smartGarden && !t.rack ? c.rackPrice : 0
@@ -390,9 +403,12 @@ export function kitReport(s: State, foodOnly = false) {
             t.dripSpent +
             ' zł · ' +
             t.dripMinutes +
-            ' min including setup and service · about ' +
+            ' min including setup and service · estimated ' +
             t.handEstimate +
-            ' min by hand',
+            ' min by hand' +
+            (t.handEstimate >= t.dripMinutes
+              ? ' · saved ' + (t.handEstimate - t.dripMinutes) + ' min'
+              : ' · ' + (t.dripMinutes - t.handEstimate) + ' min more than by hand'),
         ]
       : []),
     ...(t.rack

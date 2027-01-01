@@ -39,6 +39,13 @@ export function choices(s: State) {
     t = s.totals
   const list: Action[] = []
   let group = 'Water & power'
+  const washLoad = () => {
+    withdraw(s, 'water', c.wash)
+    t.water += c.wash
+    t.cleaned++
+    if (c.upkeep) s.home.grey += c.wash
+    s.dirt = Math.max(0, s.dirt - 5)
+  }
   function add(
     id: string,
     label: string,
@@ -187,17 +194,49 @@ export function choices(s: State) {
   add(
     'wash',
     'Catch up on washing',
-    30,
+    c.washMin,
     () => {
-      withdraw(s, 'water', c.wash)
-      t.water += c.wash
-      t.cleaned++
-      if (c.upkeep) s.home.grey += c.wash
-      s.dirt = Math.max(0, s.dirt - 5)
+      washLoad()
       return 'I used ' + c.wash + ' L for washing.'
     },
     !s.dirt ? 'Nothing waiting' : s.water < c.wash ? 'Need ' + c.wash + ' L' : '',
   )
+  if (c.people > 1)
+    add(
+      'helper:wash',
+      'Let ' + s.helper.name + ' wash one load',
+      c.helperHandoff,
+      () => {
+        s.helper.minutesLeft -= c.washMin
+        t.helperLoads++
+        t.helperMinutes += c.washMin
+        t.helperHandoff += c.helperHandoff
+        washLoad()
+        return (
+          s.helper.name +
+          ' washed one load with ' +
+          c.wash +
+          ' L in ' +
+          c.washMin +
+          ' min. I spent ' +
+          c.helperHandoff +
+          ' min handing it over and kept ' +
+          Math.max(0, c.washMin - c.helperHandoff) +
+          ' min for the rest of the day.'
+        )
+      },
+      !s.dirt
+        ? 'Nothing waiting'
+        : s.water < c.wash
+          ? 'Need ' + c.wash + ' L'
+          : !s.helper.available
+            ? s.helper.name + ' is unavailable today'
+            : s.helper.minutesLeft < c.washMin
+              ? s.helper.name + ' needs ' + (c.washMin - s.helper.minutesLeft) + ' min more'
+              : s.fatigue < 2 && s.left >= c.washMin
+                ? 'I have time and energy to wash'
+                : '',
+    )
   if (s.mode === 'home' && c.well && s.pump > 0 && s.pump < c.wear)
     add(
       'maintain',

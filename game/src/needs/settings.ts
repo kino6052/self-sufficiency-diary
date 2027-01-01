@@ -54,6 +54,8 @@ export const settings = {
   warmth: {
     house: [true, 'Small house'],
     heatLife: [240, 'Heater service interval · cold nights', 1, 100000],
+    heatWarning: [5, 'Heater warning · nights left', 1, 100000],
+    heatBuffer: [50, 'Heater service cash buffer · zł', 0, 100000],
     heatService: [100, 'Heater service · zł', 0, 100000],
     heatRepair: [280, 'Heater repair · zł', 0, 100000],
     heatWh: [1500, 'Backup heat · Wh per bundle', 1, 100000],
@@ -70,6 +72,8 @@ export const settings = {
     toiletLimit: [60, 'Toilet service interval · person-days', 1, 100000],
     toiletService: [40, 'Container service · zł', 0, 100000],
     wash: [12, 'Wash · L', 1, 100000],
+    washMin: [30, 'Wash · min', 1, 100000],
+    helperHandoff: [5, 'Helper wash handoff · min', 0, 100000],
   },
   safety: {
     upkeep: [false, 'Household infrastructure and sanitation'],
@@ -243,5 +247,8 @@ export const settings = {
     region: ['Eastern Poland', 'Region label'],
     people: [1, 'People', 1, 10],
     minutes: [300, 'Free minutes / day', 1, 900],
+    helperName: ['Ala', 'Helper name'],
+    helperDays: [0, 'Helper days per week', 0, 7],
+    helperMinutes: [0, 'Helper minutes on an available day', 0, 900],
   },
 } as const satisfies Record<string, Record<string, Setting>>

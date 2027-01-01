@@ -216,7 +216,10 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
     if (attempt('preserve', 'I counted what would spoil before I could eat it.'))
       milestoneAction = stories.at(-1)
   }
-  if (s.dirt >= 3 && s.water >= use + c.wash) attempt('wash')
+  if (s.dirt >= 3 && s.water >= use + c.wash) {
+    if (!attempt('helper:wash', s.helper.name + ' took the washing while I kept the time.'))
+      attempt('wash')
+  }
   if (s.cash < cashReserve(s)) attempt('work', 'I checked my balance against the next bill.')
   else if (c.autoProjects && s.cash < projectReserve(s) && !overloaded() && !pauseProjects(s)) {
     const job = choices(s).find((a) => a.id === 'work')
@@ -423,6 +426,7 @@ export function readDay(s: State, apply: (s: State, id: string) => void, maximiz
             ? 'This week I ate ' + weekHome + ' kg of food I grew.'
             : ''))
   const highlights = [
+    s.home.heatNotice && s.home.heatNoticeDay === day ? s.home.heatNotice : '',
     projectNews && projectNews !== main && s.project.lastShift !== day ? projectNews : '',
     s.tech.trayNews,
     s.mind.progress,

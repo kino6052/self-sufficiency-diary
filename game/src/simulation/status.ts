@@ -1,14 +1,14 @@
 import { projectLine } from './projects.ts'
 import { returnNote } from './returns.ts'
-import { drinkNeed, potable, utilityNeed, capacity } from './reserves.ts'
-import { householdLines } from './household.ts'
+import { drinkNeed, potable, utilityNeed, capacity, waterDays } from './reserves.ts'
+import { batteryDecision, heaterDecision, householdLines } from './household.ts'
 import { soilLines } from './rowSoil.ts'
 import { fruitLines } from './orchard.ts'
 import { gravityLine } from './gravity.ts'
 import { land, plotLines } from './ogorod.ts'
 import { mindLines } from './mind.ts'
 import { practiceProgress, reviewPrompt } from './practicalSkills.ts'
-import { kitReport } from './gardenTech.ts'
+import { dripDue, dripNext, kitReport } from './gardenTech.ts'
 import { fieldReport } from './fieldwork.ts'
 import { gardenReport } from './growingPlan.ts'
 import { nutritionLines } from './nutrition.ts'
@@ -19,7 +19,90 @@ import { indexLines } from './independence.ts'
 import { neighbourReport } from './neighbour.ts'
 import { shipment } from './supplies.ts'
 import { condition } from './condition.ts'
+import { serviceDue } from './maintenance.ts'
+import { choices, type Action } from './actions.ts'
 import { date, stock, weather, type State } from './state.ts'
+
+function maintenanceUrgent(s: State) {
+  const c = s.cfg,
+    h = s.home,
+    w = weather(s),
+    options = choices(s)
+  const ready = (ids: string[]) => {
+    for (const id of ids) {
+      const a = options.find((x) => x.id === id && !x.block)
+      if (a) return a
+    }
+    return undefined
+  }
+  const blocked = (ids: string[]) => {
+    for (const id of ids) {
+      const a = options.find((x) => x.id === id && x.block)
+      if (a) return a
+    }
+    return undefined
+  }
+  const line = (issue: string, next: Action | undefined, wait: string) =>
+    'Urgent · ' +
+    issue +
+    ' → ' +
+    (next ? next.label : 'no feasible repair now') +
+    ' · waiting costs ' +
+    wait
+  const pick = (issue: string, ids: string[], wait: string) => {
+    const next = ready(ids)
+    const stuck = blocked(ids)
+    return line(issue, next, wait) + (next || !stuck ? '' : ' · ' + stuck.label + ': ' + stuck.block)
+  }
+  if (c.well && !s.pump) {
+    const ids = s.diagnosed ? ['fix', 'part', 'orderSpare', 'borrowPart'] : ['inspect']
+    const days = waterDays(s)
+    return pick(
+      'Pump stopped',
+      ids,
+      days <= 1 ? 'the last stored water day' : days + ' days of stored water',
+    )
+  }
+  if (c.upkeep && !h.heatLeft && w.heat && !h.backup) {
+    const decision = heaterDecision(s, w)
+    let next = decision && decision.action !== 'wait' ? ready([decision.action]) : undefined
+    if (!next) next = ready(['heat:repair', 'heat:backup'])
+    return pick('No heater on a cold night', next ? [next.id] : ['heat:repair', 'heat:backup'], 'one cold night')
+  }
+  if (serviceDue(s))
+    return pick(
+      'Pump service due',
+      ['maintain', 'part', 'orderSpare', 'borrowPart'],
+      'a stop and a spare after ' + s.pump + ' more run' + (s.pump === 1 ? '' : 's'),
+    )
+  const growing = s.beds.filter((b) => b.crop && !b.ready).length
+  if (s.valve === 0 && growing)
+    return pick(
+      'Valve stopped',
+      ['service', 'part', 'orderSpare', 'borrowPart'],
+      growing + ' growing bed' + (growing === 1 ? '' : 's') + ' without automatic checks',
+    )
+  if (dripDue(s) && growing) {
+    const choice = dripNext(s)
+    const next = choice ? ready([choice.id]) : undefined
+    return pick(
+      'Drip lines due',
+      next ? [next.id] : ['tech:mend', 'tech:replace', 'tech:retire'],
+      growing * c.handWaterMin + ' min per hand-watering pass',
+    )
+  }
+  if (c.upkeep && h.health <= 50) {
+    const decision = batteryDecision(s)
+    let next = decision && decision.action !== 'wait' ? ready([decision.action]) : undefined
+    if (!next && decision?.kind === 'saving') next = ready(['work'])
+    return pick(
+      'Battery at ' + h.health + '% health',
+      next ? [next.id] : ['power:replace', 'work'],
+      capacity(s) + ' Wh usable; a pump run needs ' + c.pumpWh + ' Wh',
+    )
+  }
+  return ''
+}
 
 export const reports = {
   services: 'Household services',
@@ -71,10 +154,13 @@ export function statusEntry(s: State, topic: string) {
     ' fuel bundles'
   const lines: string[] = []
   switch (topic) {
-    case 'services':
+    case 'services': {
       if (!c.upkeep) throw Error('Household services disabled')
-      lines.push(...householdLines(s))
+      const urgent = maintenanceUrgent(s)
+      if (urgent) lines.push(urgent)
+      lines.push(...householdLines(s, (day) => date(s, day)))
       break
+    }
     case 'soil':
       lines.push(...soilLines(s))
       break
@@ -84,7 +170,9 @@ export function statusEntry(s: State, topic: string) {
     case 'mind':
       lines.push(...(c.mentalLoad ? mindLines(s) : ['Mental load is off for this diary.']))
       break
-    case 'overview':
+    case 'overview': {
+      const urgent = maintenanceUrgent(s)
+      if (urgent) lines.push(urgent)
       if (c.mentalLoad) lines.push(mindLines(s)[0])
       lines.push(
         village + ' · ' + now.weather + ' · ' + s.cash + ' zł',
@@ -100,9 +188,22 @@ export function statusEntry(s: State, topic: string) {
         ...commitments,
       )
       break
+    }
     case 'house':
       lines.push(
         balances,
+        'Available today · ' +
+          c.player +
+          ' (diarist, ' +
+          s.left +
+          ' min left)' +
+          (c.people > 1
+            ? ' · ' +
+              s.helper.name +
+              ' (helper, ' +
+              (s.helper.available ? s.helper.minutesLeft + ' min left' : 'unavailable') +
+              ')'
+            : ''),
         shelf(s).stored + ' kg in jars · ' + s.jars + ' empty jars',
         surplus(s).reduce((n, x) => n + x.kg, 0) +
           ' kg of tomatoes at risk · ' +
@@ -126,7 +227,9 @@ export function statusEntry(s: State, topic: string) {
         ...issues,
       )
       break
-    case 'equipment':
+    case 'equipment': {
+      const urgent = maintenanceUrgent(s)
+      if (urgent) lines.push(urgent)
       if (s.gravity.beds.length) lines.push(gravityLine(s))
       if (s.panel || c.solar)
         lines.push('Solar · ' + (c.solar + (s.panel ? c.panelWh : 0)) + ' Wh per dry day')
@@ -145,15 +248,32 @@ export function statusEntry(s: State, topic: string) {
         s.parts +
           ' spares shared · ' +
           (s.drill ? 'drill due ' + date(s, s.due) : 'no borrowed drill'),
+        'Spares history · ' +
+          t.partsUsed +
+          ' used · ' +
+          t.partsBought +
+          ' bought for ' +
+          t.spareSpent +
+          ' zł · ' +
+          t.partsBorrowed +
+          ' borrowed · ' +
+          t.partsGiven +
+          ' returned or shared',
         t.breakdowns +
           ' pump stops · ' +
           t.pumpRepairs +
           ' repairs · ' +
           t.preventive +
           ' early services',
-        t.pumpMinutes + ' min spent on pump care · ' + t.valveRepairs + ' valve repairs',
+        t.pumpMinutes +
+          ' min spent on pump care · ' +
+          t.valveMinutes +
+          ' min on valve service · ' +
+          t.valveRepairs +
+          ' valve repairs',
       )
       break
+    }
     case 'land':
       if (c.ogorod) lines.push(...plotLines(s))
       for (const [i, b] of s.beds.entries()) {

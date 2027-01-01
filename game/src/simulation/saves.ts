@@ -51,6 +51,8 @@ export function restore(save: Save, family: 'game' | 'practice' = 'game', start 
           fieldRisks: false,
           weeklyMeals: false,
           preserveSurplus: false,
+          helperDays: 0,
+          helperMinutes: 0,
           ...save.config,
         }
       : save.config

@@ -1,6 +1,6 @@
 import { trends } from './trends.ts'
 import { defaults } from '../needs/config.ts'
-import { drinkNeed, potable, utilityNeed, waterShort, wellOpen } from './reserves.ts'
+import { capacity, drinkNeed, potable, utilityNeed, waterShort, wellOpen } from './reserves.ts'
 import { tendHome } from './household.ts'
 import { warning } from './severe.ts'
 import { trip } from './away.ts'
@@ -28,6 +28,23 @@ export const actions = (s: State) => choices(s).map(({ work, ...view }) => view)
 function perform(s: State, a: Action) {
   if (a.block) throw Error(a.block)
   const t = s.totals
+  const partsBefore = s.parts
+  // Decide from the state before the visit resets the heater's remaining life.
+  const heaterVisit =
+    s.mode === 'home' && a.id === 'heat:repair'
+      ? s.home.heatLeft > 0
+        ? 'preventive'
+        : 'breakdown'
+      : ''
+  const batteryBefore =
+    s.mode === 'home' && a.id === 'power:replace'
+      ? {
+          health: s.home.health,
+          wh: capacity(s),
+          charge: s.charge,
+          local: s.coverage.local.charge,
+        }
+      : null
   if (
     s.mode === 'home' &&
     (/^(fruit:|gravity:|plot:|soil:|amend:|plant:|lift:|keep:|mulch:|try:|tech:|field:)/.test(
@@ -37,6 +54,7 @@ function perform(s: State, a: Action) {
   )
     s.field.today += a.min
   if (['inspect', 'fix', 'maintain'].includes(a.id)) t.pumpMinutes += a.min
+  if (a.id === 'service') t.valveMinutes += a.min
   if (/^tech:(lines|mend|replace|retire|run|flush)$/.test(a.id)) {
     s.tech.dripMinutes += a.min
     s.tech.dripSpent += a.cost
@@ -45,6 +63,10 @@ function perform(s: State, a: Action) {
   s.left -= a.min
   s.cash -= a.cost
   t.spent += a.cost
+  if (a.id === 'heat:backup') {
+    t.backupNights++
+    t.backupWh += a.wh
+  }
   if (a.group === 'Household services') s.home.spent += a.cost
   power(s, a.wh, weather(s))
   if (a.group === 'Study & AI') t.study += a.min
@@ -55,6 +77,46 @@ function perform(s: State, a: Action) {
   const skill = s.cfg.backyard && s.mode === 'home' ? skillFor(s, a.id) : 0
   const beforeErrors = mistakes(s)
   const result = a.work() + (s.mode === 'home' ? applyReading(s, a.id, skill) : '')
+  if (a.id === 'part' || a.id === 'orderSpare') {
+    t.partsBought++
+    t.spareSpent += a.cost
+  }
+  if (a.id === 'borrowPart') t.partsBorrowed++
+  if (s.parts < partsBefore) {
+    const used = partsBefore - s.parts
+    if (['maintain', 'fix', 'service'].includes(a.id)) t.partsUsed += used
+    else if (['repayPart', 'givePart'].includes(a.id)) t.partsGiven += used
+  }
+  if (heaterVisit) {
+    const h = s.home
+    if (heaterVisit === 'preventive') {
+      h.heatPreventive++
+      h.heatPreventiveMin += a.min
+      h.heatPreventiveSpent += a.cost
+    } else {
+      h.heatBreakdowns++
+      h.heatBreakdownMin += a.min
+      h.heatBreakdownSpent += a.cost
+    }
+  }
+  if (s.mode === 'home' && a.id === 'power:guard') {
+    s.home.guardFits.push({ day: s.day, min: a.min, cost: a.cost })
+  }
+  if (batteryBefore) {
+    const h = s.home
+    h.replacements.push({
+      day: s.day,
+      min: a.min,
+      cost: a.cost,
+      healthBefore: batteryBefore.health,
+      whBefore: batteryBefore.wh,
+      chargeBefore: batteryBefore.charge,
+      localBefore: batteryBefore.local,
+      whAfter: capacity(s),
+      chargeAfter: s.charge,
+      localAfter: s.coverage.local.charge,
+    })
+  }
   trackEffort(s, a, beforeErrors)
   note(s, result, {
     kind: ['ask', 'advice'].includes(a.id) ? 'ai' : 'action',
@@ -275,10 +337,49 @@ export function review(s: State) {
       t.preventive +
       ' preventive services, ' +
       t.valveRepairs +
-      ' valve repairs. ' +
+      ' valve repairs, ' +
+      t.pumpMinutes +
+      ' min on pump care, ' +
+      t.valveMinutes +
+      ' min on valve service. ' +
+      t.partsUsed +
+      ' spares used, ' +
+      t.partsBought +
+      ' bought for ' +
+      t.spareSpent +
+      ' zł, ' +
+      t.partsBorrowed +
+      ' borrowed, ' +
+      t.partsGiven +
+      ' returned or shared. ' +
       s.parts +
       ' spares left. ' +
       (s.drill ? 'Drill still borrowed.' : 'No tool on loan.'),
+    'Garden tools · ' +
+      s.tech.dripSpent +
+      ' zł and ' +
+      s.tech.dripMinutes +
+      ' min on drip lines, ' +
+      s.tech.repairs +
+      ' repairs, ' +
+      s.tech.replacements +
+      ' replacements. Estimated ' +
+      s.tech.handEstimate +
+      ' min by hand' +
+      (s.tech.retired ? '; lines retired.' : '.'),
+    ...(s.mode === 'home'
+      ? [
+          'Helper · ' +
+            s.helper.name +
+            ' washed ' +
+            t.helperLoads +
+            ' loads in ' +
+            t.helperMinutes +
+            ' min; I spent ' +
+            t.helperHandoff +
+            ' min handing over.',
+        ]
+      : []),
   ]
 }
 export function priority(s: State) {

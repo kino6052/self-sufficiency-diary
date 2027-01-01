@@ -1,6 +1,7 @@
 import { gardenYear } from './returns.ts'
 import { utilityNeed, waterShort } from './reserves.ts'
 import { closeHome, drinkToday } from './household.ts'
+import { helperState } from './helper.ts'
 import { closeFruit } from './orchard.ts'
 import { warning } from './severe.ts'
 import { waterByGravity } from './gravity.ts'
@@ -173,6 +174,7 @@ export function close(s: State, away = false) {
   if (problems.length) note(s, problems.join(' '))
   if (w.bill) closeSeason(s, w.month, w.year)
   s.day++
+  s.helper = helperState(c, s.day)
   const practice = s.practice
   const prompt = practice.active?.day === s.day - 1 ? reviewPrompt(s) : ''
   practice.news = practice.feedback || prompt

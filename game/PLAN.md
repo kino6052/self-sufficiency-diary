@@ -8,7 +8,7 @@ Keep the practice sandboxes in a separate build with separate saves. The game is
 
 **Resume** · From the repository root run `npm run --silent plan`. The [handoff](../HANDOFF.md) explains the test and update process. Use `npm run --silent plan -- --list` for a compact progress report.
 
-**Reading the plan** · Stages 1–7 and much of stage 8 already work. The checklist tracks outstanding work and verification from the handoff onward. An empty box means evidence is still needed. Stage 08 continues the existing roadmap. Stages 09–14 are a proposed route to a release candidate. The user can reprioritize them.
+**Reading the plan** · Stages 1–8 already work; stage 9 is underway. The checklist tracks outstanding work and verification from the handoff onward. An empty box means evidence is still needed. Stage 08 continues the existing roadmap. Stages 09–14 are a proposed route to a release candidate. The user can reprioritize them.
 
 | Stage | Player question | Exit evidence |
 |---|---|---|
@@ -82,7 +82,7 @@ Start each increment with a failing scenario. End with a playable offline build 
 
 Stages 1–6 cover the continuous diary, food and nutrition, compact open rows, workload and trips, fruit and soil care. Stage 7 adds seeded severe weather and spreading crop problems. [Compare seasonal risks](SIMULATION.md#seasonal-risks) on the same property.
 
-Stage 8 is in progress. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. The [equipment checklist](plan/08-equipment.md) starts with the heater and battery. Later stages cover shared household work, AI and learning, long-term finances and calibration.
+Stage 8 is complete. The household now handles water treatment, sanitation, pests, heating, grid damage and battery ageing. Movable drip lines wear with use. Autopilot weighs repair against hand watering. The fieldwork entry compares costs and minutes across seasons. The [equipment checklist](plan/08-equipment.md) records heater costs, preventive service, battery wear and replacement, and a repair summary that names the most urgent job, its next action and the cost of waiting. Later stages cover shared household work, AI and learning, long-term finances and calibration.
 
 ## Offline learning
 

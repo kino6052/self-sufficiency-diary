@@ -17,7 +17,7 @@ export function effortDay() {
 const errand =
   /^(shop:|seed:|basket$|well:buy$|fuel$|jars$|part$|collectSpare$|collect$|trade$|gift$|visit$|help$|borrow|return$|givePart$|repayPart$)/
 const indoor =
-  /^(wash$|home:(clean|pests|screen)$|portion$|dry$|preserve$|tech:(tray|mist|cut|rack|tend)$|power:|heat:backup$|waste:toilet$|seal$)/
+  /^(helper:wash$|wash$|home:(clean|pests|screen)$|portion$|dry$|preserve$|tech:(tray|mist|cut|rack|tend)$|power:|heat:backup$|waste:toilet$|seal$)/
 const yard =
   /^(pump$|carry$|maintain$|fix$|solarKit$|install$|service$|wood$|build$|store:|well:(test|filter|replace)$|home:fence$|compost$|expand$|clear$|irrigate$|fruit:|gravity:|soil:|amend:|frame:|cover:|open:|mulch:|field:(?!read)|plot:(?!rotate)|plant:|lift:|keep:|tech:)/
 export function mistakes(s: State) {

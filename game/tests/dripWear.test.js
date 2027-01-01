@@ -67,6 +67,8 @@ test('autopilot retires worn lines that cannot save time and leaves them retired
   s.beds[0].wet = 0
   const next = step(s, 'book:day')
   assert.ok(next.tech.retired)
+  assert.equal(next.tech.dripSpent, s.tech.dripSpent)
+  assert.equal(next.tech.repairs, s.tech.repairs)
   assert.equal(step(next, 'book:day').tech.runs, -1)
 })
 
@@ -121,3 +123,9 @@ test('autopilot uses actual workload at replacement even when a full pass would 
   )
   assert.equal(step(cheap, 'book:day').tech.replacements, 1)
 })
+
+test('the drip report separates actual cost and time from the estimated hand-watering time', () => {
+  const s = pass(garden({ dripLife: 2 }))
+  const report = step(s, 'status:fieldwork').last
+  assert.match(report, /Drip since arrival · \d+ zł · \d+ min including setup and service · estimated \d+ min by hand/)
+});

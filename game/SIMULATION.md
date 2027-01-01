@@ -40,6 +40,28 @@ One prepaid spare may be in transit at a time. A phone order needs signal, minut
 
 The 30-day comparison checks the shelf before daily chores. One plan orders when empty. The other waits until a diagnosis shows a spare is needed. Both rely on home delivery and skip orders when time, cash or signal is missing. The comparison reports new order costs, muddy mornings, water shortfalls and stock remaining. No delivery fee is counted twice.
 
+## Repair priorities and maintenance records
+
+The overview, household services and equipment entries start with the most urgent repair. The line names the next feasible action and the cost of waiting. The equipment entry then keeps the detailed pump, valve and spare history. It separates spares used on the property, spares bought, spares borrowed and spares returned or shared. Pump and valve service minutes are kept beside their repair counts. The annual review sums the same records with drip spending and actual drip minutes.
+
+A stopped pump, a due drip line and a cold night were compared with one spare and 300 zł. Choosing the pump and hose took 35 zł, left the spare used and caused one cold night because the remaining 265 zł was short of the 280 zł heater repair. Choosing the pump and heater left the hose due with 20 zł, short of the 35 zł repair. The reader fixed the pump and heater and still left the hose due. Seven days away left the pump stopped, the hose due and the spare unused; the entry reported seven unheated nights without counting away nights as household cold shortages. The residual maintenance shortage stays visible rather than being repaired for free. When a repair costs more time than it saves, autopilot retires the drip lines and pays no repair cost. A save replay of purchase, borrowing and repayment matched direct play exactly.
+
+Evidence: [maintenance tests](tests/maintenance.test.js), [drip-wear tests](tests/dripWear.test.js), [equipment checklist](plan/08-equipment.md).
+
+## Residents and helper availability
+
+With the same house and weather, two residents use twice the food and water of one: after one day the test household ate 1 vs 2 kg, drew 8 vs 16 L including drinking, and added 1 vs 2 units of dirt and toilet use. Heated nights cost the same 3 bundles for both, and both diarists had the same 300 free minutes. The second resident changes needs; only a matching helper availability can offer time.
+
+One helper is configured with a stable id `helper-1`, a display name and help on the first configured number of days in each seven-day block. Availability is also limited by `people`: a one-person household shows no helper. The house entry names the diarist and helper and shows the helper’s remaining daily minutes. The helper’s minutes reset once at day close. The helper currently has no skill, energy, inventory or wages and no action uses their time yet. A two-resident day with the helper offered therefore produced the same food, water, heat, cash and dirt as the same day with zero helper days. Family and status entries can distinguish residents who are present from work that still has to be done. Old saves without these settings restore with zero helper availability.
+
+Evidence: [helper tests](tests/helper.test.js), [helper settings](src/needs/settings.ts).
+
+## Helper washing
+
+A named helper can take one washing load when the diarist is tired or cannot fit the job. The handoff uses the same 12 L, greywater and dirt reduction as washing alone, once. The helper spends 30 minutes of their own daily budget; the diarist spends 5 minutes handing the load over and keeps the other 25 minutes. The entry records the helper’s work, the coordination time and the retained time separately. The diarist’s work and effort records count only those 5 minutes, and the helper earns no skill credit for the diarist. The helper cannot work with a minute too little, and a second handoff for the same load is blocked when the dirt is gone. The reader offers the handoff only for a real time or energy constraint; an unconstrained diarist washes alone so the helper can rest. Rain does not make washing free, a water shortage blocks both forms, and a rested one-person household washes for themselves. The saved diary replays the handoff exactly.
+
+Evidence: [helper tests](tests/helper.test.js), [helper settings](src/needs/settings.ts), [washing action](src/simulation/actions.ts).
+
 ## Autopilot and household progress
 
 The clock only chooses when to turn a page. Each page plays legal household actions and ends each simulated day normally. The first fourteen days have individual entries. Later pages cover up to a week, stopping at turning points. The expandable daily record and Markdown export retain the underlying decisions. Opening an existing diary starts paused. Debug copies and exercises have no automatic playback.

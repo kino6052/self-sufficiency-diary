@@ -3,6 +3,7 @@ import type { Point } from './trends.ts'
 import { defaults, validate, type Config } from '../needs/config.ts'
 import { rules } from '../needs/generated.ts'
 import { homeState } from './household.ts'
+import { helperState } from './helper.ts'
 import { seasonalEvent } from './severe.ts'
 import { fruitState } from './orchard.ts'
 import { plotState } from './ogorod.ts'
@@ -65,6 +66,9 @@ export function totals() {
     planted: 0,
     irrigated: 0,
     cleaned: 0,
+    helperLoads: 0,
+    helperMinutes: 0,
+    helperHandoff: 0,
     plans: 0,
     meals: 0,
     home: 0,
@@ -90,6 +94,8 @@ export function totals() {
     delivered: 0,
     heat: 0,
     cold: 0,
+    backupNights: 0,
+    backupWh: 0,
     dirty: 0,
     grid: 0,
     battery: 0,
@@ -112,6 +118,12 @@ export function totals() {
     preventive: 0,
     breakdowns: 0,
     pumpMinutes: 0,
+    partsUsed: 0,
+    partsBought: 0,
+    partsBorrowed: 0,
+    partsGiven: 0,
+    spareSpent: 0,
+    valveMinutes: 0,
   }
 }
 export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings = {}) {
@@ -220,6 +232,7 @@ export function begin(mode: Mode = 'home', seed = 'Lublin-17', options: Settings
     },
     fatigue: 0,
     health: 5,
+    helper: helperState(cfg, 0),
     homeDays: 0,
     bestHomeDays: 0,
     missed: [] as string[],
